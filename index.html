@@ -465,6 +465,26 @@ nav button{display:inline-flex;align-items:center;gap:8px}
 .npg button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 6px;border:0;border-radius:14px;background:#f2f2f5;font:inherit;font-size:13px;font-weight:600;color:#1d1d1f;cursor:pointer}
 .npg button .ni{width:24px;height:24px;color:#0a5bc4}
 .npg button.on{background:#0d1b3e;color:#fff}.npg button.on .ni{color:#fff}
+
+/* ===== Centre de notifications ===== */
+#cloche{position:relative}.nbadge{position:absolute;top:-5px;right:-6px;background:#e5243b;color:#fff;border-radius:999px;font-size:10px;font-weight:700;min-width:17px;height:17px;line-height:17px;padding:0 4px;text-align:center}
+.ncm{justify-content:flex-end;align-items:stretch;padding:0}
+.ncc{width:440px;max-width:100%;margin:0;border-radius:0;min-height:100vh;display:flex;flex-direction:column;gap:10px;overflow-y:auto}
+.nch{display:flex;justify-content:space-between;align-items:center}.nch h3{margin:0;font-size:19px}
+.ncf{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap;margin-bottom:4px}.ncf .chips{flex:1}
+.chip.sm{padding:4px 10px;font-size:12px}
+.ncj{font-size:12px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.06em;margin:14px 0 4px}
+.nci{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;border:0;background:none;padding:10px 8px;border-radius:12px;font:inherit;color:inherit;cursor:pointer}
+.nci:hover{background:#f2f2f5}.nci .ncd{width:9px;height:9px;border-radius:50%;margin-top:6px;flex:0 0 auto;opacity:.35}
+.nci.nlu .ncd{opacity:1}.nci.nlu b{font-weight:700}.nci b{font-weight:500}
+.nci .nct{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.nci .nct span{color:var(--mut);font-size:13px;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.nci .nct em{font-size:11.5px;color:#8a5a00;font-style:normal}
+.nci .nch2{font-size:12px;color:var(--mut);white-space:nowrap}
+.ncdev{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#f2f2f5;border-radius:12px;padding:10px 12px;font-size:13.5px}
+.ncrow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:.5px solid var(--line);flex-wrap:wrap}
+.seg{display:inline-flex;background:#ececf0;border-radius:10px;padding:2px}.seg button{border:0;background:none;font:inherit;font-size:12.5px;padding:6px 10px;border-radius:8px;cursor:pointer;color:#3a3a3f;white-space:nowrap}.seg button.on{background:#fff;color:#0d1b3e;font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.ncsil{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13.5px}.ncsil input[type=time]{font:inherit;padding:4px 6px;border:1px solid var(--line);border-radius:8px}
+@media (max-width:700px){.ncc{width:100%}.seg{width:100%}.seg button{flex:1;padding:7px 4px;font-size:12px}.ncrow{gap:8px}}
 </style>
 </head>
 <body>
@@ -576,7 +596,7 @@ function boot(d){
     else if(d.user.role==='Sélectionneur'){tabs=[['resultats','Résultats']];VIEW='resultats';if(d.user.selCats.length){RES.cat=d.user.selCats[0];RES.vue='Sélection';}$('sub').textContent='Résultats & sélection · '+d.user.nom;}
     else {tabs=[['resultats','Résultats']];VIEW='resultats';$('sub').textContent='Accès résultats · '+d.user.nom;}
     if(d.user.role==='Staff'){VIEW=location.hash==='#wellness'?'saisie':location.hash==='#semaine'?'semaine':location.hash==='#dispos'?'dispos':'jour';}
-    majCloche();pushSynchro();
+    majCloche();pushSynchro();setTimeout(ncNonLuesMaj,1500);
     navConstruire(tabs);
     $('nav').classList.remove('hide');
     $('nav').onclick=function(e){var bt=e.target.closest&&e.target.closest('[data-v],[data-plus]');if(!bt)return;if(bt.dataset.plus){navPlus();return;}var v=bt.dataset.v;e={target:bt};if(v){if(GRP[v])v=SUBV[v]||GRP[v][0][0];VIEW=v;render();try{e.target.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'});}catch(x){}}};
@@ -2016,6 +2036,51 @@ function vPriorites(){CAL.mode='liste';vCalendrier();}
 function vAnnuel(){if(!/^(planning|annee)$/.test(CAL.mode))CAL.mode='planning';vCalendrier();}
 function vCalMois(){if(!/^(mois|semaine|jour)$/.test(CAL.mode))CAL.mode='mois';vCalendrier();}
 /* ===== Récap des notifications non lues (écran d'accueil) ===== */
+/* ---------------- CENTRE DE NOTIFICATIONS : historique + réglages ---------------- */
+var NC={f:'tout',l:null,onglet:'liste'};
+var NC_COUL={wellness:'#c4122f',rpe:'#b25a00',dispos:'#1f8a4c',appel:'#0d1b3e',lecons:'#6a1b9a',activite:'#0a5bc4',annonces:'#8a6d00',systeme:'#6e6e73'};
+var NC_LIB={wellness:'Wellness',rpe:'RPE',dispos:'Dispos',appel:'Appel',lecons:'Leçons',activite:'Résumé',annonces:'Annonce',systeme:'Appli'};
+function ncNonLuesMaj(){if(!KEY||!D||!D.user)return;run('mesNonLues',KEY).then(function(l){NL.l=l||[];NL.t=Date.now();if(VIEW===homeView())drawNL();else majCloche();}).catch(function(){});}
+function ncOuvrir(onglet){NC.onglet=onglet||'liste';
+  $('modal').innerHTML='<div class="modal ncm" id="ncm"><div class="card ncc"><div class="nch"><h3>Notifications</h3><button class="btn ghost sm" id="ncx">Fermer</button></div><div class="chips" id="nct"><button class="chip" data-o="liste">Historique</button><button class="chip" data-o="regl">Réglages</button></div><div id="ncb">'+loading()+'</div></div></div>';
+  $('ncx').onclick=ncFermer;$('ncm').onclick=function(e){if(e.target.id==='ncm')ncFermer();};
+  [].forEach.call($('nct').children,function(b){b.onclick=function(){NC.onglet=b.dataset.o;ncDessin();};});
+  ncDessin();}
+function ncFermer(){$('modal').innerHTML='';if(RC.attente){RC.attente=false;render();}}
+function ncDessin(){[].forEach.call($('nct').children,function(b){b.classList.toggle('on',b.dataset.o===NC.onglet);});
+  if(NC.onglet==='regl'){ncReglages();return;}
+  if(NC.l)ncListe();
+  run('mesNotifsListe',KEY).then(function(l){NC.l=l||[];if($('ncb')&&NC.onglet==='liste')ncListe();}).catch(function(e){if($('ncb'))$('ncb').innerHTML='<div class="err">'+esc(e.message)+'</div>';});}
+function ncJour(t){var d=new Date(t),a=new Date();a.setHours(0,0,0,0);if(t>=a.getTime())return 'Aujourd\'hui';if(t>=a.getTime()-864e5)return 'Hier';return JD[(d.getDay()+6)%7]?(['Dimanche','Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi'][d.getDay()]+' '+d.getDate()+' '+MOIS[d.getMonth()]):d.toLocaleDateString('fr-FR');}
+function ncListe(){var L=NC.l||[],nl=L.filter(function(n){return !n.lu;}).length;
+  var V=NC.f==='nonlues'?L.filter(function(n){return !n.lu;}):NC.f==='tout'?L:L.filter(function(n){return n.cat===NC.f;});
+  var cats=[];L.forEach(function(n){if(cats.indexOf(n.cat)<0)cats.push(n.cat);});
+  var h='<div class="ncf"><div class="chips">'+[['tout','Toutes'],['nonlues','Non lues'+(nl?' ('+nl+')':'')]].concat(cats.map(function(c){return [c,NC_LIB[c]||c];})).map(function(x){return '<button class="chip sm'+(NC.f===x[0]?' on':'')+'" data-f="'+x[0]+'">'+esc(x[1])+'</button>';}).join('')+'</div>'+(nl?'<button class="btn ghost sm" id="ncall">Tout marquer lu</button>':'')+'</div>';
+  if(!V.length)h+='<div class="mut" style="padding:24px 4px;text-align:center">Aucune notification'+(NC.f==='nonlues'?' non lue':'')+' sur les 30 derniers jours.</div>';
+  var j='';V.forEach(function(n){var jj=ncJour(n.t);if(jj!==j){j=jj;h+='<div class="ncj">'+esc(jj)+'</div>';}
+    var d=new Date(n.t),hm=('0'+d.getHours()).slice(-2)+'h'+('0'+d.getMinutes()).slice(-2);
+    h+='<button class="nci'+(n.lu?'':' nlu')+'" data-id="'+esc(n.id)+'" data-l="'+esc(n.lien||'')+'"><span class="ncd" style="background:'+(NC_COUL[n.cat]||'#999')+'"></span><span class="nct"><b>'+esc(n.titre)+'</b><span>'+esc(n.corps||'')+'</span>'+(n.att?'<em>⏳ en attente : arrivera avec le résumé ou après les heures de silence</em>':'')+'</span><span class="nch2">'+hm+'</span></button>';});
+  $('ncb').innerHTML=h;
+  [].forEach.call($('ncb').querySelectorAll('[data-f]'),function(b){b.onclick=function(){NC.f=b.dataset.f;ncListe();};});
+  if($('ncall'))$('ncall').onclick=function(){NC.l.forEach(function(n){n.lu=true;});NL.l=[];majCloche();drawNL();ncListe();run('marquerLues',KEY,['*']).catch(function(){});};
+  [].forEach.call($('ncb').querySelectorAll('.nci'),function(b){b.onclick=function(){var id=b.dataset.id,li=b.dataset.l;NC.l.forEach(function(n){if(n.id===id)n.lu=true;});luNL([id]);
+    if(li){ncFermer();if(location.hash===li)routeHash();else location.hash=li;}else ncListe();};});}
+function ncReglages(){$('ncb').innerHTML=loading();
+  run('getReglagesNotif',KEY).then(function(r){
+    var perm=('Notification' in window)?Notification.permission:'indispo';
+    var h='<div class="ncr"><div class="ncdev">'+(pushPossible()?(perm==='granted'?'<span>📱 Notifications activées sur cet appareil ✓</span><button class="btn ghost sm" id="nctest">Tester</button>':'<span>📱 Notifications désactivées sur cet appareil</span><button class="btn sm" id="ncact">Activer</button>'):'<span class="mut">📱 Pour recevoir les notifications, installez l\'appli sur l\'écran d\'accueil puis activez-les ici.</span>')+'</div>';
+    h+='<p class="mut sm" style="margin:12px 0 6px">Pour chaque type de message, choisissez quand le recevoir sur votre téléphone. Tout reste toujours visible dans l\'historique.</p>';
+    r.cats.forEach(function(c){h+='<div class="ncrow"><div><b>'+esc(c.l)+'</b><div class="mut sm">'+esc(c.d)+'</div></div><div class="seg" data-c="'+c.k+'">'+[['i','Tout de suite'],['r','Résumé 12h/21h'],['n','Jamais']].map(function(o){return '<button data-m="'+o[0]+'"'+(c.mode===o[0]?' class="on"':'')+'>'+o[1]+'</button>';}).join('')+'</div></div>';});
+    var s=r.silence;h+='<div class="ncrow"><div><b>Heures de silence</b><div class="mut sm">Pendant ces heures, les messages attendent et arrivent ensuite d\'un coup</div></div><div class="ncsil"><label><input type="checkbox" id="ncsOn"'+(s?' checked':'')+'> Activer</label> de <input type="time" id="ncsDe" value="'+(s?s.de:'22:00')+'"> à <input type="time" id="ncsA" value="'+(s?s.a:'07:00')+'"></div></div>';
+    h+='<div class="row" style="justify-content:flex-end;margin-top:14px"><span class="mut sm" id="ncok"></span><button class="btn" id="ncsave">Enregistrer</button></div></div>';
+    $('ncb').innerHTML=h;
+    [].forEach.call($('ncb').querySelectorAll('.seg button'),function(b){b.onclick=function(){[].forEach.call(b.parentNode.children,function(x){x.classList.toggle('on',x===b);});};});
+    if($('nctest'))$('nctest').onclick=function(){run('pushTest',KEY).then(function(){$('ncok').textContent='Notification de test envoyée.';}).catch(function(e){alert(e.message);});};
+    if($('ncact'))$('ncact').onclick=function(){pushActiver();};
+    $('ncsave').onclick=function(){var cats={};[].forEach.call($('ncb').querySelectorAll('.seg'),function(sg){var o=sg.querySelector('.on');cats[sg.dataset.c]=o?o.dataset.m:'i';});
+      var sil=$('ncsOn').checked?{de:$('ncsDe').value,a:$('ncsA').value}:null,b=this;b.disabled=true;b.textContent='Enregistrement…';
+      run('setReglagesNotif',KEY,cats,sil).then(function(){b.disabled=false;b.textContent='Enregistrer';$('ncok').textContent='Réglages enregistrés ✓';}).catch(function(e){b.disabled=false;b.textContent='Enregistrer';alert(e.message);});};
+  }).catch(function(e){$('ncb').innerHTML='<div class="err">'+esc(e.message)+'</div>';});}
 var NL={l:null,t:0},LU0=null;try{LU0=new URLSearchParams(location.search).get('lu');}catch(e){}
 function homeView(){var r=D&&D.user&&D.user.role;return r==='Staff'?'jour':r==='Tireur'?'moi':r==='Coach'?'semaine':'';}
 function quandNL(t){var d=new Date(t),hm=('0'+d.getHours()).slice(-2)+'h'+('0'+d.getMinutes()).slice(-2),a=new Date();a.setHours(0,0,0,0);if(t>=a.getTime())return hm;if(t>=a.getTime()-864e5)return 'hier '+hm;return ('0'+d.getDate()).slice(-2)+'/'+('0'+(d.getMonth()+1)).slice(-2);}
@@ -2028,7 +2093,7 @@ function majNonLues(force){
   run('mesNonLues',KEY).then(function(l){NL.l=l||[];NL.t=Date.now();drawNL();}).catch(function(){});
 }
 function drawNL(){
-  var el=$('nlues');if(!el)return;var l=NL.l||[];
+  var el=$('nlues');if(!el)return;var l=NL.l||[];majCloche();
   if(VIEW!==homeView()||!l.length){el.innerHTML='';return;}
   /* doublons (envoi en double) regroupés */
   var g=[],vu={};l.forEach(function(n){var k=n.titre+'|'+n.corps;if(vu[k]&&Math.abs(vu[k].t-n.t)<6e5){vu[k].ids.push(n.id);return;}var x={ids:[n.id],titre:n.titre,corps:n.corps,lien:n.lien,t:n.t};vu[k]=x;g.push(x);});
@@ -2043,7 +2108,7 @@ function drawNL(){
 }
 function luNL(ids){
   if(!ids.length)return;
-  NL.l=(NL.l||[]).filter(function(n){return ids.indexOf(n.id)<0;});drawNL();
+  NL.l=(NL.l||[]).filter(function(n){return ids.indexOf(n.id)<0;});drawNL();majCloche();
   if(!NL.l.length){try{if(navigator.clearAppBadge)navigator.clearAppBadge().catch(function(){});}catch(e){}}
   run('marquerLues',KEY,ids).catch(function(){});
 }
@@ -2590,11 +2655,12 @@ function pushActiver(){
   .catch(function(e){alert(e.message);});
 }
 function majCloche(){var b=$('cloche');if(!b)return;if(!KEY){b.classList.add('hide');return;}
+  if(D&&D.user){b.classList.remove('hide');var n=(NL.l||[]).length;b.innerHTML='🔔'+(n?'<span class="nbadge">'+(n>99?'99+':n)+'</span>':'');b.title='Notifications'+(n?' · '+n+' non lue'+(n>1?'s':''):'');return;}
   if(pushPossible()){b.classList.remove('hide');b.textContent=Notification.permission==='granted'?'🔔':'🔕';b.title=Notification.permission==='granted'?'Notifications activées (touche pour tester)':'Activer les notifications';}
   else if(!EN_APP&&APP_URL){b.classList.remove('hide');b.textContent='📱';b.title='Installer l\'application';}
   else if(EN_APP){b.classList.remove('hide');b.textContent='🔕';b.title='Activer les notifications';}
   else b.classList.add('hide');}
-function clocheClic(){if(!EN_APP&&APP_URL){window.open(APP_URL+'?k='+encodeURIComponent(KEY),'_blank');return;}if(!pushPossible()){pushActiver();return;}pushActiver();}
+function clocheClic(){if(!EN_APP&&APP_URL&&!(D&&D.user)){window.open(APP_URL+'?k='+encodeURIComponent(KEY),'_blank');return;}ncOuvrir();}
 
 /* ---------------- RPE (tireur) ---------------- */
 var RPE_L=['0 · Repos','1 · Très très facile','2 · Facile','3 · Modéré','4 · Un peu dur','5 · Dur','6 · Dur +','7 · Très dur','8 · Très dur +','9 · Presque maximal','10 · Maximal'];
