@@ -431,8 +431,44 @@ function norm(s){return String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').to
 function killCharts(){charts.forEach(function(c){c.destroy();});charts=[];}
 var API_URL='https://script.google.com/macros/s/AKfycbxm3C8aW7kjv6PQCQ151w3swN17ugD58ADi8hiAgwNe16uHQDzLRbR15HKcy8GILsOJ/exec';
 var EN_APP=!(window.google&&google.script&&google.script.run);
-function run(fn){var a=[].slice.call(arguments,1);if(!EN_APP)return new Promise(function(ok,ko){google.script.run.withSuccessHandler(ok).withFailureHandler(ko)[fn].apply(null,a);});
+/* ---- Cache « instantané » des lectures : on affiche tout de suite la dernière réponse connue, puis on la met à jour en arrière-plan ---- */
+var RC={m:{},t:{},v:1};
+var RC_NO={getModule:1,getParticipants:1,getSaison:1,getVapid:1,getEntrainementsSaison:1,getSemaineType:1,getData:1,mesNonLues:1};
+var RC_GARDE={getResultats:1,getImpr:1,getSelection:1,getParcoursTireur:1,getCalendrier:1};
+function rcLecture(fn){return /^get/.test(fn)&&!RC_NO[fn];}
+function rcCle(fn,a){return fn+'|'+JSON.stringify(a.slice(1));}
+function rcDisque(k,v){try{var s=JSON.stringify({t:Date.now(),v:v});if(s.length<400000)localStorage.setItem('pfr_rc|'+(KEY||'')+'|'+k,s);}catch(e){}}
+function rcLire(k){if(RC.m[k]!==undefined)return RC.m[k];try{var o=JSON.parse(localStorage.getItem('pfr_rc|'+(KEY||'')+'|'+k)||'null');if(o){RC.m[k]=o.v;RC.t[k]=0;return o.v;}}catch(e){}return undefined;}
+function rcVider(tout){Object.keys(RC.m).forEach(function(k){if(tout||!RC_GARDE[k.split('|')[0]]){delete RC.m[k];delete RC.t[k];}});
+  try{for(var i=localStorage.length-1;i>=0;i--){var k=localStorage.key(i);if(k&&k.indexOf('pfr_rc|')===0&&(tout||!RC_GARDE[k.split('|')[2]]))localStorage.removeItem(k);}}catch(e){}}
+function rcOccupe(){return ($('modal')&&$('modal').innerHTML)||(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))||PL.move||RC.pause;}
+/* une donnée plus récente est arrivée : on oublie l'état de la vue concernée et on la redessine (sans perdre le défilement) */
+function rcNeuf(fn,a,v){
+  if(fn==='getPlanif'){if(PL.data&&PL.data.lundi===a[1]){var sel=PL.sel;PL.data=v;PL.sel=sel;}if(PL.smrc&&PL.smrc[a[1]])PL.smrc[a[1]]=(v.lecons||[]).filter(isSmr);}
+  else if(fn==='getCalendrier')CAL.data=v;
+  else if(fn==='getSemaine'){if(window.SEM&&SEM.data&&SEM.data.off===a[1]){v.off=a[1];SEM.data=v;}if(JOUR.c&&JOUR.c[a[1]])JOUR.c[a[1]]={r:v,t:Date.now()};}
+  else if(fn==='getResultats'&&window.RES&&RES.data)RES.data[a[1]]=v;
+  else if(fn==='getFiche'||fn==='getMuscu'||fn==='getParcoursTireur'||fn==='getImpr'||fn==='getSelection')return;
+  if(rcOccupe()){RC.attente=true;return;}
+  var y=window.scrollY,w=document.querySelector('.pdw'),x=w?w.scrollLeft:0;
+  try{render();}catch(e){return;}
+  window.scrollTo(0,y);var w2=document.querySelector('.pdw');if(w2)w2.scrollLeft=x;}
+function runReseau(fn,a){if(!EN_APP)return new Promise(function(ok,ko){google.script.run.withSuccessHandler(ok).withFailureHandler(ko)[fn].apply(null,a);});
   return fetch(API_URL,{method:'POST',body:JSON.stringify({action:'api',fn:fn,args:a})}).then(function(r){if(!r.ok)throw new Error('Serveur injoignable ('+r.status+')');return r.json();}).then(function(j){if(j&&j.erreur)throw new Error(j.erreur);return j?j.ok:null;});}
+function run(fn){var a=[].slice.call(arguments,1);
+  if(!rcLecture(fn))return runReseau(fn,a).then(function(r){if(!/^(get|mes|pushTest|connexion)/.test(fn))rcVider(false);return r;});
+  var k=rcCle(fn,a),c=rcLire(k),vu=RC.t[k]||0;
+  function frais(){RC.t[k]=Date.now();return runReseau(fn,a).then(function(v){var avant=JSON.stringify(RC.m[k]);RC.m[k]=v;rcDisque(k,v);return {v:v,change:avant!==JSON.stringify(v)};});}
+  if(c===undefined)return frais().then(function(r){return JSON.parse(JSON.stringify(r.v));});
+  if(Date.now()-vu>15000)frais().then(function(r){if(r.change)setTimeout(function(){rcNeuf(fn,a,JSON.parse(JSON.stringify(r.v)));},0);}).catch(function(){});
+  return Promise.resolve(JSON.parse(JSON.stringify(c)));}
+/* au repos, on prépare les vues les plus utilisées pour qu'elles s'ouvrent sans attendre */
+function rcPrechauffe(){if(!D||!D.user||D.user.role!=='Staff'||RC.chaud)return;RC.chaud=1;
+  var lun=function(n){var d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7)+7*n);return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);};
+  var L=[['getPlanif',KEY,lun(0)],['getPlanif',KEY,lun(1)],['getSemaine',KEY,1],['getCalendrier',KEY],['getDisposEquipe',KEY,lun(1)],['getSuiviLecons',KEY]];
+  (function suite(){var x=L.shift();if(!x)return;var k=rcCle(x[0],x.slice(1));if(rcLire(k)!==undefined&&Date.now()-(RC.t[k]||0)<600000){suite();return;}
+    RC.t[k]=Date.now();runReseau(x[0],x.slice(1)).then(function(v){RC.m[k]=v;rcDisque(k,v);}).catch(function(){}).then(function(){setTimeout(suite,300);});})();}
+document.addEventListener('focusout',function(){if(RC.attente&&!rcOccupe()){RC.attente=false;setTimeout(function(){if(!rcOccupe())render();},50);}});
 function kpi(l,v,s,bad){return '<div class="card kpi"><div class="l">'+l+'</div><div class="v"'+(bad?' style="color:var(--bad)"':'')+'>'+v+'</div><div class="s">'+(s||'')+'</div></div>';}
 function loading(t){return '<div id="load"><span class="spin"></span>'+(t||'Chargement…')+'</div>';}
 function today(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);}
@@ -459,7 +495,7 @@ function compteModal(){
 }
 $('compte').onclick=compteModal;
 $('cloche').onclick=clocheClic;
-$('logout').onclick=function(){$('cloche').classList.add('hide');try{localStorage.removeItem('pfr_k');localStorage.removeItem('pfr_d');}catch(e){}KEY='';KEYMEM=false;D=null;$('compte').classList.add('hide');$('logout').classList.add('hide');$('refresh').classList.add('hide');$('maj').textContent='';showLogin();};
+$('logout').onclick=function(){$('cloche').classList.add('hide');rcVider(true);try{localStorage.removeItem('pfr_k');localStorage.removeItem('pfr_d');}catch(e){}KEY='';KEYMEM=false;D=null;$('compte').classList.add('hide');$('logout').classList.add('hide');$('refresh').classList.add('hide');$('maj').textContent='';showLogin();};
 /* Affichage immédiat des dernières données connues (stockées sur l'appareil), puis mise à jour en arrière-plan. */
 var BOOT=false;
 function cacheD(d){try{if(d&&!d.erreur)localStorage.setItem('pfr_d',JSON.stringify({k:KEY,d:d}));}catch(e){try{localStorage.removeItem('pfr_d');}catch(e2){}}}
@@ -471,8 +507,8 @@ function load(){
   run('getData',KEY).then(function(d){
     if(BOOT&&!d.erreur){D=d;cacheD(d);if(d.user.admin&&!document.querySelector('#nav [data-v=connexions]'))$('nav').insertAdjacentHTML('beforeend','<button data-v="connexions">Connexions</button>');SEM.data=null;$('maj').textContent=d.user.role==='Staff'?'Données du '+d.maj:'';
       var busy=$('modal')&&$('modal').innerHTML||(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName));
-      if(VIEW===v0&&!busy)render();return;}
-    cacheD(d);boot(d);
+      if(VIEW===v0&&!busy)render();setTimeout(rcPrechauffe,5000);return;}
+    cacheD(d);boot(d);setTimeout(rcPrechauffe,5000);
   }).catch(function(e){if(!BOOT)$('load').textContent='Erreur : '+e.message;});
 }
 function boot(d){
