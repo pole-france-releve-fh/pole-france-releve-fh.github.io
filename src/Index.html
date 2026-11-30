@@ -469,6 +469,8 @@ nav button{display:inline-flex;align-items:center;gap:8px}
 .drc ul{margin:4px 0 0;padding-left:18px;font-size:13.5px;line-height:1.5}
 .drcat{display:flex;gap:6px;flex-wrap:wrap}.drcat label{display:inline-flex;gap:5px;align-items:center;background:#f2f2f5;border-radius:9px;padding:6px 10px;font-size:13.5px;cursor:pointer}.drcat input{width:auto}
 
+.jer{padding:9px 0;border-bottom:.5px solid var(--line)}.jer:last-child{border-bottom:0}.jer summary{cursor:pointer;line-height:1.5}
+.jpre{white-space:pre-wrap;word-break:break-word;font-size:11.5px;background:#f6f6f9;border-radius:8px;padding:8px;margin:4px 0 0;max-height:220px;overflow:auto}
 /* ===== Centre de notifications ===== */
 #cloche{position:relative}.nbadge{position:absolute;top:-5px;right:-6px;background:#e5243b;color:#fff;border-radius:999px;font-size:10px;font-weight:700;min-width:17px;height:17px;line-height:17px;padding:0 4px;text-align:center}
 .ncm{justify-content:flex-end;align-items:stretch;padding:0}
@@ -508,6 +510,17 @@ function norm(s){return String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').to
 function killCharts(){charts.forEach(function(c){c.destroy();});charts=[];}
 var API_URL='https://script.google.com/macros/s/AKfycbxm3C8aW7kjv6PQCQ151w3swN17ugD58ADi8hiAgwNe16uHQDzLRbR15HKcy8GILsOJ/exec';
 var EN_APP=!(window.google&&google.script&&google.script.run);
+/* ---- Journal automatique des erreurs : chaque erreur est notée (au plus une fois par heure et par message) et envoyée au serveur, sans clé personnelle ---- */
+var APP_V=window.APP_V||'web',ERR={q:[],vus:{},n:0,t:null};
+function errPropre(t){t=String(t==null?'':t).replace(/([?&#]k=)[A-Za-z0-9_\-]+/g,'$1…');if(KEY&&KEY.length>=8)t=t.split(KEY).join('…');return t;}
+function errNoter(type,msg,detail){msg=String(msg||'(sans message)');if(/^(Script error\.?|ResizeObserver loop)/.test(msg))return;
+  var k=type+'|'+msg.slice(0,120);if(ERR.vus[k]&&Date.now()-ERR.vus[k]<3600e3)return;ERR.vus[k]=Date.now();if(++ERR.n>30)return;
+  ERR.q.push({type:type,msg:errPropre(msg).slice(0,500),detail:errPropre(detail||'').slice(0,1500),vue:typeof VIEW!=='undefined'?VIEW:'',ver:APP_V,app:navigator.userAgent.slice(0,150),t:Date.now()});
+  clearTimeout(ERR.t);ERR.t=setTimeout(errEnvoyer,3000);}
+function errEnvoyer(){if(!ERR.q.length)return;if(!KEY||!navigator.onLine){ERR.t=setTimeout(errEnvoyer,60000);return;}var L=ERR.q.splice(0,20);
+  runReseau('logErreurs',[KEY,L],true).catch(function(){ERR.q=L.concat(ERR.q).slice(0,40);ERR.t=setTimeout(errEnvoyer,120000);});}
+window.addEventListener('error',function(e){errNoter('js',e.message,(e.filename||'').replace(/^.*\//,'')+':'+(e.lineno||'')+':'+(e.colno||'')+'\n'+(e.error&&e.error.stack||''));});
+window.addEventListener('unhandledrejection',function(e){var r=e.reason;errNoter('promesse',r&&r.message||r,r&&r.stack||'');});
 /* ---- Cache « instantané » des lectures : on affiche tout de suite la dernière réponse connue, puis on la met à jour en arrière-plan ---- */
 var RC={m:{},t:{},v:1};
 var RC_NO={getModule:1,getParticipants:1,getSaison:1,getVapid:1,getEntrainementsSaison:1,getSemaineType:1,getData:1,mesNonLues:1};
@@ -530,7 +543,7 @@ function rcNeuf(fn,a,v){
   var y=window.scrollY,w=document.querySelector('.pdw'),x=w?w.scrollLeft:0;
   try{render();}catch(e){return;}
   window.scrollTo(0,y);var w2=document.querySelector('.pdw');if(w2)w2.scrollLeft=x;}
-function runReseau(fn,a){if(VC&&fn!=='getVapid'&&fn!=='connexion'){a=[KEY,VC.nom,fn,a];fn='commeApi';}if(!EN_APP)return new Promise(function(ok,ko){google.script.run.withSuccessHandler(ok).withFailureHandler(ko)[fn].apply(null,a);});
+function runReseau(fn,a,brut){if(VC&&!brut&&fn!=='getVapid'&&fn!=='connexion'){a=[KEY,VC.nom,fn,a];fn='commeApi';}if(!EN_APP)return new Promise(function(ok,ko){google.script.run.withSuccessHandler(ok).withFailureHandler(ko)[fn].apply(null,a);});
   return fetch(API_URL,{method:'POST',body:JSON.stringify({action:'api',fn:fn,args:a})}).then(function(r){if(!r.ok)throw new Error('Serveur injoignable ('+r.status+')');return r.json();}).then(function(j){if(j&&j.erreur)throw new Error(j.erreur);return j?j.ok:null;});}
 function run(fn){var a=[].slice.call(arguments,1);
   if(!rcLecture(fn))return runReseau(fn,a).then(function(r){if(!/^(get|mes|pushTest|connexion)/.test(fn))rcVider(false);return r;});
@@ -655,7 +668,7 @@ function render(){
   [].forEach.call($('nav').querySelectorAll('.nsub [data-sv]'),function(b){b.classList.toggle('on',b.dataset.sv===VIEW);});
   var pl=$('nav').querySelector('.nplus');if(pl){var cur=$('nav').querySelector('button.on[data-v]');pl.classList.toggle('on',!!(cur&&cur.classList.contains('nx')));}
   $('stabs').innerHTML=g?'<div class="chips stabs">'+GRP[g].map(function(x){return '<button class="chip'+(x[0]===VIEW?' on':'')+'" data-sv="'+x[0]+'">'+x[1]+'</button>';}).join('')+'</div>':'';
-  ({saison:vSaison,suivi:vSuivi,connexions:vConnexions,charge:vCharge,compets:vMesCompets,muscu:vMuscu,rpe:vRPE,jour:vJour,semaine:vSemaine,calendrier:vCalMois,priorites:vPriorites,annuel:vAnnuel,seances:vSeances,tireurs:vTireurs,resultats:vResultats,wellness:vWellness,budget:vBudget,materiel:vMateriel,saisie:vSaisie,droits:vDroits,moi:vMoi,wellnessT:vWellnessT,dispos:vDispos,lecons:vLecons,imprimables:vImprimables})[VIEW]();
+  try{({saison:vSaison,suivi:vSuivi,connexions:vConnexions,charge:vCharge,compets:vMesCompets,muscu:vMuscu,rpe:vRPE,jour:vJour,semaine:vSemaine,calendrier:vCalMois,priorites:vPriorites,annuel:vAnnuel,seances:vSeances,tireurs:vTireurs,resultats:vResultats,wellness:vWellness,budget:vBudget,materiel:vMateriel,saisie:vSaisie,droits:vDroits,moi:vMoi,wellnessT:vWellnessT,dispos:vDispos,lecons:vLecons,imprimables:vImprimables})[VIEW]();}catch(e){errNoter('vue',e.message,e.stack);$('app').innerHTML='<div class="card err">Cette page n\'a pas pu s\'afficher. Le problème a été signalé automatiquement à Guy. <button class="btn sm" onclick="render()">Réessayer</button></div>';}
   majNonLues();
   window.scrollTo(0,0);
 }
@@ -1944,11 +1957,21 @@ function vConnexions(){
         +l.map(function(x){return '<tr'+(x.der?'':' style="opacity:.6"')+'><td><b>'+lienT(x.nom)+'</b></td><td>'+quand(x.der)+'</td><td class="num">'+(x.nb||'')+'</td><td>'+(x.app&&x.app.length?x.app.map(function(a){return '<span class="pill p-ok" style="font-size:11px">'+esc(a)+'</span>';}).join(' '):'<span class="pill p-bad" style="font-size:11px">aucune</span>')+'</td>'
           +(tireurs?'<td style="white-space:nowrap">'+J.map(function(d){var ok=x.well.indexOf(d)>=0;return '<span class="wdot'+(ok?' ok':'')+(d===td?' td':'')+'" title="'+frDate(d)+'"></span>';}).join('')+'</td><td class="num">'+(x.rpe||'')+(x.rpeDer?' <span class="mut">'+frDate(x.rpeDer)+'</span>':'')+'</td><td class="ctr">'+(x.dispos?'✓':'<span class="mut">–</span>')+'</td>':'')
           +'<td class="num">'+(x.notifs.env?x.notifs.lues+' / '+x.notifs.env:'')+'</td></tr>';}).join('')+'</table></div></div>';}
+    h+='<div id="jerr"></div>';
     h+=table(pole,'Tireurs du pôle',true);if(autres.length)h+=table(autres,'Partenaires',true);h+=table(staff,'Staff, cadres et sélectionneurs',false);
     h+='<div class="foot">Notifications : appareils sur lesquels la cloche 🔔 est activée. Wellness 7 j : un point vert par jour répondu (le dernier = aujourd\'hui). Notifs 7 j : reçues et ouvertes par l\'appli / envoyées. Une ouverture de l\'appli compte pour une connexion (au plus une toutes les 15 minutes). Visible par toi seul.</div>';
-    $('app').innerHTML=h;
+    $('app').innerHTML=h;jErreurs();
   }).catch(function(e){$('app').innerHTML='<div class="card err">'+esc(e.message)+'</div>';});
 }
+/* Journal des erreurs (Guy) : erreurs des 14 derniers jours, regroupées par message */
+function jErreurs(){run('getErreurs',KEY,14).then(function(L){var el=$('jerr');if(!el)return;
+  function quand(t){var j=Math.floor((new Date().setHours(0,0,0,0)-new Date(t.slice(0,10)+'T12:00').setHours(0,0,0,0))/864e5);return (j<=0?'aujourd\'hui':j===1?'hier':'il y a '+j+' j')+' '+t.slice(11);}
+  var h='<div class="sec">Journal des erreurs <span class="mut" style="font-weight:500">· 14 derniers jours</span></div>';
+  if(!L.length){el.innerHTML=h+'<div class="card" style="color:var(--ok)">Aucune erreur enregistrée. ✓</div>';return;}
+  h+='<div class="card" style="padding:4px 12px">'+L.slice(0,25).map(function(g,i){return '<details class="jer"><summary><span class="pill '+(/^serveur|^tâche/.test(g.origine)?'p-bad':'p-warn')+'" style="font-size:11px">'+esc(g.origine.split(' ·')[0])+'</span> <b>'+esc(g.message.slice(0,140))+'</b> <span class="mut sm">×'+g.nb+' · '+quand(g.derTxt)+'</span></summary>'
+    +'<div class="mut sm" style="margin:6px 0">'+[g.pers.length?'Qui : '+esc(g.pers.slice(0,8).join(', ')):'',g.vues.length?'Où : '+esc(g.vues.join(', ')):'',g.vers.length?'Version : '+esc(g.vers.join(', ')):'',g.app.length?'Appareil : '+esc(g.app.join(', ')):''].filter(Boolean).join(' · ')+'</div>'
+    +(g.detail?'<pre class="jpre">'+esc(g.detail)+'</pre>':'')+'</details>';}).join('')+'</div>';
+  el.innerHTML=h;}).catch(function(e){var el=$('jerr');if(el)el.innerHTML='<div class="card err">Journal des erreurs : '+esc(e.message)+'</div>';});}
 
 /* ================= ACCÈS ET DROITS (Guy seulement) : par personne, par rôle, « Voir comme… » ================= */
 var DR={onglet:'pers',q:'',data:null};
@@ -2024,7 +2047,9 @@ function drParRole(){
 /* « Voir comme » : on recharge l'appli avec la clé de Guy, le serveur répond comme pour la personne choisie (lecture seule). */
 function voirComme(nom){try{if(nom)sessionStorage.setItem('pfr_vc',JSON.stringify({nom:nom}));else sessionStorage.removeItem('pfr_vc');}catch(e){alert('Impossible sur cet appareil.');return;}
   try{history.replaceState(null,'',location.pathname+location.search+(nom?'':'#droits'));}catch(e){}location.reload();}
-function vcBandeau(d){var b=$('vcbar');if(!b)return;if(!VC){b.classList.add('hide');return;}
+function vcBandeau(d){var b=$('vcbar');if(!b)return;
+  if(window.PFR_TEST&&!VC){b.innerHTML='<span>🧪 <b>Version de test</b> ('+esc(APP_V)+') · les données sont les vraies : ce que vous enregistrez ici compte. Notifications désactivées.</span><button id="vcX">Ouvrir la version normale</button>';b.classList.remove('hide');b.style.background='#5b2bb5';$('vcX').onclick=function(){location.href='../';};return;}
+  if(!VC){b.classList.add('hide');return;}
   b.innerHTML='<span>👁 Vous voyez l\'appli comme <b>'+esc(VC.nom)+'</b> ('+esc(d.user.role)+') · consultation seulement</span><button id="vcX">Revenir à mon compte</button>';b.classList.remove('hide');
   $('vcX').onclick=function(){voirComme(null);};
   ['refresh','compte','logout'].forEach(function(i){$(i).classList.add('hide');});}
@@ -2727,7 +2752,7 @@ var WELLNESS_T=true; /* questionnaire wellness côté tireur : activé seulement
 var APP_URL='https://pole-france-releve-fh.github.io/';
 function estIOS(){return /iPhone|iPad|iPod/.test(navigator.userAgent);}
 function estInstallee(){return (window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;}
-function pushPossible(){return EN_APP&&'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;}
+function pushPossible(){return !window.PFR_TEST&&EN_APP&&'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;}
 function b64ToU8(s){var p='='.repeat((4-s.length%4)%4),b=atob((s+p).replace(/-/g,'+').replace(/_/g,'/')),o=new Uint8Array(b.length);for(var i=0;i<b.length;i++)o[i]=b.charCodeAt(i);return o;}
 function cleSW(){try{if(window.caches)caches.open('pfr').then(function(c){return c.put('cle',new Response(KEY||''));});}catch(e){}}
 function pushSynchro(){if(VC)return;if(!pushPossible()||!KEY||Notification.permission!=='granted')return;cleSW();navigator.serviceWorker.ready.then(function(r){return r.pushManager.getSubscription().then(function(s){if(s)return s;
