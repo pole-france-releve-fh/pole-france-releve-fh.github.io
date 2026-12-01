@@ -607,34 +607,82 @@ input:focus,select:focus,textarea:focus{outline:0;box-shadow:0 0 0 2px var(--ffe
 .mnu-a button .ni{display:block;width:22px;height:22px;color:#5b6477}
 .mnu-a button[data-act="logout"]{color:#c4122f}.mnu-a button[data-act="logout"] .ni{color:#c4122f}
 
-/* ===== Styles au choix (Réglages › Style de l'appli) : A = Bleu nuit (par défaut), B = Bleu France, C = Graphite ===== */
-/* B · Bleu France : bleu FFE franc, touches de rouge, cartes à liseré */
-body.th-b{--nuit:#0a3d91;--ffe:#0a55c8;--acc:#0a55c8;--acc-bg:#e7efff;--bg:#f4f7fc}
-body.th-b header{background:linear-gradient(100deg,#0a3d91 0%,#0a55c8 100%)}
-body.th-b header::after{height:4px;background:linear-gradient(90deg,#0a55c8 0 33.3%,#fff 33.3% 66.6%,#e1252f 66.6%)}
-body.th-b .card{box-shadow:0 1px 2px rgba(10,61,145,.06),0 4px 14px rgba(10,61,145,.07);border-top:3px solid #0a55c8}
-body.th-b .modal>.card,body.th-b .mnu .card{border-top:0}
-body.th-b .sec{text-transform:uppercase;font-size:15px;letter-spacing:.06em;color:#0a3d91}
-body.th-b .sec::before{content:"";display:inline-block;width:4px;height:15px;background:#e1252f;border-radius:2px;margin-right:8px;vertical-align:-2px}
-body.th-b .chip.on,body.th-b .btn.pr{background:#0a55c8;box-shadow:0 4px 12px rgba(10,85,200,.25)}
-body.th-b .kpi .v{color:#0a3d91}
-@media (max-width:700px){body.th-b nav#nav>button.on{color:#fff;background:#0a55c8}body.th-b nav#nav>button.on .ni{color:#fff}}
-@media (min-width:1100px){body.th-b nav#nav>button.on{background:#0a55c8}}
-/* C · Graphite : en-tête noir, accent bleu électrique, barre du bas sombre */
-body.th-c{--nuit:#111318;--ffe:#2f6bff;--acc:#2f6bff;--acc-bg:#eaf0ff;--bg:#f2f3f5;--r:16px}
-body.th-c header{background:#111318;box-shadow:none}
-body.th-c header::after{height:2px;opacity:.9}
-body.th-c .card{box-shadow:none;border:1px solid #e3e5ea}
-body.th-c .chip{box-shadow:none;background:#e9eaee}
-body.th-c .chip.on,body.th-c .btn.pr{background:#111318;box-shadow:none}
-body.th-c .sec{font-weight:700;letter-spacing:-.01em}
-@media (max-width:700px){
-  body.th-c nav#nav{background:rgba(17,19,24,.82);box-shadow:0 10px 30px rgba(0,0,0,.35)}
-  body.th-c nav#nav>button{color:#a9adb8}body.th-c nav#nav>button.on{color:#fff;background:rgba(255,255,255,.12)}
-}
-@media (min-width:1100px){body.th-c nav#nav{background:#fff}body.th-c nav#nav>button.on{background:#111318;box-shadow:none}}
-.thg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 4px}.thg button{border:0;border-radius:14px;padding:8px 6px 10px;background:#f3f5fa;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--ink)}
+.thg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:6px 0 4px}.thg button{border:0;border-radius:14px;padding:8px 6px 10px;background:#f3f5fa;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--ink)}
 .thg button i{display:block;width:100%;height:28px;border-radius:8px}.thg button.on{box-shadow:0 0 0 2px var(--ffe)}
+
+/* ===== Trois directions graphiques (Menu › Réglages › Style) — polices embarquées dans fonts/ ===== */
+@font-face{font-family:Oswald;font-weight:400;font-display:swap;src:url(fonts/oswald-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:Oswald;font-weight:600;font-display:swap;src:url(fonts/oswald-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:Oswald;font-weight:700;font-display:swap;src:url(fonts/oswald-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:Fraunces;font-weight:600;font-display:swap;src:url(fonts/fraunces-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:Fraunces;font-weight:700;font-display:swap;src:url(fonts/fraunces-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:Nunito;font-weight:400;font-display:swap;src:url(fonts/nunito-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:Nunito;font-weight:600;font-display:swap;src:url(fonts/nunito-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:Nunito;font-weight:700;font-display:swap;src:url(fonts/nunito-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:Nunito;font-weight:800;font-display:swap;src:url(fonts/nunito-latin-800-normal.woff2) format('woff2')}
+
+/* ---------- 1 · ATHLÉTIQUE : condensé, majuscules, angles vifs, bandes de couleur, pictos épais ---------- */
+body.th-sport{--bg:#edf0f5;--nuit:#0a2e6e;--ffe:#0a55c8;--rouge:#e1252f;--r:6px}
+body.th-sport header{background:linear-gradient(115deg,#0a2e6e 0 58%,#e1252f 58% 60.5%,#0a3d91 60.5%);box-shadow:none}
+body.th-sport header::after{display:none}
+body.th-sport header h1,body.th-sport .sec,body.th-sport .card h3,body.th-sport .kpi .v,body.th-sport .jour-titre,body.th-sport #nav .nl,body.th-sport .mnu-g span,body.th-sport .mnu-n b{font-family:Oswald,Inter,sans-serif;text-transform:uppercase;letter-spacing:.03em}
+body.th-sport header h1{font-size:22px;font-weight:700}
+body.th-sport .sec{font-size:20px;font-weight:700;color:var(--nuit);border-left:6px solid var(--rouge);padding-left:10px;line-height:1.1}
+body.th-sport .card{border-radius:6px;box-shadow:0 1px 0 rgba(10,46,110,.08),0 3px 10px rgba(10,46,110,.06);border-left:5px solid var(--ffe)}
+body.th-sport .modal>.card,body.th-sport .mnu .card{border-left:0}
+body.th-sport .kpi .v{font-size:38px;font-weight:700;color:var(--nuit)}
+body.th-sport .chip,body.th-sport .btn{border-radius:6px;font-family:Oswald,Inter,sans-serif;text-transform:uppercase;letter-spacing:.04em;font-weight:600}
+body.th-sport .chip.on{background:var(--nuit);box-shadow:none}body.th-sport .btn.pr{background:var(--rouge);box-shadow:none}
+body.th-sport .ni{stroke-width:2.5}
+@media (max-width:700px){
+  body.th-sport nav#nav{left:0;right:0;bottom:0;border-radius:0;background:#fff;box-shadow:0 -1px 0 rgba(0,0,0,.08);padding-bottom:calc(6px + env(safe-area-inset-bottom,0px))}
+  body.th-sport nav#nav>button{border-radius:0;font-size:11px}
+  body.th-sport nav#nav>button.on{background:none;color:var(--nuit);box-shadow:inset 0 3px 0 var(--rouge)}
+}
+@media (min-width:1100px){body.th-sport nav#nav>button.on,body.th-sport nav#nav>button.on[data-v^="g"]{background:var(--nuit);color:#fff;border-radius:6px;box-shadow:inset 4px 0 0 var(--rouge)}body.th-sport nav#nav>button.on .ni{color:#fff}}
+
+/* ---------- 2 · ÉDITORIAL : titres à empattements, papier crème, filets fins, pictos fins ---------- */
+body.th-edito{--bg:#f6f2ea;--nuit:#1b2340;--ffe:#1b2340;--acc:#8c1c2b;--acc-bg:#f3e6e2;--line:#e3dccd;--r:4px;--ink:#1b2340}
+body.th-edito{background:var(--bg)}
+body.th-edito header{background:#1b2340;box-shadow:none}
+body.th-edito header::after{height:2px}
+body.th-edito header h1,body.th-edito .sec,body.th-edito .card h3,body.th-edito .kpi .v,body.th-edito .mnu-n b,body.th-edito .jour-titre{font-family:Fraunces,Georgia,serif;font-weight:600;letter-spacing:-.01em}
+body.th-edito header h1{font-size:22px}
+body.th-edito .sec{font-size:26px;border-bottom:1px solid var(--line);padding-bottom:6px}
+body.th-edito .card{background:#fffdf8;border-radius:4px;box-shadow:none;border:1px solid var(--line)}
+body.th-edito .kpi .v{font-size:34px;color:#8c1c2b}
+body.th-edito .chip{background:none;box-shadow:none;border-radius:0;border-bottom:2px solid transparent;padding-left:6px;padding-right:6px;color:#5d6275}
+body.th-edito .chip.on{background:none;color:var(--nuit);border-bottom-color:#8c1c2b;box-shadow:none}
+body.th-edito .btn{border-radius:4px;box-shadow:0 0 0 1px #c9c1b0;background:#fffdf8}
+body.th-edito .btn.pr{background:var(--nuit);color:#fff;box-shadow:none}
+body.th-edito .ni{stroke-width:1.3}
+body.th-edito input,body.th-edito select,body.th-edito textarea{border-radius:4px}
+@media (max-width:700px){
+  body.th-edito nav#nav{left:0;right:0;bottom:0;border-radius:0;background:#f6f2ea;box-shadow:0 -1px 0 var(--line);-webkit-backdrop-filter:none;backdrop-filter:none;padding-bottom:calc(6px + env(safe-area-inset-bottom,0px))}
+  body.th-edito nav#nav>button{color:#7a7f90}body.th-edito nav#nav>button.on{background:none;color:#8c1c2b}
+}
+@media (min-width:1100px){body.th-edito nav#nav>button.on[data-v^="g"]{background:none;color:#8c1c2b}body.th-edito nav#nav{background:#f6f2ea;border-right:1px solid var(--line)}body.th-edito nav#nav>button.on{background:none;color:#8c1c2b;box-shadow:inset 3px 0 0 #8c1c2b;border-radius:0}body.th-edito nav#nav>button.on .ni{color:#8c1c2b}}
+
+/* ---------- 3 · DOUX : formes très arrondies, police ronde, pastels, pictos dans des pastilles ---------- */
+body.th-doux{--bg:#f1f4fb;--nuit:#24306b;--ffe:#4a6cf7;--acc:#4a6cf7;--acc-bg:#e9edff;--r:26px}
+body.th-doux,body.th-doux button,body.th-doux input,body.th-doux select,body.th-doux textarea{font-family:Nunito,Inter,sans-serif}
+body.th-doux header{background:linear-gradient(135deg,#4a6cf7 0%,#7b5cf5 100%);border-radius:0 0 28px 28px;box-shadow:0 10px 30px rgba(74,108,247,.3)}
+body.th-doux header::after{display:none}
+body.th-doux header h1,body.th-doux .sec,body.th-doux .card h3{font-weight:800;letter-spacing:-.01em}
+body.th-doux .sec{font-size:22px;color:var(--nuit)}
+body.th-doux .card{border-radius:26px;box-shadow:0 8px 28px rgba(36,48,107,.08);border:0}
+body.th-doux .grid .kpi:nth-child(4n+1){background:#e9edff}body.th-doux .grid .kpi:nth-child(4n+2){background:#e5f7ef}body.th-doux .grid .kpi:nth-child(4n+3){background:#fff1e4}body.th-doux .grid .kpi:nth-child(4n+4){background:#f6e9ff}
+body.th-doux .kpi .v{font-weight:800;color:var(--nuit)}
+body.th-doux .chip{background:#fff;box-shadow:0 2px 8px rgba(36,48,107,.06);font-weight:700}
+body.th-doux .chip.on,body.th-doux .btn.pr{background:linear-gradient(135deg,#4a6cf7,#7b5cf5);color:#fff;box-shadow:0 6px 16px rgba(74,108,247,.3)}
+body.th-doux .btn{border-radius:999px;font-weight:700}
+body.th-doux .mnu-g button .ni{background:#e9edff;border-radius:50%;padding:8px;width:42px;height:42px;box-sizing:border-box}body.th-doux .mnu-g button.on .ni{background:rgba(255,255,255,.18);color:#fff}
+@media (max-width:700px){
+  body.th-doux nav#nav{border-radius:30px;background:rgba(255,255,255,.85)}
+  body.th-doux nav#nav>button.on{background:none;color:#4a6cf7}
+  body.th-doux nav#nav>button.on .ni{background:linear-gradient(135deg,#4a6cf7,#7b5cf5);color:#fff;border-radius:50%;padding:5px;width:34px;height:34px;box-sizing:border-box}
+}
+@media (min-width:1100px){body.th-doux nav#nav>button{border-radius:18px}body.th-doux nav#nav>button.on,body.th-doux nav#nav>button.on[data-v^="g"]{color:#fff;background:linear-gradient(135deg,#4a6cf7,#7b5cf5);box-shadow:0 6px 16px rgba(74,108,247,.3)}}
 </style>
 </head>
 <body>
@@ -647,8 +695,8 @@ body.th-c .sec{font-weight:700;letter-spacing:-.01em}
 var KEY = (function(){var k=new URLSearchParams(location.search).get('k');if(k){try{localStorage.setItem('pfr_k',k);}catch(e){}try{history.replaceState(null,'',location.pathname+location.hash);}catch(e){}}return k||'';})(), D = null, VIEW = 'semaine', charts = [], SEM = {off:0,data:null}, RES = {cat:'M20 FH',vue:null,data:{},q:'',pole:false,sort:null,all:false};
 var VC=null;try{VC=JSON.parse(sessionStorage.getItem('pfr_vc')||'null');}catch(e){}
 /* style graphique choisi (A par défaut) */
-var THEMES=[['a','Bleu nuit','linear-gradient(120deg,#08143a,#1a4fb8)'],['b','Bleu France','linear-gradient(100deg,#0a3d91,#0a55c8)'],['c','Graphite','#111318']];
-function themeAppliquer(t){document.body.classList.remove('th-b','th-c');if(t==='b'||t==='c')document.body.classList.add('th-'+t);}
+var THEMES=[['a','Actuel','linear-gradient(120deg,#08143a,#1a4fb8)'],['sport','Athlétique','linear-gradient(115deg,#0a2e6e 0 58%,#e1252f 58% 61%,#0a3d91 61%)'],['edito','Éditorial','#1b2340'],['doux','Doux','linear-gradient(135deg,#4a6cf7,#7b5cf5)']];
+function themeAppliquer(t){document.body.classList.remove('th-sport','th-edito','th-doux');if(['sport','edito','doux'].indexOf(t)>=0)document.body.classList.add('th-'+t);}
 try{themeAppliquer(localStorage.getItem('pfr_theme')||'a');}catch(e){}
 var KEYMEM=false;if(!KEY){try{KEY=localStorage.getItem('pfr_k')||'';KEYMEM=!!KEY;}catch(e){}}
 var $ = function (id) { return document.getElementById(id); };
