@@ -12,7 +12,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="PFR Fleuret">
-<script>window.APP_V='pfr-test-v51';window.PFR_TEST=true;</script>
+<script>window.APP_V='pfr-test-v52';window.PFR_TEST=true;</script>
 
 <base target="_top">
 <meta charset="utf-8">
@@ -844,6 +844,7 @@ function boot(d){
     $('nav').classList.remove('hide');
     $('nav').onclick=function(e){var bt=e.target.closest&&e.target.closest('[data-v],[data-plus],[data-sv],[data-fab]');if(!bt)return;if(bt.dataset.fab){fabOuvrir();return;}if(bt.dataset.sv)return;if(bt.dataset.plus){navPlus();return;}var v=bt.dataset.v;e={target:bt};if(v){if(GRP[v])v=SUBV[v]||GRP[v][0][0];VIEW=v;render();try{e.target.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'});}catch(x){}}};
     render();
+    if(location.hash==='#notifs')setTimeout(routeHash,400);
 }
 $('refresh').onclick=function(){$('app').innerHTML=loading('Actualisation…');run('rafraichir',KEY).then(function(d){D=d;cacheD(d);SEM.data=null;CAL.data=null;$('maj').textContent='Données du '+d.maj;render();});};
 /* ---------------- NAVIGATION : volet latéral (ordinateur), barre du haut (tablette), barre du bas + « Plus » (téléphone) ---------------- */
@@ -1695,7 +1696,7 @@ function typeDe(q){q=norm(q);if(q.indexOf('PREPA')>=0)return 'Prépa physique';i
 var CUR=null;
 function openSeance(f,p){
   var tousEx=(f&&f.exercices)||[];
-  CUR={vol:(f&&f.appel&&f.appel.length)?'bilan':'appel',modEx:tousEx.filter(function(e){return /-T\d+G\d+$/.test(e.idE||'');}),id:f?f.id:'',date:(f&&f.date)||p.date,h:(f&&f.h)||p.h,type:(f&&f.type)||p.type,lieu:(f&&f.lieu)||p.lieu,duree:(f&&f.duree)||'',coach:(f&&f.coach)||D.user.nom,consignes:(f&&f.consignes)||'',intensite:(f&&f.intensite)||'',repos:(f&&f.repos)||'',photo:(f&&f.photo)||'',notes:(f&&f.notes)||'',appel:{},exercices:tousEx.filter(function(e){return !/-T\d+G\d+$/.test(e.idE||'');}),matchs:(f&&f.matchs)||[]};
+  CUR={vol:'appel',modEx:tousEx.filter(function(e){return /-T\d+G\d+$/.test(e.idE||'');}),id:f?f.id:'',date:(f&&f.date)||p.date,h:(f&&f.h)||p.h,type:(f&&f.type)||p.type,lieu:(f&&f.lieu)||p.lieu,duree:(f&&f.duree)||'',coach:(f&&f.coach)||D.user.nom,consignes:(f&&f.consignes)||'',intensite:(f&&f.intensite)||'',repos:(f&&f.repos)||'',photo:(f&&f.photo)||'',notes:(f&&f.notes)||'',appel:{},exercices:tousEx.filter(function(e){return !/-T\d+G\d+$/.test(e.idE||'');}),matchs:(f&&f.matchs)||[]};
   var neuf=!(f&&f.appel&&f.appel.length);
   (f?f.appel:[]).forEach(function(a){CUR.appel[a.tireur]=Object.assign({touche:true},a);});
   CUR.quoi=p&&p.quoi||'';
@@ -1928,7 +1929,7 @@ function vJour(){
   items.forEach(function(it,i){
     var f=it.f,p={id:f?f.id:'',date:dj,h:it.h,type:typeDe(it.quoi),lieu:it.lieu,quoi:it.quoi},res='';
     if(f){var pr=f.appel.filter(function(a){return /^Présent|Retard|Écourté|Adapté/.test(a.statut);}).length;res='<span class="pill p-ok">'+pr+' présent'+(pr>1?'s':'')+'</span> '+((f.matchs||[]).length?'<span class="pill p-ink">'+f.matchs.length+' matchs</span>':'');}
-    h+='<div class="slot '+(f?'done':'todo')+(i===cur?' jour-now':'')+'" style="flex-wrap:wrap"><div style="flex:1;min-width:180px">'+(i===cur?'<div class="pill p-acc" style="margin-bottom:4px">'+(nm>=hnum(it.h)-30?'En ce moment':'À suivre')+'</div>':'')+'<div class="b jcr" style="font-size:16px"'+(it.slot?' data-jcr="'+esc(dj+'|'+it.slot)+'" title="Modifier ce créneau dans le calendrier"':'')+'>'+esc(it.h)+' · '+tags(it.quoi)+(it.slot?' <span class="mut sm" style="font-weight:600">✎</span>':'')+'</div><div class="mut sm">'+esc(it.lieu||'')+'</div><div style="margin-top:4px">'+res+'</div></div><div class="row" style="gap:6px">'+(estEscrime(it.quoi)?'<button class="btn pr" data-esc="'+esc(JSON.stringify(p))+'">⚔ Assauts</button>':'')+'<button class="btn" data-jopen="'+esc(JSON.stringify(p))+'">'+(f?'Séance':'Appel')+'</button></div></div>';
+    h+='<div class="slot '+(f?'done':'todo')+(i===cur?' jour-now':'')+'" style="flex-wrap:wrap"><div style="flex:1;min-width:180px">'+(i===cur?'<div class="pill p-acc" style="margin-bottom:4px">'+(nm>=hnum(it.h)-30?'En ce moment':'À suivre')+'</div>':'')+'<div class="b jcr" style="font-size:16px"'+(it.slot?' data-jcr="'+esc(dj+'|'+it.slot)+'" title="Modifier ce créneau dans le calendrier"':'')+'>'+esc(it.h)+' · '+tags(it.quoi)+(it.slot?' <span class="mut sm" style="font-weight:600">✎</span>':'')+'</div><div class="mut sm">'+esc(it.lieu||'')+'</div><div style="margin-top:4px">'+res+'</div></div><div class="row" style="gap:6px">'+(estEscrime(it.quoi)?'<button class="btn pr" data-esc="'+esc(JSON.stringify(p))+'">⚔ Assauts</button>':'')+'<button class="btn" data-jopen="'+esc(JSON.stringify(p))+'">'+(f&&f.appel&&f.appel.length?'✓ Modifier l\'appel':f?'Séance':'Appel')+'</button></div></div>';
   });
   /* leçons par coach */
   var lec=j?j.lecons.concat((j.entretiens||[]).map(function(x){return Object.assign({e:true},x);})):[],parC={};
@@ -2661,6 +2662,17 @@ function escDepuisCreneau(f,p){
   $('modal').innerHTML='<div class="modal"><div class="card">'+loading('Création de la séance…')+'</div></div>';
   run('saveSeance',KEY,{date:p.date,h:p.h,type:p.type,lieu:p.lieu,coach:D.user.nom}).then(function(id){jourInvalider();SEM.data=null;escCharger(id,p.date,titre,escPresents(null));}).catch(function(e){$('modal').innerHTML='';alert(e.message);});
 }
+/* depuis le module Assauts : revenir à la liste des présents pour la corriger */
+function escVersAppel(){
+  var e=ESC;if(!e)return;clearTimeout(escTimer);
+  $('modal').innerHTML='<div class="modal"><div class="card">'+loading('Ouverture de l\'appel…')+'</div></div>';
+  var off=Math.round((cLun(cDate(e.date))-cLun(new Date()))/6048e5);
+  run('saveModule',KEY,e.idS,e.date,e.st).catch(function(){}).then(function(){jourInvalider();return run('getSemaine',KEY,off);}).then(function(r){
+    var f=(r.seances||[]).filter(function(x){return x.id===e.idS;})[0];ESC=null;
+    if(!f){$('modal').innerHTML='';alert('Séance introuvable : rouvrez-la depuis « Aujourd\'hui ».');return;}
+    openSeance(f,{date:f.date,h:f.h,type:f.type,lieu:f.lieu});
+  }).catch(function(x){$('modal').innerHTML='';alert(x.message);});
+}
 function escCharger(idS,date,titre,presents){
   $('modal').innerHTML='<div class="modal"><div class="card">'+loading('Ouverture du module Assauts…')+'</div></div>';
   run('getModule',KEY,idS).then(function(st){
@@ -2752,9 +2764,10 @@ function escSave(){if(!ESC)return;if($('escS'))$('escS').textContent='Enregistre
 /* ---- écrans ---- */
 function escDraw(){
   var e=ESC,st=e.st,t=st.tours[e.sel];
-  var h='<div class="modal escm"><div class="card"><div class="row sp"><div><div class="mut sm" style="font-weight:800;text-transform:uppercase;letter-spacing:.1em">⚔ Assauts</div><h3 style="margin:2px 0 0">'+esc(e.titre)+'</h3></div><div class="row" style="gap:6px"><span class="mut sm" id="escS"></span><button class="btn sm" id="escX">Fermer</button></div></div>';
+  var h='<div class="modal escm"><div class="card"><div class="row sp"><div><div class="mut sm" style="font-weight:800;text-transform:uppercase;letter-spacing:.1em">⚔ Assauts</div><h3 style="margin:2px 0 0">'+esc(e.titre)+'</h3></div><div class="row" style="gap:6px"><span class="mut sm" id="escS"></span><button class="btn sm" id="escAp">✓ Appel</button><button class="btn sm" id="escX">Fermer</button></div></div>';
   h+='<div class="vtabs">'+st.tours.map(function(x,i){return '<button data-tour="'+i+'" class="'+(i===e.sel?'on':'')+'">'+esc(x.nom)+'</button>';}).join('')+'<button data-tour="-1" class="'+(e.sel<0?'on':'')+'">+ Tour</button></div><div id="escB"></div></div></div>';
   $('modal').innerHTML=h;
+  $('escAp').onclick=function(){escVersAppel();};
   $('escX').onclick=function(){clearTimeout(escTimer);if(ESC)run('saveModule',KEY,ESC.idS,ESC.date,ESC.st).catch(function(){});$('modal').innerHTML='';ESC=null;if(VIEW==='jour')vJour();else if(VIEW==='seances')vSeances();};
   [].forEach.call(document.querySelectorAll('[data-tour]'),function(b){b.onclick=function(){e.sel=Number(b.dataset.tour);escDraw();};});
   if(e.sel<0)escNouveauTour();else escTour(t);
@@ -3756,6 +3769,7 @@ function vImprimables(){
 /* Ouverture directe de l'écran visé par une notification (#wellness, #rpe, #dispos…), que l'appli soit déjà ouverte ou non. */
 function routeHash(){var h0=location.hash;if(/^#go:/.test(h0)){history.replaceState(null,'',location.pathname+location.search);location.href=h0.slice(4);return;}
   if(!D||!D.user)return;var h=location.hash,r=D.user.role,v=null;
+  if(h==='#notifs'){history.replaceState(null,'',location.pathname+location.search);ncOuvrir();return;}
   if(r==='Tireur')v=h==='#competitions'?'compets':h==='#wellness'&&WELLNESS_T?'wellnessT':h==='#dispos'?'dispos':h==='#rpe'?'rpe':h==='#semaine'?'semaine':h==='#resultats'?'resultats':null;
   else if(r==='Coach')v=h==='#dispos'?'dispos':h==='#suivi'?'suivi':h==='#semaine'?'semaine':null;
   else v=h==='#jour'?'jour':h==='#charge'?'charge':h==='#suivi-appli'?'connexions':h==='#droits'&&D.user.admin?'droits':h==='#wellness'?'saisie':h==='#semaine'?'semaine':h==='#dispos'?'dispos':h==='#seances'||h==='#appel'?'jour':null;
