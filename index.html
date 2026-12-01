@@ -12,7 +12,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="PFR Fleuret">
-<script>window.APP_V='pfr-v53';</script>
+<script>window.APP_V='pfr-v54';</script>
 
 <base target="_top">
 <meta charset="utf-8">
@@ -584,17 +584,17 @@ input:focus,select:focus,textarea:focus{outline:0;box-shadow:0 0 0 2px var(--ffe
   header>div:first-child{min-width:0;flex:1}
   .hb{flex-wrap:nowrap;max-width:none}
   nav#nav{position:fixed;top:auto;left:10px;right:10px;bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:40;display:flex;justify-content:space-around;align-items:stretch;gap:2px;
-    padding:6px;border-radius:26px;background:var(--verre);-webkit-backdrop-filter:saturate(180%) blur(24px);backdrop-filter:saturate(180%) blur(24px);
-    box-shadow:0 10px 30px rgba(8,20,58,.18),0 0 0 .5px rgba(8,20,58,.10);border:0;overflow:visible;scroll-snap-type:none}
+    padding:4px;border-radius:22px;background:rgba(255,255,255,.82);-webkit-backdrop-filter:saturate(180%) blur(24px);backdrop-filter:saturate(180%) blur(24px);
+    box-shadow:0 4px 16px rgba(8,20,58,.10),0 0 0 .5px rgba(8,20,58,.08);border:0;overflow:visible;scroll-snap-type:none}
   nav#nav.hide{display:none}
-  nav#nav>button{flex:1 1 0;min-width:0;flex-direction:column;gap:3px;padding:7px 2px 6px;border-radius:20px;font-size:10.5px;font-weight:600;color:#5b6477;background:none;transition:background .15s,color .15s}
-  nav#nav>button .ni{display:block;width:24px;height:24px;stroke-width:1.9}
+  nav#nav>button{flex:1 1 0;min-width:0;flex-direction:column;gap:2px;padding:5px 0 4px;border-radius:16px;font-size:9.5px;font-weight:600;color:#6b7385;background:none;transition:background .15s,color .15s}
+  nav#nav>button .ni{display:block;width:21px;height:21px;stroke-width:1.7}
   nav#nav>button .nl{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   nav#nav>button.on{color:var(--ffe);background:rgba(21,84,199,.11)}
   nav#nav>button.nx,nav#nav .nsub{display:none}
   nav#nav .nplus{display:flex}
   body.nav1 nav#nav{display:none}
-  main{padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))}
+  main{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
   .tip{bottom:calc(92px + env(safe-area-inset-bottom,0px))}
 }
 /* le grand Menu (feuille qui monte du bas) */
@@ -613,6 +613,20 @@ input:focus,select:focus,textarea:focus{outline:0;box-shadow:0 0 0 2px var(--ffe
 .mnu-s{margin:6px 0 10px}.mnu-t{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);margin:0 2px 6px}
 .mnu-c{display:flex;flex-wrap:wrap;gap:6px}.mnu-c button{border:0;background:#fff;box-shadow:0 0 0 1px var(--line);border-radius:999px;padding:8px 13px;font:inherit;font-size:13.5px;font-weight:600;color:#344054;cursor:pointer}
 .mnu-c button.on{background:var(--acc-bg);color:var(--ffe);box-shadow:0 0 0 1px #c6d6f8}
+.rfil{display:flex;flex-direction:column;gap:8px;margin-bottom:12px;position:relative}
+.rfil1{display:flex;align-items:center;gap:8px}#rc{max-width:520px}.rfil1 .seg{flex:0 1 240px}.rarme{font-size:15px}
+.ract{margin-left:auto;display:flex;gap:6px}.ric{width:38px;height:38px;border:0;border-radius:12px;background:#fff;box-shadow:0 0 0 1px var(--line);font-size:17px;cursor:pointer;color:#344054}
+.seg{display:flex;background:#e8ecf3;border-radius:12px;padding:3px;gap:2px}
+.seg button{flex:1;border:0;background:none;font:inherit;font-size:14px;font-weight:600;color:#5b6477;padding:7px 6px;border-radius:9px;cursor:pointer;white-space:nowrap}
+.seg button.on{background:#fff;color:var(--nuit);box-shadow:0 1px 3px rgba(16,24,40,.12)}
+.rpm{position:absolute;right:0;top:44px;z-index:20;background:#fff;border-radius:14px;box-shadow:0 10px 30px rgba(8,20,58,.18);padding:6px;display:flex;flex-direction:column;min-width:240px}
+.rpm.hide{display:none}.rpm button{border:0;background:none;font:inherit;font-size:14.5px;text-align:left;padding:11px 12px;border-radius:10px;cursor:pointer}.rpm button:active{background:#eef1f7}
+.utabs{display:flex;gap:20px;overflow-x:auto;border-bottom:1px solid var(--line);margin-bottom:10px;scrollbar-width:none}.utabs::-webkit-scrollbar{display:none}
+.utabs button{border:0;background:none;font:inherit;font-size:14.5px;font-weight:600;color:var(--mut);padding:9px 0;white-space:nowrap;cursor:pointer;box-shadow:inset 0 -2px 0 transparent}
+.utabs button.on{color:var(--nuit);box-shadow:inset 0 -2px 0 var(--ffe)}
+.rsrch{display:flex;gap:8px;align-items:center;margin-bottom:10px}.rsrch input[type=search]{flex:1;min-width:0;max-width:320px;padding:9px 12px}
+.rpole{display:flex;align-items:center;white-space:nowrap;font-size:13.5px;font-weight:600;color:#344054;background:#fff;box-shadow:0 0 0 1px var(--line);border-radius:999px;padding:8px 13px;cursor:pointer;margin:0}
+.rpole input{display:none}.rpole.on{background:var(--nuit);color:#fff;box-shadow:none}
 .mnu-b{padding:10px 0 6px;border-bottom:1px solid var(--line)}.mnu-b:last-child{border-bottom:0}
 .mnu-b .mnu-t{margin:6px 4px 2px}
 .mnu-l{display:flex;align-items:center;gap:14px;width:100%;border:0;background:none;font:inherit;font-size:16px;color:var(--ink);padding:11px 10px;border-radius:12px;cursor:pointer;text-align:left}
@@ -830,8 +844,8 @@ function load(){
 function tabsDe(u){var r=u.role;
   /* 4 premiers = barre du bas (téléphone) ; le reste va dans le Menu. Les groupes (g…) ont leurs onglets en haut de page (GRP). */
   if(r==='Staff')return [['jour','Aujourd\'hui'],['gcal','Planning'],['gind','Individuel'],['gtir','Tireurs'],['resultats','Résultats'],['ggest','Gestion']].concat(u.admin?[['gadm','Administration']]:[]);
-  if(r==='Tireur')return [['moi','Ma fiche'],['semaine','Planning'],WELLNESS_T?['gsai','Saisir']:['rpe','Saisir'],['dispos','Mes dispos'],['compets','Compétitions'],['resultats','Résultats']];
-  if(r==='Coach')return [['semaine','Planning'],['suivi','Suivi des leçons'],['dispos','Mes dispos'],['resultats','Résultats']];
+  if(r==='Tireur')return [['moi','Ma fiche'],['semaine','Planning'],WELLNESS_T?['gsai','Saisir']:['rpe','Saisir'],['dispos','Dispos'],['resultats','Résultats'],['compets','Compétitions']];
+  if(r==='Coach')return [['semaine','Planning'],['suivi','Suivi leçons'],['dispos','Dispos'],['resultats','Résultats']];
   return [['resultats','Résultats']];}
 function boot(d){
     BOOT=true;
@@ -886,7 +900,7 @@ var NICO={
  plus:'<circle cx="5.5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="18.5" cy="12" r="1.2"/>'};
 function navIco(v){return '<svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(NICO[v]||NICO.suivi)+'</svg>';}
 function navBtn(v,l,nx){return '<button data-v="'+v+'"'+(nx?' class="nx"':'')+'>'+navIco(v)+'<span class="nl">'+esc(l)+'</span></button>'+(GRP[v]?'<div class="nsub" data-g="'+v+'">'+GRP[v].map(function(x){return '<button data-sv="'+x[0]+'">'+esc(x[1])+'</button>';}).join('')+'</div>':'');}
-function navConstruire(tabs){var plus=tabs.length>=2;NAVT=tabs;var fab=false,nb=4;
+function navConstruire(tabs){var plus=tabs.length>=2;NAVT=tabs;var fab=false,nb=5;
   $('nav').innerHTML=tabs.map(function(t,i){return navBtn(t[0],t[1],plus&&i>=nb)+(fab&&i===1?'<button class="nfab" data-fab="1" aria-label="Actions rapides"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>':'');}).join('')+(plus?'<button class="nplus" data-plus="1">'+navIco('menu')+'<span class="nl">Menu</span></button>':'');
   document.body.classList.toggle('nav1',tabs.length<2);}
 function navOuvrir(o){if(!o&&$('npm'))$('modal').innerHTML='';}
@@ -909,7 +923,7 @@ function fabOuvrir(){var A=fabActions();if(!A.length)return;
 function navPlus(){var u=D&&D.user||{},ini=String(u.nom||'?').split(/\s+/).map(function(w){return w.charAt(0);}).join('').slice(0,2).toUpperCase();
   /* le Menu ne répète pas la barre du bas : il ne montre que les autres pages, puis le compte */
   function ligne(v,l,ico,on,cls){return '<button class="mnu-l'+(on?' on':'')+(cls?' '+cls:'')+'" '+v+'>'+navIco(ico)+'<span>'+esc(l)+'</span></button>';}
-  var pages='';NAVT.slice(4).forEach(function(t){
+  var pages='';NAVT.slice(5).forEach(function(t){
     if(GRP[t[0]])pages+='<div class="mnu-t">'+esc(t[1])+'</div>'+GRP[t[0]].map(function(x){return ligne('data-go="'+x[0]+'"',x[1],NICO[x[0]]?x[0]:t[0],VIEW===x[0]);}).join('');
     else pages+=ligne('data-go="'+t[0]+'"',t[1],t[0],VIEW===t[0]);});
   var act=[];if(!$('cloche').classList.contains('hide'))act.push(['cloche','Notifications','cloche']);if(!$('refresh').classList.contains('hide'))act.push(['refresh','Actualiser les données','refresh']);
@@ -3493,19 +3507,26 @@ function ficheCompte(f){
 /* ---------------- RÉSULTATS ---------------- */
 function vResultats(){
   var cats=D.cats||['M17 FH','M20 FH','M23 FH','Senior FH'];
-  var h='<div class="row sp wrap" style="margin-bottom:10px"><div id="rc">'+[[' FH','Fleuret hommes'],[' FD','Fleuret dames']].map(function(sx){var l=cats.filter(function(c){return c.slice(-3)===sx[0];});return l.length?'<div class="chips" style="margin-bottom:4px"><span class="mut sm" style="align-self:center;min-width:104px">'+sx[1]+'</span>'+l.map(function(c){return '<button class="chip'+(RES.cat===c?' on':'')+'" data-c="'+c+'">'+c.slice(0,-3)+'</button>';}).join('')+'</div>':'';}).join('')+'</div><div class="row">'+(isStaff()?'<button class="btn sm" id="rUp">↻ Recalculer depuis V6</button>':'')+'<button class="btn sm pr" id="rPr">🖨 Imprimer</button><button class="btn sm" id="rPr2">🖨 Toutes catégories</button><button class="btn sm" id="rPr3" title="Imprimer le tableau affiché">🖨 Tableau affiché</button></div></div><div id="rv"></div>';
+  /* filtres : arme (segmenté), catégorie (segmenté), puis vues en onglets soulignés */
+  var sx=/ FD$/.test(RES.cat)?' FD':' FH',ages=cats.filter(function(c){return c.slice(-3)===sx;}),aFD=cats.some(function(c){return / FD$/.test(c);});
+  var h='<div class="rfil"><div class="rfil1">'+(aFD?'<div class="seg" id="rsx">'+[[' FH','Hommes'],[' FD','Dames']].map(function(x){return '<button data-sx="'+x[0]+'"'+(sx===x[0]?' class="on"':'')+'>'+x[1]+'</button>';}).join('')+'</div>':'<b class="rarme">Fleuret hommes</b>')
+    +'<div class="ract">'+(isStaff()?'<button class="ric" id="rUp" title="Recalculer depuis V6">↻</button>':'')+'<button class="ric" id="rPrM" title="Imprimer">🖨</button></div></div>'
+    +'<div class="seg" id="rc">'+ages.map(function(c){return '<button data-c="'+c+'"'+(RES.cat===c?' class="on"':'')+'>'+c.slice(0,-3)+'</button>';}).join('')+'</div>'
+    +'<div class="rpm hide" id="rpm"><button id="rPr">Imprimer cette catégorie</button><button id="rPr2">Imprimer toutes les catégories</button><button id="rPr3">Imprimer le tableau affiché</button></div></div><div id="rv"></div>';
   $('app').innerHTML=h;
   $('rc').onclick=function(e){if(e.target.dataset.c){RES.cat=e.target.dataset.c;RES.vue=null;RES.sort=null;vResultats();}};
+  if($('rsx'))$('rsx').onclick=function(e){var x=e.target.dataset.sx;if(!x||x===sx)return;var age=RES.cat.slice(0,-3),c=cats.indexOf(age+x)>=0?age+x:cats.filter(function(k){return k.slice(-3)===x;})[0];if(c){RES.cat=c;RES.vue=null;RES.sort=null;vResultats();}};
+  $('rPrM').onclick=function(){$('rpm').classList.toggle('hide');};
   if($('rUp'))$('rUp').onclick=function(){this.disabled=true;this.textContent='Calcul… (1 min)';run('actualiserResultats',KEY,RES.cat).then(function(){delete RES.data[RES.cat];vResultats();});};
   $('rPr').onclick=function(){printResPages(false);};$('rPr2').onclick=function(){printResPages(true);};$('rPr3').onclick=printResultats;
   var d=RES.data[RES.cat];
   if(!d){$('rv').innerHTML=loading('Chargement des résultats '+RES.cat+'…');run('getResultats',KEY,RES.cat).then(function(r){RES.data[RES.cat]=r;vResultats();}).catch(function(e){$('rv').textContent=e.message;});return;}
   var vues=resVues(d);if(/^(M17|M20|Senior) FH$/.test(RES.cat))vues[IMPV]=[];if(/ FH$/.test(RES.cat)&&(isStaff()||(isSel()&&D.user.selCats.indexOf(RES.cat)>=0)))vues[SELV]=[];if(!RES.vue||!vues[RES.vue])RES.vue=Object.keys(vues)[0];
-  var x='<div class="chips" id="rvv" style="margin-bottom:10px">'+Object.keys(vues).map(function(v){return '<button class="chip'+(RES.vue===v?' on':'')+'" data-v="'+esc(v)+'">'+esc(v)+'</button>';}).join('')+'</div>';
-  x+='<div class="row wrap" style="margin-bottom:10px"><input id="rq" placeholder="Rechercher un nom, un club…" value="'+esc(RES.q)+'" style="max-width:280px"><label class="row sm" style="margin:0"><input type="checkbox" id="rp" style="width:auto"'+(RES.pole?' checked':'')+'> Pôle seulement</label><span class="mut sm">Mis à jour le '+esc(d.maj)+' · clic sur un en-tête pour trier</span></div><div class="rt" id="rt"></div>';
+  var x='<div class="utabs" id="rvv">'+Object.keys(vues).map(function(v){return '<button class="'+(RES.vue===v?'on':'')+'" data-v="'+esc(v)+'">'+esc(v)+'</button>';}).join('')+'</div>';
+  x+='<div class="rsrch"><input id="rq" type="search" placeholder="🔍 Nom, club…" value="'+esc(RES.q)+'"><label class="rpole'+(RES.pole?' on':'')+'"><input type="checkbox" id="rp"'+(RES.pole?' checked':'')+'>Pôle seulement</label></div><div class="rt" id="rt"></div><div class="mut sm" style="margin-top:8px">Mis à jour le '+esc(d.maj)+' · touchez un en-tête pour trier</div>';
   $('rv').innerHTML=x;
   $('rvv').onclick=function(e){if(e.target.dataset.v){RES.vue=e.target.dataset.v;RES.sort=null;vResultats();}};
-  $('rq').oninput=function(){RES.q=this.value;drawResTable();};$('rp').onchange=function(){RES.pole=this.checked;drawResTable();};
+  $('rq').oninput=function(){RES.q=this.value;drawResTable();};$('rp').onchange=function(){RES.pole=this.checked;this.parentNode.classList.toggle('on',this.checked);drawResTable();};
   drawResTable();
 }
 function resVues(d){
