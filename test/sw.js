@@ -1,5 +1,5 @@
 /* Pôle France Relève · service worker : notifications et mise en cache de la page */
-var API='https://script.google.com/macros/s/AKfycbwEJZdvaUq8P9VKiMkxSoMMKKSonE9zxtJBG8oi1Tl1FOXPdxNWulTmz13SBLyEQJ0Y/exec',V='pfr-test-v52';
+var API='https://script.google.com/macros/s/AKfycbwEJZdvaUq8P9VKiMkxSoMMKKSonE9zxtJBG8oi1Tl1FOXPdxNWulTmz13SBLyEQJ0Y/exec',V='pfr-test-v53';
 self.addEventListener('install',function(e){self.skipWaiting();e.waitUntil(caches.open(V).then(function(c){return c.addAll(['./','index.html','manifest.json','icon-192.png','badge.png','chart.umd.min.js']);}).catch(function(){}));});
 self.addEventListener('activate',function(e){e.waitUntil(caches.keys().then(function(l){return Promise.all(l.filter(function(k){return k!==V&&k.indexOf(V.replace(/\d+$/,''))===0;}).map(function(k){return caches.delete(k);}));}).then(function(){return self.clients.claim();}));});
 self.addEventListener('fetch',function(e){var u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin||/\.(mp4|mov)$/.test(u.pathname))return;
