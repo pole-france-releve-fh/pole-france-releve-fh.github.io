@@ -12,7 +12,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="PFR Fleuret">
-<script>window.APP_V='pfr-test-v47';window.PFR_TEST=true;</script>
+<script>window.APP_V='pfr-test-v48';window.PFR_TEST=true;</script>
 
 <base target="_top">
 <meta charset="utf-8">
@@ -449,34 +449,6 @@ nav button{display:inline-flex;align-items:center;gap:8px}
   body:not(.nav1) #stabs .stabs{display:none}
   main{max-width:1400px}
 }
-#burger,#navfond{display:none}
-@media (max-width:700px){
-  /* Téléphone : menu ☰ en haut à gauche, volet latéral (plus de barre en bas) */
-  header{position:sticky;top:0;z-index:40;align-items:center;padding:8px 12px;gap:10px}
-  @supports(top:env(safe-area-inset-top)){header{top:env(safe-area-inset-top)}}
-  header .k,header .ffe,.hb #maj{display:none}
-  header h1{font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  header small#sub{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11.5px}
-  .hb{flex-wrap:nowrap;max-width:none;align-items:center}
-  #burger{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:40px;height:40px;border:0;border-radius:11px;background:rgba(255,255,255,.14);color:#fff;cursor:pointer;padding:0}
-  #burger svg{width:22px;height:22px}
-  body.nav1 #burger{display:none}
-  nav#nav{position:fixed;top:0;bottom:0;left:0;right:auto;width:min(84vw,300px);z-index:60;display:flex;flex-direction:column;align-items:stretch;gap:2px;padding:calc(16px + env(safe-area-inset-top,0px)) 12px calc(20px + env(safe-area-inset-bottom,0px));overflow-x:hidden;overflow-y:auto;background:#fff;border:0;box-shadow:0 0 40px rgba(0,0,0,.28);transform:translateX(-105%);transition:transform .22s ease;scroll-snap-type:none}
-  body.navo nav#nav{transform:none}
-  nav#nav.hide{display:none}
-  nav#nav::before{content:"PFR · Fleuret H";display:block;font-weight:800;font-size:15px;color:#0d1b3e;padding:4px 12px 14px;border-bottom:.5px solid rgba(0,0,0,.08);margin-bottom:8px}
-  nav#nav>button{border-radius:10px;padding:11px 12px;font-size:15px;color:#3a3a3f;justify-content:flex-start;background:none}
-  nav#nav>button .ni{display:block;color:#6e6e73;width:20px;height:20px}
-  nav#nav>button.on{background:#0d1b3e;color:#fff}nav#nav>button.on .ni{color:#fff}
-  nav#nav>button.on[data-v^="g"]{background:#f2f2f5;color:#0d1b3e}nav#nav>button.on[data-v^="g"] .ni{color:#0d1b3e}
-  nav#nav .nsub.open{display:flex;flex-direction:column;gap:1px;margin:2px 0 6px 22px;padding-left:10px;border-left:2px solid #e5e5ea}
-  nav#nav .nsub button{justify-content:flex-start;border-radius:8px;padding:9px 10px;font-size:14px;font-weight:500;color:#555;background:none}
-  nav#nav .nsub button.on{color:#0a5bc4;background:#eaf2fd;font-weight:600}
-  nav#nav .nplus{display:none}
-  body.navo #navfond{display:block;position:fixed;inset:0;z-index:55;background:rgba(10,15,30,.38)}
-  body.navo{overflow:hidden}
-  #vcbar{position:static}
-}
 .modal.sheet{align-items:flex-end;padding:0}.modal.sheet .card{min-height:0!important;margin:auto auto 0}
 .sheet .card{width:100%;max-width:560px;border-radius:18px 18px 0 0;padding-bottom:calc(18px + env(safe-area-inset-bottom))}
 .npg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
@@ -520,12 +492,95 @@ nav button{display:inline-flex;align-items:center;gap:8px}
 .seg{display:inline-flex;background:#ececf0;border-radius:10px;padding:2px}.seg button{border:0;background:none;font:inherit;font-size:12.5px;padding:6px 10px;border-radius:8px;cursor:pointer;color:#3a3a3f;white-space:nowrap}.seg button.on{background:#fff;color:#0d1b3e;font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.12)}
 .ncsil{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13.5px}.ncsil input[type=time]{font:inherit;padding:4px 6px;border:1px solid var(--line);border-radius:8px}
 @media (max-width:700px){.ncc{width:100%}.seg{width:100%}.seg button{flex:1;padding:7px 4px;font-size:12px}.ncrow{gap:8px}}
+
+/* =====================================================================
+   Thème 2026 : bleu nuit + bleu FFE, fond teinté, cartes arrondies,
+   pilules, verre dépoli. Sur téléphone : barre flottante en bas + Menu.
+   ===================================================================== */
+:root{--bg:#f3f5fa;--ink:#0e1a3a;--ink2:#1554c7;--acc:#1554c7;--acc-bg:#e9f0fe;--mut:#667085;--line:#e4e7ef;--r:20px;
+  --nuit:#0b1a3f;--ffe:#1554c7;--rouge:#e1252f;--verre:rgba(255,255,255,.74);--ombre:0 1px 2px rgba(16,24,40,.04),0 6px 20px rgba(16,24,40,.06)}
+html{background:var(--bg)}
+body{background:radial-gradient(1200px 500px at 15% -10%,#e7eefc 0%,rgba(231,238,252,0) 60%),var(--bg);color:var(--ink)}
+/* en-tête : dégradé bleu nuit, liseré tricolore */
+header{background:linear-gradient(120deg,#08143a 0%,#0f2a6b 55%,#1a4fb8 100%);position:relative;box-shadow:0 6px 24px rgba(8,20,58,.18)}
+header::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:linear-gradient(90deg,#1554c7 0 33.3%,#fff 33.3% 66.6%,#e1252f 66.6%)}
+header h1{font-weight:800;letter-spacing:-.025em}
+header .k{color:#a9b8e0;letter-spacing:.12em}
+.hb button{background:rgba(255,255,255,.12);border:0;border-radius:12px;color:#fff;transition:background .15s}
+.hb button:hover{background:rgba(255,255,255,.22)}
+.ffe{background:#fff;border-radius:12px;padding:5px 8px;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+.nbadge{box-shadow:0 0 0 2px #0f2a6b}
+/* contenus */
+.card{border-radius:var(--r);box-shadow:var(--ombre);border:0}
+.card h3{font-weight:700;letter-spacing:-.015em}
+.sec{font-size:20px;font-weight:800;letter-spacing:-.02em;margin:30px 0 12px}
+.kpi .v{font-weight:700;letter-spacing:-.03em;color:var(--nuit)}
+.btn{border-radius:999px;font-weight:600;transition:transform .08s,box-shadow .15s,background .15s}
+.btn:active{transform:scale(.97)}
+.btn.pr{background:linear-gradient(180deg,#183a8c,#0b1f55);color:#fff;box-shadow:0 4px 12px rgba(11,31,85,.25)}
+.chip{background:#fff;color:#344054;box-shadow:0 0 0 1px var(--line);font-weight:600;transition:background .15s,color .15s,box-shadow .15s}
+.chip:hover{box-shadow:0 0 0 1px #c9d3ea}
+.chip.on{background:var(--nuit);color:#fff;box-shadow:0 4px 12px rgba(11,26,63,.22)}
+input,select,textarea{border-radius:12px;box-shadow:0 0 0 1px #d6dbe6;background:#fff;transition:box-shadow .15s}
+input:focus,select:focus,textarea:focus{outline:0;box-shadow:0 0 0 2px var(--ffe)}
+.pill{border-radius:999px}
+.modal{background:rgba(8,16,40,.38);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.modal>.card{box-shadow:0 20px 60px rgba(8,16,40,.3)}
+#stabs .stabs{gap:6px}
+/* volet latéral (ordinateur) en verre dépoli */
+@media (min-width:1100px){
+  nav#nav{background:rgba(255,255,255,.8);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-right:1px solid rgba(14,26,58,.06)}
+  nav#nav::before{content:"PFR · Fleuret";font-size:16px;color:var(--nuit);padding:6px 12px 16px;background:linear-gradient(90deg,#1554c7 0 33.3%,#d9dee9 33.3% 66.6%,#e1252f 66.6%) left bottom/46px 3px no-repeat;border-bottom:0;margin-bottom:12px}
+  nav#nav>button{border-radius:12px;font-weight:500;transition:background .12s}
+  nav#nav>button.on{background:linear-gradient(180deg,#183a8c,#0b1f55);box-shadow:0 4px 12px rgba(11,31,85,.22)}
+}
+/* ---------- Téléphone : barre flottante semi-transparente + Menu ---------- */
+@media (max-width:700px){
+  header{padding:10px 14px 12px;align-items:center;gap:10px}
+  header .k,header .ffe,.hb #maj,#refresh,#compte,#logout{display:none!important}
+  header h1{font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  header small#sub{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11.5px}
+  header>div:first-child{min-width:0;flex:1}
+  .hb{flex-wrap:nowrap;max-width:none}
+  nav#nav{position:fixed;top:auto;left:10px;right:10px;bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:40;display:flex;justify-content:space-around;align-items:stretch;gap:2px;
+    padding:6px;border-radius:26px;background:var(--verre);-webkit-backdrop-filter:saturate(180%) blur(24px);backdrop-filter:saturate(180%) blur(24px);
+    box-shadow:0 10px 30px rgba(8,20,58,.18),0 0 0 .5px rgba(8,20,58,.10);border:0;overflow:visible;scroll-snap-type:none}
+  nav#nav.hide{display:none}
+  nav#nav>button{flex:1 1 0;min-width:0;flex-direction:column;gap:3px;padding:7px 2px 6px;border-radius:20px;font-size:10.5px;font-weight:600;color:#5b6477;background:none;transition:background .15s,color .15s}
+  nav#nav>button .ni{display:block;width:24px;height:24px;stroke-width:1.9}
+  nav#nav>button .nl{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  nav#nav>button.on{color:var(--ffe);background:rgba(21,84,199,.11)}
+  nav#nav>button.nx,nav#nav .nsub{display:none}
+  nav#nav .nplus{display:flex}
+  body.nav1 nav#nav{display:none}
+  main{padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))}
+  .tip{bottom:calc(92px + env(safe-area-inset-bottom,0px))}
+}
+/* le grand Menu (feuille qui monte du bas) */
+.mnu .card{max-height:88vh;overflow-y:auto;padding:8px 16px calc(18px + env(safe-area-inset-bottom,0px));border-radius:26px 26px 0 0;animation:mnuIn .22s ease}
+@keyframes mnuIn{from{transform:translateY(40px);opacity:.6}to{transform:none;opacity:1}}
+.mnu-grab{width:40px;height:5px;border-radius:3px;background:#d0d5df;margin:4px auto 10px}
+.mnu-h{display:flex;align-items:center;gap:12px;padding:4px 2px 14px;border-bottom:1px solid var(--line)}
+.mnu-av{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#1554c7,#0b1a3f);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;flex:0 0 auto}
+.mnu-n{flex:1;min-width:0;display:flex;flex-direction:column}.mnu-n b{font-size:16px}.mnu-n span{font-size:12.5px;color:var(--mut)}
+.mnu-g{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}
+.mnu-g button{display:flex;flex-direction:column;align-items:center;gap:7px;padding:16px 6px 13px;border:0;border-radius:18px;background:#f3f5fa;font:inherit;font-size:13px;font-weight:600;color:var(--ink);cursor:pointer;transition:transform .08s}
+.mnu-g button:active{transform:scale(.96)}
+.mnu-g button .ni{display:block;width:26px;height:26px;color:var(--ffe)}
+.mnu-g button.on{background:var(--nuit);color:#fff}.mnu-g button.on .ni{color:#fff}
+.mnu-s{margin:6px 0 10px}.mnu-t{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);margin:0 2px 6px}
+.mnu-c{display:flex;flex-wrap:wrap;gap:6px}.mnu-c button{border:0;background:#fff;box-shadow:0 0 0 1px var(--line);border-radius:999px;padding:8px 13px;font:inherit;font-size:13.5px;font-weight:600;color:#344054;cursor:pointer}
+.mnu-c button.on{background:var(--acc-bg);color:var(--ffe);box-shadow:0 0 0 1px #c6d6f8}
+.mnu-a{margin-top:12px;border-top:1px solid var(--line);padding-top:6px;display:flex;flex-direction:column}
+.mnu-a button{display:flex;align-items:center;gap:12px;border:0;background:none;font:inherit;font-size:15px;color:var(--ink);padding:12px 4px;cursor:pointer;border-radius:12px;text-align:left}
+.mnu-a button .ni{display:block;width:22px;height:22px;color:#5b6477}
+.mnu-a button[data-act="logout"]{color:#c4122f}.mnu-a button[data-act="logout"] .ni{color:#c4122f}
 </style>
 </head>
 <body>
-<header><button id="burger" aria-label="Menu" title="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><div><div class="k">Pôle France Relève · Châtenay-Malabry</div><h1 id="titre">France Fleuret Hommes</h1><small id="sub"></small></div><div class="hb"><small id="maj"></small><button id="refresh" class="hide" title="Recharger les données">↻<span class="lbl"> Actualiser</span></button><button id="compte" class="hide" title="Choisir mon e-mail et mon mot de passe">🔑</button><button id="cloche" class="hide" title="Notifications">🔔</button><button id="logout" class="hide" title="Déconnexion">⏻<span class="lbl"> Déconnexion</span></button><img class="ffe" src="https://www.ffescrime.fr/wp-content/uploads/2026/10/logo-escrime-ffe.png" alt="Fédération Française d'Escrime"></div></header>
+<header><div><div class="k">Pôle France Relève · Châtenay-Malabry</div><h1 id="titre">France Fleuret Hommes</h1><small id="sub"></small></div><div class="hb"><small id="maj"></small><button id="refresh" class="hide" title="Recharger les données">↻<span class="lbl"> Actualiser</span></button><button id="compte" class="hide" title="Choisir mon e-mail et mon mot de passe">🔑</button><button id="cloche" class="hide" title="Notifications">🔔</button><button id="logout" class="hide" title="Déconnexion">⏻<span class="lbl"> Déconnexion</span></button><img class="ffe" onerror="this.style.display='none'" src="https://www.ffescrime.fr/wp-content/uploads/2026/10/logo-escrime-ffe.png" alt="Fédération Française d'Escrime"></div></header>
 <nav id="nav" class="hide"></nav>
-<main><div id="navfond"></div><div id="vcbar" class="hide"></div><div id="stabs"></div><div id="load"><span class="spin"></span>Chargement…</div><div id="nlues"></div><div id="app"></div></main>
+<main><div id="vcbar" class="hide"></div><div id="stabs"></div><div id="load"><span class="spin"></span>Chargement…</div><div id="nlues"></div><div id="app"></div></main>
 <div id="print"></div>
 <div id="modal"></div>
 <script>
@@ -652,7 +707,7 @@ function boot(d){
     vcBandeau(d);
     navConstruire(tabs);
     $('nav').classList.remove('hide');
-    $('nav').onclick=function(e){var bt=e.target.closest&&e.target.closest('[data-v],[data-plus],[data-sv]');if(!bt)return;if(!bt.dataset.plus)navOuvrir(false);if(bt.dataset.sv)return;if(bt.dataset.plus){navPlus();return;}var v=bt.dataset.v;e={target:bt};if(v){if(GRP[v])v=SUBV[v]||GRP[v][0][0];VIEW=v;render();try{e.target.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'});}catch(x){}}};
+    $('nav').onclick=function(e){var bt=e.target.closest&&e.target.closest('[data-v],[data-plus],[data-sv]');if(!bt)return;if(bt.dataset.sv)return;if(bt.dataset.plus){navPlus();return;}var v=bt.dataset.v;e={target:bt};if(v){if(GRP[v])v=SUBV[v]||GRP[v][0][0];VIEW=v;render();try{e.target.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'});}catch(x){}}};
     render();
 }
 $('refresh').onclick=function(){$('app').innerHTML=loading('Actualisation…');run('rafraichir',KEY).then(function(d){D=d;cacheD(d);SEM.data=null;CAL.data=null;$('maj').textContent='Données du '+d.maj;render();});};
@@ -677,20 +732,31 @@ var NICO={
  wellnessT:'<path d="M12 20.5s-8-4.7-8-10.6A4.4 4.4 0 0 1 12 7a4.4 4.4 0 0 1 8 2.9c0 5.9-8 10.6-8 10.6z"/>',
  compets:'<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',
  suivi:'<path d="M9 5h11M9 12h11M9 19h11M4 5h.01M4 12h.01M4 19h.01"/>',
+ menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',
+ refresh:'<path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/>',
+ cle:'<circle cx="8" cy="15" r="4"/><path d="M11 12l8-8M16 7l2 2M14 9l2 2"/>',
+ sortie:'<path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 16l-4-4 4-4M6 12h10"/>',
+ cloche:'<path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15zM10 20a2 2 0 0 0 4 0"/>',
  plus:'<circle cx="5.5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="18.5" cy="12" r="1.2"/>'};
 function navIco(v){return '<svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(NICO[v]||NICO.suivi)+'</svg>';}
 function navBtn(v,l,nx){return '<button data-v="'+v+'"'+(nx?' class="nx"':'')+'>'+navIco(v)+'<span class="nl">'+esc(l)+'</span></button>'+(GRP[v]?'<div class="nsub" data-g="'+v+'">'+GRP[v].map(function(x){return '<button data-sv="'+x[0]+'">'+esc(x[1])+'</button>';}).join('')+'</div>':'');}
-function navConstruire(tabs){var plus=tabs.length>5;
-  $('nav').innerHTML=tabs.map(function(t,i){return navBtn(t[0],t[1],plus&&i>=4);}).join('')+(plus?'<button class="nplus" data-plus="1">'+navIco('plus')+'<span class="nl">Plus</span></button>':'');
+function navConstruire(tabs){var plus=tabs.length>=2;NAVT=tabs;
+  $('nav').innerHTML=tabs.map(function(t,i){return navBtn(t[0],t[1],plus&&i>=4);}).join('')+(plus?'<button class="nplus" data-plus="1">'+navIco('menu')+'<span class="nl">Menu</span></button>':'');
   document.body.classList.toggle('nav1',tabs.length<2);}
-function navOuvrir(o){document.body.classList.toggle('navo',o);}
-$('burger').onclick=function(){navOuvrir(!document.body.classList.contains('navo'));};
-$('navfond').onclick=function(){navOuvrir(false);};
-document.addEventListener('keydown',function(e){if(e.key==='Escape')navOuvrir(false);});
-function navPlus(){var L=[].slice.call($('nav').querySelectorAll('button.nx'));
-  $('modal').innerHTML='<div class="modal sheet" id="npm"><div class="card"><div class="row" style="justify-content:space-between;align-items:center"><h3 style="margin:0">Toutes les vues</h3><button class="btn ghost sm" id="npx">Fermer</button></div><div class="npg">'+L.map(function(b){return '<button data-go="'+b.dataset.v+'"'+(b.classList.contains('on')?' class="on"':'')+'>'+navIco(b.dataset.v)+'<span>'+b.querySelector('.nl').textContent+'</span></button>';}).join('')+'</div></div></div>';
-  $('npx').onclick=function(){$('modal').innerHTML='';};$('npm').onclick=function(e){if(e.target.id==='npm')$('modal').innerHTML='';};
-  [].forEach.call($('npm').querySelectorAll('[data-go]'),function(b){b.onclick=function(){var v=b.dataset.go;$('modal').innerHTML='';if(GRP[v])v=SUBV[v]||GRP[v][0][0];VIEW=v;render();};});}
+function navOuvrir(o){if(!o&&$('npm'))$('modal').innerHTML='';}
+var NAVT=[];
+/* Menu (téléphone) : toutes les vues, les sous-vues, puis le compte */
+function navPlus(){var u=D&&D.user||{},ini=String(u.nom||'?').split(/\s+/).map(function(w){return w.charAt(0);}).join('').slice(0,2).toUpperCase();
+  var g='<div class="mnu-g">'+NAVT.map(function(t){var on=VIEW===t[0]||grpDe(VIEW)===t[0];return '<button data-go="'+t[0]+'"'+(on?' class="on"':'')+'>'+navIco(t[0])+'<span>'+esc(t[1])+'</span></button>';}).join('')+'</div>';
+  var sub=NAVT.filter(function(t){return GRP[t[0]];}).map(function(t){return '<div class="mnu-s"><div class="mnu-t">'+esc(t[1])+'</div><div class="mnu-c">'+GRP[t[0]].map(function(x){return '<button data-go="'+x[0]+'" class="'+(VIEW===x[0]?'on':'')+'">'+esc(x[1])+'</button>';}).join('')+'</div></div>';}).join('');
+  var act=[];if(!$('refresh').classList.contains('hide'))act.push(['refresh','Actualiser les données','refresh']);if(!$('cloche').classList.contains('hide'))act.push(['cloche','Notifications','cloche']);
+  if(!$('compte').classList.contains('hide'))act.push(['compte','Mon accès (e-mail et mot de passe)','cle']);if(!$('logout').classList.contains('hide'))act.push(['logout','Se déconnecter','sortie']);
+  $('modal').innerHTML='<div class="modal sheet mnu" id="npm"><div class="card"><div class="mnu-grab"></div><div class="mnu-h"><div class="mnu-av">'+esc(ini)+'</div><div class="mnu-n"><b>'+esc(u.nom||'')+'</b><span>'+esc(u.role||'')+' · Pôle France Relève</span></div><button class="btn sm" id="npx">Fermer</button></div>'
+    +g+sub+(act.length?'<div class="mnu-a">'+act.map(function(a){return '<button data-act="'+a[0]+'">'+navIco(a[2])+'<span>'+esc(a[1])+'</span></button>';}).join('')+'</div>':'')+'</div></div>';
+  function fermer(){$('modal').innerHTML='';}
+  $('npx').onclick=fermer;$('npm').onclick=function(e){if(e.target.id==='npm')fermer();};
+  [].forEach.call($('npm').querySelectorAll('[data-go]'),function(b){b.onclick=function(){var v=b.dataset.go;fermer();if(GRP[v])v=SUBV[v]||GRP[v][0][0];VIEW=v;render();};});
+  [].forEach.call($('npm').querySelectorAll('[data-act]'),function(b){b.onclick=function(){fermer();$(b.dataset.act).click();};});}
 var GRP={gcal:[['semaine','Semaine'],['priorites','Compétitions'],['annuel','Année'],['calendrier','Calendrier'],['saison','Bilan saison']],gind:[['lecons','Leçons et créneaux'],['dispos','Dispos'],['suivi','Suivi des leçons']],gtir:[['tireurs','Tireurs'],['wellness','Wellness'],['charge','Charge'],['muscu','Muscu']]},SUBV={};
 function grpDe(v){for(var g in GRP){if(GRP[g].some(function(x){return x[0]===v;})&&document.querySelector('#nav [data-v="'+g+'"]'))return g;}return null;}
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-sv]');if(b){VIEW=b.dataset.sv;render();}});
