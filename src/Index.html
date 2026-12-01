@@ -487,6 +487,8 @@ nav button{display:inline-flex;align-items:center;gap:8px}
 .pgt td.rdvc .rv{display:block;margin:2px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11px}.pgt td.rdvc .rdvt{padding:2px 6px}.pgt td.rdvc .rdvp{padding:2px 7px}
 .pgt td.rdvc .rdvp{color:#fff;font-weight:700;border-radius:999px;cursor:pointer}.rdvp.smr-diet:not(.prop){background:#2e7d32}.rdvp.smr-psy:not(.prop){background:#6a1b9a}.rdvp.smr-med:not(.prop){background:#b71c1c}
 .pgt td.rdvc .pl2.en small{opacity:.75;font-weight:500}.pgt td.pc2.pent{background:#efedf8;text-align:center;font-size:12px}
+#majb{position:fixed;left:12px;right:12px;top:calc(10px + env(safe-area-inset-top,0px));z-index:80;display:flex;align-items:center;justify-content:space-between;gap:10px;background:#0b1a3f;color:#fff;border-radius:16px;padding:10px 12px 10px 16px;box-shadow:0 10px 30px rgba(8,16,40,.3);font-size:14px;cursor:pointer;animation:mnuIn .3s ease}
+#majb button{border:0;background:#fff;color:#0b1a3f;font:inherit;font-weight:700;border-radius:999px;padding:7px 14px;cursor:pointer}
 /* ===== Centre de notifications ===== */
 #cloche{position:relative}.nbadge{position:absolute;top:-5px;right:-6px;background:#e5243b;color:#fff;border-radius:999px;font-size:10px;font-weight:700;min-width:17px;height:17px;line-height:17px;padding:0 4px;text-align:center}
 .ncm{justify-content:flex-end;align-items:stretch;padding:0}
@@ -571,9 +573,10 @@ input:focus,select:focus,textarea:focus{outline:0;box-shadow:0 0 0 2px var(--ffe
   .tip{bottom:calc(92px + env(safe-area-inset-bottom,0px))}
 }
 /* le grand Menu (feuille qui monte du bas) */
-.mnu .card{max-height:88vh;overflow-y:auto;padding:8px 16px calc(18px + env(safe-area-inset-bottom,0px));border-radius:26px 26px 0 0;animation:mnuIn .22s ease}
-@keyframes mnuIn{from{transform:translateY(40px);opacity:.6}to{transform:none;opacity:1}}
-.mnu-grab{width:40px;height:5px;border-radius:3px;background:#d0d5df;margin:4px auto 10px}
+.modal.mnu{justify-content:flex-end;align-items:stretch;padding:0}
+.mnu .card{width:min(86vw,380px);max-width:none;height:100%;max-height:none;margin:0;border-radius:24px 0 0 24px;overflow-y:auto;padding:calc(14px + env(safe-area-inset-top,0px)) 16px calc(18px + env(safe-area-inset-bottom,0px));animation:mnuIn .24s ease;box-shadow:-12px 0 40px rgba(8,16,40,.25)}
+@keyframes mnuIn{from{transform:translateX(60px);opacity:.5}to{transform:none;opacity:1}}
+.mnu-grab{display:none}
 .mnu-h{display:flex;align-items:center;gap:12px;padding:4px 2px 14px;border-bottom:1px solid var(--line)}
 .mnu-av{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#1554c7,#0b1a3f);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;flex:0 0 auto}
 .mnu-n{flex:1;min-width:0;display:flex;flex-direction:column}.mnu-n b{font-size:16px}.mnu-n span{font-size:12.5px;color:var(--mut)}
@@ -609,6 +612,13 @@ function norm(s){return String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').to
 function killCharts(){charts.forEach(function(c){c.destroy();});charts=[];}
 var API_URL='https://script.google.com/macros/s/AKfycbxm3C8aW7kjv6PQCQ151w3swN17ugD58ADi8hiAgwNe16uHQDzLRbR15HKcy8GILsOJ/exec';
 var EN_APP=!(window.google&&google.script&&google.script.run);
+/* ---- Nouvelle version : le service worker se met à jour tout seul ; on propose de recharger au lieu d'attendre que l'appli soit fermée ---- */
+(function(){if(!('serviceWorker' in navigator)||!window.APP_V||window.PFR_TEST&&false)return;var avait=!!navigator.serviceWorker.controller,vu=false;
+  function verif(){navigator.serviceWorker.getRegistration().then(function(r){if(r)r.update();}).catch(function(){});}
+  navigator.serviceWorker.addEventListener('controllerchange',function(){if(!avait||vu)return;vu=true;majBandeau();});
+  document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')verif();});
+  setInterval(verif,20*60*1000);setTimeout(verif,8000);})();
+function majBandeau(){if(document.getElementById('majb'))return;var b=document.createElement('div');b.id='majb';b.innerHTML='<span>✨ <b>Nouvelle version de l\'appli</b> · touchez pour en profiter</span><button>Mettre à jour</button>';b.onclick=function(){location.reload();};document.body.appendChild(b);}
 /* ---- Journal automatique des erreurs : chaque erreur est notée (au plus une fois par heure et par message) et envoyée au serveur, sans clé personnelle ---- */
 var APP_V=window.APP_V||'web',ERR={q:[],vus:{},n:0,t:null};
 function errPropre(t){t=String(t==null?'':t).replace(/([?&#]k=)[A-Za-z0-9_\-]+/g,'$1…');if(KEY&&KEY.length>=8)t=t.split(KEY).join('…');return t;}
@@ -763,10 +773,10 @@ var NAVT=[];
 function navPlus(){var u=D&&D.user||{},ini=String(u.nom||'?').split(/\s+/).map(function(w){return w.charAt(0);}).join('').slice(0,2).toUpperCase();
   var g='<div class="mnu-g">'+NAVT.map(function(t){var on=VIEW===t[0]||grpDe(VIEW)===t[0];return '<button data-go="'+t[0]+'"'+(on?' class="on"':'')+'>'+navIco(t[0])+'<span>'+esc(t[1])+'</span></button>';}).join('')+'</div>';
   var sub=NAVT.filter(function(t){return GRP[t[0]];}).map(function(t){return '<div class="mnu-s"><div class="mnu-t">'+esc(t[1])+'</div><div class="mnu-c">'+GRP[t[0]].map(function(x){return '<button data-go="'+x[0]+'" class="'+(VIEW===x[0]?'on':'')+'">'+esc(x[1])+'</button>';}).join('')+'</div></div>';}).join('');
-  var act=[];if(!$('refresh').classList.contains('hide'))act.push(['refresh','Actualiser les données','refresh']);if(!$('cloche').classList.contains('hide'))act.push(['cloche','Notifications','cloche']);
+  var act=[];if(!$('refresh').classList.contains('hide'))act.push(['refresh','Actualiser les données','refresh']);if(!$('cloche').classList.contains('hide'))act.push(['cloche','Notifications et réglages des alertes','cloche']);
   if(!$('compte').classList.contains('hide'))act.push(['compte','Mon accès (e-mail et mot de passe)','cle']);if(!$('logout').classList.contains('hide'))act.push(['logout','Se déconnecter','sortie']);
-  $('modal').innerHTML='<div class="modal sheet mnu" id="npm"><div class="card"><div class="mnu-grab"></div><div class="mnu-h"><div class="mnu-av">'+esc(ini)+'</div><div class="mnu-n"><b>'+esc(u.nom||'')+'</b><span>'+esc(u.role||'')+' · Pôle France Relève</span></div><button class="btn sm" id="npx">Fermer</button></div>'
-    +g+sub+(act.length?'<div class="mnu-a">'+act.map(function(a){return '<button data-act="'+a[0]+'">'+navIco(a[2])+'<span>'+esc(a[1])+'</span></button>';}).join('')+'</div>':'')+'</div></div>';
+  $('modal').innerHTML='<div class="modal mnu" id="npm"><div class="card"><div class="mnu-grab"></div><div class="mnu-h"><div class="mnu-av">'+esc(ini)+'</div><div class="mnu-n"><b>'+esc(u.nom||'')+'</b><span>'+esc(u.role||'')+' · Pôle France Relève</span></div><button class="btn sm" id="npx">Fermer</button></div>'
+    +g+sub+(act.length?'<div class="mnu-t" style="margin-top:14px">Réglages</div><div class="mnu-a">'+act.map(function(a){return '<button data-act="'+a[0]+'">'+navIco(a[2])+'<span>'+esc(a[1])+'</span></button>';}).join('')+'</div>':'')+'</div></div>';
   function fermer(){$('modal').innerHTML='';}
   $('npx').onclick=fermer;$('npm').onclick=function(e){if(e.target.id==='npm')fermer();};
   [].forEach.call($('npm').querySelectorAll('[data-go]'),function(b){b.onclick=function(){var v=b.dataset.go;fermer();if(GRP[v])v=SUBV[v]||GRP[v][0][0];VIEW=v;render();};});
@@ -2266,7 +2276,7 @@ function smrPlacer(o){var r=o.r||null,st={type:r?r.type:o.type||'psy',tireur:r?r
     if(!smrInt(X,st.tireur,j).some(function(q){return q[0]<=s&&e<=q[1];}))return {c:'warn',t:'⚠ hors de ses dispos'};return {c:'ok',t:'✓ libre'};}
   function dessiner(){var C=creneaux(),par={};C.forEach(function(c){(par[c.date]=par[c.date]||[]).push(c);});
     var h='<div class="modal"><div class="card" style="max-width:560px"><div class="row sp"><h3 style="margin:0">'+SMRI[st.type]+' '+(r?'Rendez-vous ':'Nouveau rendez-vous ')+esc(SMRL[st.type].toLowerCase())+'</h3><button class="btn sm" id="sX">Fermer</button></div>'
-      +(r?'<div class="mut sm" style="margin:6px 0">'+esc(r.tireur)+' · '+(r.statut==='fait'?'✓ fait le ':r.statut==='proposé'?'✨ pré-attribué le ':'prévu le ')+frD(r.date)+(r.h?' à '+esc(r.h):'')+'</div><div class="row wrap" style="gap:6px;margin:6px 0 10px">'+(r.statut==='proposé'?'<button class="btn pr" id="sVal">✓ Valider ce rendez-vous</button>':r.statut!=='fait'?'<button class="btn pr" id="sFait">✓ Marquer fait</button>':'<button class="btn" id="sPrevu">Remettre « prévu »</button>')+(r.statut==='proposé'?'':'<button class="btn" id="sAnn">Annuler le rendez-vous</button>')+'<button class="btn" id="sSup">Supprimer</button></div><div class="mnu-t">Changer de créneau</div>':'')
+      +(r?'<div class="mut sm" style="margin:6px 0">'+esc(r.tireur)+' · '+(r.statut==='fait'?'✓ fait le ':r.statut==='proposé'?'✨ pré-attribué le ':'prévu le ')+frD(r.date)+(r.h?' à '+esc(r.h):'')+'</div><div class="row wrap" style="gap:6px;margin:6px 0 10px">'+(r.statut==='proposé'?'':r.statut!=='fait'?'<button class="btn" id="sFait">✓ Marquer fait</button>':'<button class="btn" id="sPrevu">Remettre « prévu »</button>')+(r.statut==='proposé'?'':'<button class="btn" id="sAnn">Annuler le rendez-vous</button>')+'<button class="btn" id="sSup">Supprimer</button></div><div class="mnu-t">'+(r.statut==='proposé'?'Créneau (vous pouvez le changer avant de valider)':'Changer de créneau')+'</div>':'')
       +'<div class="chips" style="margin:10px 0 4px">'+SMRT.map(function(x){return '<button class="chip'+(st.type===x[0]?' on':'')+'" data-ty="'+x[0]+'">'+x[1]+' '+x[2]+'</button>';}).join('')+'</div>'
       +'<span class="lab">Tireur</span><select id="sT"><option value="">—</option>'+(SMR.data.tireurs||[]).map(function(n){var e=SMR.data.etat[n]&&SMR.data.etat[n][st.type];return '<option value="'+esc(n)+'"'+(n===st.tireur?' selected':'')+'>'+esc(n)+(e&&!(r&&r.tireur===n)?' ('+(e.statut==='fait'?'déjà fait':'déjà prévu le '+frD(e.date))+')':'')+'</option>';}).join('')+'</select>'
       +'<span class="lab">Durée</span><div class="chips">'+[30,45,60].map(function(x){return '<button class="chip'+(st.du===x?' on':'')+'" data-du="'+x+'">'+x+' min</button>';}).join('')+'</div>'
@@ -2276,7 +2286,8 @@ function smrPlacer(o){var r=o.r||null,st={type:r?r.type:o.type||'psy',tireur:r?r
       return '<button class="smrcr '+(plein?'plein':et.c)+(st.choix===k?' on':'')+'" data-k="'+esc(k)+'"'+(plein?' disabled':'')+' title="'+esc(pris.map(function(x){return x.tireur;}).join(', '))+'"><b>'+esc(c.h)+'</b><span>'+(plein?'complet':rest+' place'+(rest>1?'s':'')+' libre'+(rest>1?'s':''))+(pris.length?' · '+esc(pris.map(function(x){return x.tireur;}).join(', ')):'')+'</span>'+(et.t&&!plein?'<em>'+esc(et.t)+'</em>':'')+'</button>';}).join('')+'</div></div>';}).join('')+'</div>';
     var man=st.choix&&st.choix.indexOf('M|')===0?st.choix.split('|'):null;
     h+='<details class="smrman"'+(man?' open':'')+'><summary>Autre date ou heure</summary><div class="row wrap" style="gap:8px;margin-top:8px"><input type="date" id="sMd" value="'+(man?man[1]:'')+'" style="max-width:180px"><input id="sMh" placeholder="ex. 13h15" value="'+(man?esc(man[2]):'')+'" style="max-width:120px"></div></details>'
-      +'<button class="go" id="sOk" style="margin-top:14px">'+(r?'Enregistrer le changement':'Placer le rendez-vous')+'</button></div></div>';
+      +'<button class="go" id="sOk" style="margin-top:14px">'+(r&&r.statut==='proposé'?'✓ Valider ce rendez-vous (le tireur est prévenu)':r?'Enregistrer le changement':'Placer le rendez-vous (le tireur est prévenu)')+'</button>'
+      +(r&&r.statut==='proposé'?'<button class="btn sm" id="sGarde" style="margin-top:8px">Enregistrer le créneau sans valider (reste en pointillés)</button>':'')+'</div></div>';
     $('modal').innerHTML=h;
     $('sX').onclick=function(){$('modal').innerHTML='';};
     $('sT').onchange=function(){st.tireur=this.value;dessiner();};
@@ -2286,15 +2297,15 @@ function smrPlacer(o){var r=o.r||null,st={type:r?r.type:o.type||'psy',tireur:r?r
     function manuel(){var d=$('sMd').value,hh=tmin($('sMh').value.trim());if(d&&hh!=null)st.choix='M|'+d+'|'+tfmt(hh);}
     $('sMd').onchange=manuel;$('sMh').onchange=manuel;
     function envoyer(g){$('modal').innerHTML='';run('saveSmr',KEY,g).then(fini).catch(function(e){alert(e.message);});}
-    if(r){if($('sVal'))$('sVal').onclick=function(){$('modal').innerHTML='';run('validerSmr',KEY,[r.id]).then(fini).catch(function(e){alert(e.message);});};
-      if($('sFait'))$('sFait').onclick=function(){envoyer(Object.assign({},r,{statut:'fait'}));};if($('sPrevu'))$('sPrevu').onclick=function(){envoyer(Object.assign({},r,{statut:'prévu'}));};
+    if(r){if($('sFait'))$('sFait').onclick=function(){envoyer(Object.assign({},r,{statut:'fait'}));};if($('sPrevu'))$('sPrevu').onclick=function(){envoyer(Object.assign({},r,{statut:'prévu'}));};
       if($('sAnn'))$('sAnn').onclick=function(){if(confirm('Annuler ce rendez-vous ? (il reste dans l\'onglet SMR comme « annulé »)'))envoyer(Object.assign({},r,{statut:'annulé'}));};
       $('sSup').onclick=function(){if(!confirm('Supprimer définitivement ce rendez-vous ?'))return;$('modal').innerHTML='';run('supprimerSmr',KEY,r.id).then(fini).catch(function(e){alert(e.message);});};}
-    $('sOk').onclick=function(){manuel();if(!st.tireur){alert('Choisissez le tireur');return;}if(!st.choix){alert('Choisissez un créneau (ou une autre date et heure)');return;}
+    function valider(garder){manuel();if(!st.tireur){alert('Choisissez le tireur');return;}if(!st.choix){alert('Choisissez un créneau (ou une autre date et heure)');return;}
       var p=st.choix.split('|'),date=p[0]==='M'?p[1]:p[0],hh=p[0]==='M'?p[2]:p[1];
       var go=function(){var et=etatT(date,hh);if(et.c==='bad'||et.c==='warn'){if(!confirm(st.tireur+' : '+et.t.replace(/^[✗⚠] /,'')+' à '+hh+'. Placer quand même ?'))return;}
-        envoyer({id:r&&r.id,type:st.type,tireur:st.tireur,date:date,h:hh,duree:st.du,statut:r&&(r.statut==='fait'||r.statut==='proposé')?r.statut:'prévu',note:r?r.note:''});};
-      var l=smrLundi(date);if(st.W[l])go();else smrSem(l).then(function(X){st.W[l]=X;go();});};}
+        envoyer({id:r&&r.id,type:st.type,tireur:st.tireur,date:date,h:hh,duree:st.du,statut:r&&r.statut==='fait'?'fait':garder?'proposé':'prévu',note:r?r.note:''});};
+      var l=smrLundi(date);if(st.W[l])go();else smrSem(l).then(function(X){st.W[l]=X;go();});}
+    $('sOk').onclick=function(){valider(false);};if($('sGarde'))$('sGarde').onclick=function(){valider(true);};}
   function fini(d){SMR.data=d&&d.etat?d:null;SMR.cache={};if(PL.data){PL.data=null;if(VIEW==='lecons'){vLecons();return;}}if(VIEW==='smr')vSmr();}
   charger();}
 /* Pré-attribution automatique : pour chaque type, les créneaux libres à venir sont répartis entre les tireurs du pôle qui n'ont
