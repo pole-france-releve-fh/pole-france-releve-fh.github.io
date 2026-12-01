@@ -607,19 +607,13 @@ input:focus,select:focus,textarea:focus{outline:0;box-shadow:0 0 0 2px var(--ffe
 .mnu-a button .ni{display:block;width:22px;height:22px;color:#5b6477}
 .mnu-a button[data-act="logout"]{color:#c4122f}.mnu-a button[data-act="logout"] .ni{color:#c4122f}
 
-.thg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:6px 0 4px}.thg button{border:0;border-radius:14px;padding:8px 6px 10px;background:#f3f5fa;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--ink)}
+.thg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 4px}.thg button{border:0;border-radius:14px;padding:8px 6px 10px;background:#f3f5fa;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--ink)}
 .thg button i{display:block;width:100%;height:28px;border-radius:8px}.thg button.on{box-shadow:0 0 0 2px var(--ffe)}
 
 /* ===== Trois directions graphiques (Menu › Réglages › Style) — polices embarquées dans fonts/ ===== */
 @font-face{font-family:Oswald;font-weight:400;font-display:swap;src:url(fonts/oswald-latin-400-normal.woff2) format('woff2')}
 @font-face{font-family:Oswald;font-weight:600;font-display:swap;src:url(fonts/oswald-latin-600-normal.woff2) format('woff2')}
 @font-face{font-family:Oswald;font-weight:700;font-display:swap;src:url(fonts/oswald-latin-700-normal.woff2) format('woff2')}
-@font-face{font-family:Fraunces;font-weight:600;font-display:swap;src:url(fonts/fraunces-latin-600-normal.woff2) format('woff2')}
-@font-face{font-family:Fraunces;font-weight:700;font-display:swap;src:url(fonts/fraunces-latin-700-normal.woff2) format('woff2')}
-@font-face{font-family:Nunito;font-weight:400;font-display:swap;src:url(fonts/nunito-latin-400-normal.woff2) format('woff2')}
-@font-face{font-family:Nunito;font-weight:600;font-display:swap;src:url(fonts/nunito-latin-600-normal.woff2) format('woff2')}
-@font-face{font-family:Nunito;font-weight:700;font-display:swap;src:url(fonts/nunito-latin-700-normal.woff2) format('woff2')}
-@font-face{font-family:Nunito;font-weight:800;font-display:swap;src:url(fonts/nunito-latin-800-normal.woff2) format('woff2')}
 
 /* ---------- 1 · ATHLÉTIQUE : condensé, majuscules, angles vifs, bandes de couleur, pictos épais ---------- */
 body.th-sport{--bg:#edf0f5;--nuit:#0a2e6e;--ffe:#0a55c8;--rouge:#e1252f;--r:6px}
@@ -641,48 +635,58 @@ body.th-sport .ni{stroke-width:2.5}
 }
 @media (min-width:1100px){body.th-sport nav#nav>button.on,body.th-sport nav#nav>button.on[data-v^="g"]{background:var(--nuit);color:#fff;border-radius:6px;box-shadow:inset 4px 0 0 var(--rouge)}body.th-sport nav#nav>button.on .ni{color:#fff}}
 
-/* ---------- 2 · ÉDITORIAL : titres à empattements, papier crème, filets fins, pictos fins ---------- */
-body.th-edito{--bg:#f6f2ea;--nuit:#1b2340;--ffe:#1b2340;--acc:#8c1c2b;--acc-bg:#f3e6e2;--line:#e3dccd;--r:4px;--ink:#1b2340}
-body.th-edito{background:var(--bg)}
-body.th-edito header{background:#1b2340;box-shadow:none}
-body.th-edito header::after{height:2px}
-body.th-edito header h1,body.th-edito .sec,body.th-edito .card h3,body.th-edito .kpi .v,body.th-edito .mnu-n b,body.th-edito .jour-titre{font-family:Fraunces,Georgia,serif;font-weight:600;letter-spacing:-.01em}
-body.th-edito header h1{font-size:22px}
-body.th-edito .sec{font-size:26px;border-bottom:1px solid var(--line);padding-bottom:6px}
-body.th-edito .card{background:#fffdf8;border-radius:4px;box-shadow:none;border:1px solid var(--line)}
-body.th-edito .kpi .v{font-size:34px;color:#8c1c2b}
-body.th-edito .chip{background:none;box-shadow:none;border-radius:0;border-bottom:2px solid transparent;padding-left:6px;padding-right:6px;color:#5d6275}
-body.th-edito .chip.on{background:none;color:var(--nuit);border-bottom-color:#8c1c2b;box-shadow:none}
-body.th-edito .btn{border-radius:4px;box-shadow:0 0 0 1px #c9c1b0;background:#fffdf8}
-body.th-edito .btn.pr{background:var(--nuit);color:#fff;box-shadow:none}
-body.th-edito .ni{stroke-width:1.3}
-body.th-edito input,body.th-edito select,body.th-edito textarea{border-radius:4px}
+/* ---------- PISTE : la piste d'escrime et l'appareil de signalisation (lampes verte/rouge = fait / à faire) ---------- */
+@font-face{font-family:Saira;font-weight:500;font-display:swap;src:url(fonts/saira-semi-condensed-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:Saira;font-weight:600;font-display:swap;src:url(fonts/saira-semi-condensed-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:Saira;font-weight:700;font-display:swap;src:url(fonts/saira-semi-condensed-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:Atkinson;font-weight:400;font-display:swap;src:url(fonts/atkinson-hyperlegible-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:Atkinson;font-weight:700;font-display:swap;src:url(fonts/atkinson-hyperlegible-latin-700-normal.woff2) format('woff2')}
+body.th-piste{--bg:#FAFBFC;--card:#fff;--nuit:#1F3F94;--ffe:#1F3F94;--acc:#1F3F94;--acc-bg:#E8EDF7;--line:#D5DAE1;--mut:#5A6577;--ink:#16233F;--ok:#17A05D;--ok-bg:#E3F5EC;--bad:#D7263D;--bad-bg:#FCE7EA;--r:10px;
+  --vert:#17A05D;--rouge:#D7263D;background:#FAFBFC;color:#16233F}
+body.th-piste,body.th-piste button,body.th-piste input,body.th-piste select,body.th-piste textarea{font-family:Atkinson,Inter,system-ui,sans-serif}
+/* en-tête : la piste vue de dessus — ligne longitudinale, ligne médiane, lignes de mise en garde et d'avertissement */
+body.th-piste header{background-color:#1F3F94;box-shadow:none;padding-bottom:26px;
+  background-image:linear-gradient(rgba(255,255,255,.55),rgba(255,255,255,.55)),linear-gradient(rgba(255,255,255,.85),rgba(255,255,255,.85)),linear-gradient(rgba(255,255,255,.55),rgba(255,255,255,.55)),linear-gradient(rgba(255,255,255,.55),rgba(255,255,255,.55)),linear-gradient(rgba(255,255,255,.55),rgba(255,255,255,.55)),linear-gradient(rgba(255,255,255,.35),rgba(255,255,255,.35));
+  background-size:1px 12px,2px 16px,1px 12px,1px 12px,1px 12px,100% 1px;
+  background-position:35.7% calc(100% - 6px),50% calc(100% - 4px),64.3% calc(100% - 6px),14.3% calc(100% - 6px),85.7% calc(100% - 6px),0 calc(100% - 12px);background-repeat:no-repeat}
+body.th-piste header::after{display:none}
+body.th-piste header h1,body.th-piste .sec,body.th-piste .card h3,body.th-piste .kpi .v,body.th-piste .mnu-n b{font-family:Saira,Inter,sans-serif;letter-spacing:0}
+body.th-piste header h1{font-size:22px;font-weight:600}
+body.th-piste .sec{font-size:22px;font-weight:600;color:#16233F}
+body.th-piste .card{border-radius:10px;box-shadow:none;border:1px solid #D5DAE1}
+body.th-piste .modal>.card{border:0;box-shadow:0 24px 60px rgba(22,35,63,.28)}
+body.th-piste .kpi .v{font-size:40px;font-weight:600;font-variant-numeric:tabular-nums;color:#1F3F94}
+body.th-piste .kpi .l{color:#5A6577}
+/* les lampes de l'appareil : un point lumineux devant chaque statut fait / à faire */
+body.th-piste .pill.p-ok::before,body.th-piste .pill.p-bad::before{content:"";width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:2px}
+body.th-piste .pill.p-ok::before{background:var(--vert);box-shadow:0 0 0 3px rgba(23,160,93,.18)}
+body.th-piste .pill.p-bad::before{background:var(--rouge);box-shadow:0 0 0 3px rgba(215,38,61,.18)}
+body.th-piste .slot{position:relative}
+body.th-piste .slot.todo::after,body.th-piste .slot.done::after{content:"";position:absolute;left:-1px;top:14px;width:4px;height:22px;border-radius:0 3px 3px 0}
+body.th-piste .slot.todo::after{background:var(--rouge)}body.th-piste .slot.done::after{background:var(--vert)}
+body.th-piste .smrb2.fait{background:#E3F5EC;color:#11703F}body.th-piste .smrb2.vide{box-shadow:0 0 0 1px #F0B3BC;color:#B21F33}
+body.th-piste .chip{background:#EEF1F5;box-shadow:none;border-radius:8px;color:#16233F;font-weight:700}
+body.th-piste .chip.on{background:#1F3F94;color:#fff;box-shadow:none}
+body.th-piste .btn{border-radius:8px;box-shadow:0 0 0 1px #D5DAE1;font-weight:700}
+body.th-piste .btn.pr{background:#1F3F94;color:#fff;box-shadow:none}
+body.th-piste input,body.th-piste select,body.th-piste textarea{border-radius:8px;box-shadow:0 0 0 1px #C3CAD4}
+body.th-piste :focus-visible{outline:2px solid #1F3F94;outline-offset:2px}
 @media (max-width:700px){
-  body.th-edito nav#nav{left:0;right:0;bottom:0;border-radius:0;background:#f6f2ea;box-shadow:0 -1px 0 var(--line);-webkit-backdrop-filter:none;backdrop-filter:none;padding-bottom:calc(6px + env(safe-area-inset-bottom,0px))}
-  body.th-edito nav#nav>button{color:#7a7f90}body.th-edito nav#nav>button.on{background:none;color:#8c1c2b}
+  body.th-piste nav#nav{left:0;right:0;bottom:0;border-radius:0;background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:0 -1px 0 #D5DAE1;padding:4px 4px calc(6px + env(safe-area-inset-bottom,0px))}
+  body.th-piste nav#nav>button{border-radius:0;color:#5A6577;font-weight:700}
+  body.th-piste nav#nav>button.on{background:none;color:#1F3F94;box-shadow:inset 0 2px 0 #1F3F94}
+  body.th-piste main{padding-bottom:calc(90px + env(safe-area-inset-bottom,0px))}
 }
-@media (min-width:1100px){body.th-edito nav#nav>button.on[data-v^="g"]{background:none;color:#8c1c2b}body.th-edito nav#nav{background:#f6f2ea;border-right:1px solid var(--line)}body.th-edito nav#nav>button.on{background:none;color:#8c1c2b;box-shadow:inset 3px 0 0 #8c1c2b;border-radius:0}body.th-edito nav#nav>button.on .ni{color:#8c1c2b}}
-
-/* ---------- 3 · DOUX : formes très arrondies, police ronde, pastels, pictos dans des pastilles ---------- */
-body.th-doux{--bg:#f1f4fb;--nuit:#24306b;--ffe:#4a6cf7;--acc:#4a6cf7;--acc-bg:#e9edff;--r:26px}
-body.th-doux,body.th-doux button,body.th-doux input,body.th-doux select,body.th-doux textarea{font-family:Nunito,Inter,sans-serif}
-body.th-doux header{background:linear-gradient(135deg,#4a6cf7 0%,#7b5cf5 100%);border-radius:0 0 28px 28px;box-shadow:0 10px 30px rgba(74,108,247,.3)}
-body.th-doux header::after{display:none}
-body.th-doux header h1,body.th-doux .sec,body.th-doux .card h3{font-weight:800;letter-spacing:-.01em}
-body.th-doux .sec{font-size:22px;color:var(--nuit)}
-body.th-doux .card{border-radius:26px;box-shadow:0 8px 28px rgba(36,48,107,.08);border:0}
-body.th-doux .grid .kpi:nth-child(4n+1){background:#e9edff}body.th-doux .grid .kpi:nth-child(4n+2){background:#e5f7ef}body.th-doux .grid .kpi:nth-child(4n+3){background:#fff1e4}body.th-doux .grid .kpi:nth-child(4n+4){background:#f6e9ff}
-body.th-doux .kpi .v{font-weight:800;color:var(--nuit)}
-body.th-doux .chip{background:#fff;box-shadow:0 2px 8px rgba(36,48,107,.06);font-weight:700}
-body.th-doux .chip.on,body.th-doux .btn.pr{background:linear-gradient(135deg,#4a6cf7,#7b5cf5);color:#fff;box-shadow:0 6px 16px rgba(74,108,247,.3)}
-body.th-doux .btn{border-radius:999px;font-weight:700}
-body.th-doux .mnu-g button .ni{background:#e9edff;border-radius:50%;padding:8px;width:42px;height:42px;box-sizing:border-box}body.th-doux .mnu-g button.on .ni{background:rgba(255,255,255,.18);color:#fff}
-@media (max-width:700px){
-  body.th-doux nav#nav{border-radius:30px;background:rgba(255,255,255,.85)}
-  body.th-doux nav#nav>button.on{background:none;color:#4a6cf7}
-  body.th-doux nav#nav>button.on .ni{background:linear-gradient(135deg,#4a6cf7,#7b5cf5);color:#fff;border-radius:50%;padding:5px;width:34px;height:34px;box-sizing:border-box}
+@media (min-width:1100px){
+  body.th-piste nav#nav{background:#fff;border-right:1px solid #D5DAE1}
+  body.th-piste nav#nav>button.on,body.th-piste nav#nav>button.on[data-v^="g"]{background:#E8EDF7;color:#1F3F94;box-shadow:inset 3px 0 0 #1F3F94;border-radius:8px}
+  body.th-piste nav#nav>button.on .ni{color:#1F3F94}
 }
-@media (min-width:1100px){body.th-doux nav#nav>button{border-radius:18px}body.th-doux nav#nav>button.on,body.th-doux nav#nav>button.on[data-v^="g"]{color:#fff;background:linear-gradient(135deg,#4a6cf7,#7b5cf5);box-shadow:0 6px 16px rgba(74,108,247,.3)}}
+body.th-piste .jey{text-transform:none!important;letter-spacing:0!important;font-weight:700!important;color:#5A6577}
+body.th-piste h2{font-family:Saira,Inter,sans-serif;font-weight:600}
+body.th-piste .tag{text-transform:lowercase;font-weight:700}body.th-piste .tag::first-letter{text-transform:uppercase}
+@media (min-width:1100px){body.th-piste nav#nav::before{background:none;padding-bottom:12px}}
+@media (prefers-reduced-motion:reduce){body.th-piste *{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -695,8 +699,8 @@ body.th-doux .mnu-g button .ni{background:#e9edff;border-radius:50%;padding:8px;
 var KEY = (function(){var k=new URLSearchParams(location.search).get('k');if(k){try{localStorage.setItem('pfr_k',k);}catch(e){}try{history.replaceState(null,'',location.pathname+location.hash);}catch(e){}}return k||'';})(), D = null, VIEW = 'semaine', charts = [], SEM = {off:0,data:null}, RES = {cat:'M20 FH',vue:null,data:{},q:'',pole:false,sort:null,all:false};
 var VC=null;try{VC=JSON.parse(sessionStorage.getItem('pfr_vc')||'null');}catch(e){}
 /* style graphique choisi (A par défaut) */
-var THEMES=[['a','Actuel','linear-gradient(120deg,#08143a,#1a4fb8)'],['sport','Athlétique','linear-gradient(115deg,#0a2e6e 0 58%,#e1252f 58% 61%,#0a3d91 61%)'],['edito','Éditorial','#1b2340'],['doux','Doux','linear-gradient(135deg,#4a6cf7,#7b5cf5)']];
-function themeAppliquer(t){document.body.classList.remove('th-sport','th-edito','th-doux');if(['sport','edito','doux'].indexOf(t)>=0)document.body.classList.add('th-'+t);}
+var THEMES=[['a','Actuel','linear-gradient(120deg,#08143a,#1a4fb8)'],['sport','Athlétique','linear-gradient(115deg,#0a2e6e 0 58%,#e1252f 58% 61%,#0a3d91 61%)'],['piste','Piste','linear-gradient(#1F3F94,#1F3F94) padding-box,linear-gradient(90deg,#17A05D 0 50%,#D7263D 50%) border-box;border:3px solid transparent']];
+function themeAppliquer(t){document.body.classList.remove('th-sport','th-piste');if(['sport','piste'].indexOf(t)>=0)document.body.classList.add('th-'+t);}
 try{themeAppliquer(localStorage.getItem('pfr_theme')||'a');}catch(e){}
 var KEYMEM=false;if(!KEY){try{KEY=localStorage.getItem('pfr_k')||'';KEYMEM=!!KEY;}catch(e){}}
 var $ = function (id) { return document.getElementById(id); };
@@ -1880,7 +1884,7 @@ function vJour(){
   if(!c||Date.now()-c.t>60000)jourData(off,function(){if(VIEW==='jour'&&!$('modal').innerHTML&&JOUR.d===dj)vJour();});
   var s=r?r.semaine:(off===0?D.semaine:null),j=s&&s.jours.filter(function(x){return x.date===dj;})[0];
   var faites=r?r.seances.filter(function(x){return x.date===dj;}):[],now=new Date(),nm=now.getHours()*60+now.getMinutes();
-  var d=cDate(dj),h='<div class="row sp wrap" style="margin-bottom:10px;gap:8px"><div class="row" style="gap:6px;align-items:center"><button class="btn sm jnav" id="jPrev" aria-label="Jour précédent">‹</button><div style="min-width:170px;text-align:center"><div class="mut sm" style="text-transform:uppercase;letter-spacing:.1em;font-weight:800">'+(estAuj?'Aujourd\'hui':dj===cIso(cAdd(new Date(),1))?'Demain':dj===cIso(cAdd(new Date(),-1))?'Hier':'&nbsp;')+'</div><h2 style="margin:2px 0 0">'+['Dimanche','Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi'][d.getDay()]+' '+d.getDate()+' '+MOIS[d.getMonth()]+'</h2><div class="mut sm" style="font-weight:700;color:var(--acc,#0a5bc4)">Semaine '+isoW(d)+'</div></div><button class="btn sm jnav" id="jNext" aria-label="Jour suivant">›</button>'+(estAuj?'':'<button class="btn sm" id="jAuj">Aujourd\'hui</button>')+'</div><button class="btn sm" id="jNew">+ Séance hors planning</button><button class="btn sm" id="jPres">📋 Suivi des présences</button></div>';
+  var d=cDate(dj),h='<div class="row sp wrap" style="margin-bottom:10px;gap:8px"><div class="row" style="gap:6px;align-items:center"><button class="btn sm jnav" id="jPrev" aria-label="Jour précédent">‹</button><div style="min-width:170px;text-align:center"><div class="mut sm jey" style="text-transform:uppercase;letter-spacing:.1em;font-weight:800">'+(estAuj?'Aujourd\'hui':dj===cIso(cAdd(new Date(),1))?'Demain':dj===cIso(cAdd(new Date(),-1))?'Hier':'&nbsp;')+'</div><h2 style="margin:2px 0 0">'+['Dimanche','Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi'][d.getDay()]+' '+d.getDate()+' '+MOIS[d.getMonth()]+'</h2><div class="mut sm" style="font-weight:700;color:var(--acc,#0a5bc4)">Semaine '+isoW(d)+'</div></div><button class="btn sm jnav" id="jNext" aria-label="Jour suivant">›</button>'+(estAuj?'':'<button class="btn sm" id="jAuj">Aujourd\'hui</button>')+'</div><button class="btn sm" id="jNew">+ Séance hors planning</button><button class="btn sm" id="jPres">📋 Suivi des présences</button></div>';
   if(estAuj)h+='<button class="bigbtn" id="jSc" style="background:#c8102e;margin-bottom:8px">⚔ Score <span style="font-weight:600;font-size:13px;opacity:.85">un match, une rotation, la séance d\'assauts du jour</span></button>';
   h+='<button class="bigbtn" id="jMic">🎤 Mémo vocal <span style="font-weight:600;font-size:13px;opacity:.8">score · absence · rdv · examen · tâche · note</span></button>';
   if(j&&j.evt)h+='<div class="evt" style="margin-top:10px">'+evtHtml(j.evt)+'</div>';
