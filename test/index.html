@@ -491,11 +491,15 @@ nav button{display:inline-flex;align-items:center;gap:8px}
 .smrcr.on{background:var(--nuit,#0b1a3f);color:#fff;box-shadow:none}.smrcr.on span,.smrcr.on em{color:#dfe6f7}.smrcr.plein{opacity:.45;cursor:not-allowed}
 .smrman{margin-top:10px}.smrman summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--ffe,#1554c7)}
 .smrcrl input[type=date]{width:auto}
-.rdvp.prop{opacity:.8;outline:2px dashed rgba(255,255,255,.9);outline-offset:-4px}.smrb2.prop{background:#fff8e6;color:#8a5a00;box-shadow:0 0 0 1px #f0c987 inset;border:1px dashed #d9a441}
+.rdvp.smr-diet{--pc:#2e7d32}.rdvp.smr-psy{--pc:#6a1b9a}.rdvp.smr-med{--pc:#b71c1c}.rdvp.prop{background:#fff!important;color:var(--pc)!important;box-shadow:inset 0 0 0 1.5px var(--pc);border-radius:999px;background-image:none;outline:1.5px dashed var(--pc);outline-offset:-1.5px}.smrb2.prop{background:#fff8e6;color:#8a5a00;box-shadow:0 0 0 1px #f0c987 inset;border:1px dashed #d9a441}
 .smrd i.pp{background:#fff3d6}
 .sante{background:#f7f3fd;border-radius:12px;padding:8px 10px;margin:6px 0}.card .sante{margin:0;background:none;padding:0}
 .sante-t{font-size:12px;font-weight:800;color:#6a1b9a;margin-bottom:4px}.sante-r{display:flex;gap:10px;align-items:baseline;padding:3px 0;font-size:13.5px}.sante-r b{min-width:44px}
 .lc.sante-c{color:#6a1b9a}
+.pgt th.rdvh{background:#5b5f7a;color:#fff;min-width:120px}.pgt td.rdvc{background:#f7f6fb;vertical-align:top;cursor:pointer;min-width:120px;padding:2px 3px}.pgt td.rdvc:hover{background:#efedf8}
+.pgt td.rdvc .rv{display:block;margin:2px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11px}.pgt td.rdvc .rdvt{padding:2px 6px}.pgt td.rdvc .rdvp{padding:2px 7px}
+.pgt td.rdvc .rdvp{color:#fff;font-weight:700;border-radius:999px;cursor:pointer}.rdvp.smr-diet:not(.prop){background:#2e7d32}.rdvp.smr-psy:not(.prop){background:#6a1b9a}.rdvp.smr-med:not(.prop){background:#b71c1c}
+.pgt td.rdvc .pl2.en small{opacity:.75;font-weight:500}.pgt td.pc2.pent{background:#efedf8;text-align:center;font-size:12px}
 /* ===== Centre de notifications ===== */
 #cloche{position:relative}.nbadge{position:absolute;top:-5px;right:-6px;background:#e5243b;color:#fff;border-radius:999px;font-size:10px;font-weight:700;min-width:17px;height:17px;line-height:17px;padding:0 4px;text-align:center}
 .ncm{justify-content:flex-end;align-items:stretch;padding:0}
@@ -905,18 +909,21 @@ function vLecons(){
   h+='<div class="row wrap" style="gap:6px;margin-bottom:8px"><div class="chips" id="lvue"><button class="chip'+(PL.vue==='jour'?' on':'')+'" data-vu="jour">Un jour en grand</button><button class="chip'+(PL.vue==='semaine'?' on':'')+'" data-vu="semaine">Toute la semaine</button></div>'+(PL.vue==='jour'?'<div class="chips" id="ljour">'+JD.slice(0,6).map(function(x,k){var n=D.lecons.filter(function(l){return l.date===plDay(k);}).length;return '<button class="chip'+(PL.jour===k?' on':'')+'" data-jo="'+k+'">'+esc(x)+' '+cDate(plDay(k)).getDate()+(n?' <small>('+n+')</small>':'')+'</button>';}).join('')+'</div>':'')+'</div><div class="pdw'+(PL.vue==='jour'?' one':'')+'">';
   for(var i=0;i<6;i++){if(PL.vue==='jour'&&i!==PL.jour)continue;if(PL.vue!=='jour'&&i===5&&!D.lecons.some(function(l){return l.date===plDay(5);}))continue;var co=plCoachesDay(i);if(!co.length){if(PL.vue==='jour')h+='<div class="card empty">Aucun maître d\'armes disponible ce jour-là.</div>';continue;}var d=plDay(i),sl=plSlots(i),J=(D.jours||[]).filter(function(j){return j.date===d;})[0];
     var skip={},vus={};
-    h+='<div class="pd'+(PL.vue==='jour'?' big':'')+'"><div class="pdh"><b>'+esc(JD[i])+' '+cDate(d).getDate()+'</b><span class="pdd">matin <select data-du="'+i+'m">'+[45,30].map(function(x){return '<option'+(plDur(i,0)===x?' selected':'')+'>'+x+'</option>';}).join('')+'</select> · a-m <select data-du="'+i+'p">'+[30,45].map(function(x){return '<option'+(plDur(i,1)===x?' selected':'')+'>'+x+'</option>';}).join('')+'</select></span>'+(J&&J.creneaux.length?'<div class="pdc">'+J.creneaux.map(function(c){return esc(c.h)+' '+esc(c.quoi);}).join(' · ')+'</div>':'')+'</div>'+plBande(i);
-    h+='<table class="pgt"><thead><tr><th></th>'+co.map(function(c){return '<th style="background:'+coachCol(c.nom)+'">'+esc(c.nom)+'</th>';}).join('')+'</tr></thead><tbody>';
-    sl.forEach(function(z,zi){if(zi&&sl[zi-1].pm!==z.pm)h+='<tr class="pgb"><td colspan="'+(co.length+1)+'"></td></tr>';
+    h+='<div class="pd'+(PL.vue==='jour'?' big':'')+'"><div class="pdh"><b>'+esc(JD[i])+' '+cDate(d).getDate()+'</b><span class="pdd">matin <select data-du="'+i+'m">'+[45,30].map(function(x){return '<option'+(plDur(i,0)===x?' selected':'')+'>'+x+'</option>';}).join('')+'</select> · a-m <select data-du="'+i+'p">'+[30,45].map(function(x){return '<option'+(plDur(i,1)===x?' selected':'')+'>'+x+'</option>';}).join('')+'</select></span>'+(J&&J.creneaux.length?'<div class="pdc">'+J.creneaux.map(function(c){return esc(c.h)+' '+esc(c.quoi);}).join(' · ')+'</div>':'')+'</div>';
+    var RV=plRdvJour(i),rvVus={};
+    h+='<table class="pgt"><thead><tr><th></th>'+co.map(function(c){return '<th style="background:'+coachCol(c.nom)+'">'+esc(c.nom)+'</th>';}).join('')+'<th class="rdvh" title="Entretiens, rendez-vous médecin, kiné, diète, psy">Rendez-vous</th></tr></thead><tbody>';
+    sl.forEach(function(z,zi){if(zi&&sl[zi-1].pm!==z.pm)h+='<tr class="pgb"><td colspan="'+(co.length+2)+'"></td></tr>';
       h+='<tr><td class="ph">'+tfmt(z.s)+'</td>'+co.map(function(c){var k=c.nom+'|'+z.s;if(skip[k])return '';
-        var Ls=D.lecons.filter(function(l){var t=tmin(l.h);return l.date===d&&l.coach===c.nom&&t>=z.s&&t<z.e;}),L=Ls[0];
+        var Ls=D.lecons.filter(function(l){var t=tmin(l.h);return l.date===d&&l.coach===c.nom&&t>=z.s&&t<z.e&&!/entretien/i.test(l.note);}),L=Ls[0];
         if(L){var end=Math.max.apply(null,Ls.map(function(x){return tmin(x.h)+(+x.duree||30);})),n=1;for(var q=zi+1;q<sl.length&&sl[q].s<end&&sl[q].pm===z.pm;q++){skip[c.nom+'|'+sl[q].s]=1;n++;}
           Ls.forEach(function(x){vus[D.lecons.indexOf(x)]=1;});
           return '<td class="pc2'+(Ls.length>1&&!Ls.every(isSmr)?' cf':'')+'" rowspan="'+n+'"'+(Ls.length>1&&!Ls.every(isSmr)?' title="Plusieurs leçons au même moment pour '+esc(c.nom)+' : déplace-en une"':'')+'>'+Ls.map(function(L){return '<span class="pl2'+(/propos/i.test(L.statut)?' pr':'')+(L.vs?' db':'')+(/entretien/i.test(L.note)?' en':'')+(isSmr(L)?' smr':'')+(L.id?'':' tmp')+'" draggable="true" data-l="'+D.lecons.indexOf(L)+'" style="--lc:'+coachCol(isSmr(L)?(L.coach):c.nom)+'">'+(/entretien/i.test(L.note)?'💬 ':'')+(isSmr(L)?(SMR_ICO[smrTy(L.note)||smrTy(L.coach)]||'')+' ':'')+esc(L.h)+' '+esc(L.tireur)+(L.vs?'<br>⚔ '+esc(L.vs):'')+'</span>';}).join('')+'</td>';}
-        var av=plIn(plInt(c.nom,i),z.s,z.e);
-        return '<td class="pc2'+(av?' pfr':' na')+'" data-i="'+i+'" data-c="'+esc(c.nom)+'" data-s="'+z.s+'"></td>';}).join('')+'</tr>';});
+        var av=plIn(plInt(c.nom,i),z.s,z.e),en=D.lecons.some(function(l){if(l.date!==d||l.coach!==c.nom||!/entretien/i.test(l.note))return false;var a=tmin(l.h);return a<z.e&&z.s<a+(+l.duree||30);});
+        return '<td class="pc2'+(av&&!en?' pfr':' na')+(en?' pent':'')+'" data-i="'+i+'" data-c="'+esc(c.nom)+'" data-s="'+z.s+'"'+(en?' title="'+esc(c.nom)+' : entretien (colonne Rendez-vous)"':'')+'>'+(en?'💬':'')+'</td>';}).join('')
+        +(function(){var it=RV.filter(function(x){return !rvVus[x.k]&&x.t>=z.s&&x.t<z.e;});it.forEach(function(x){rvVus[x.k]=1;});return '<td class="rdvc" data-ri="'+i+'" data-rs="'+z.s+'">'+it.map(function(x){return x.h;}).join('')+'</td>';})()+'</tr>';});
     h+='</tbody></table>';
-    var hors=D.lecons.filter(function(l){return l.date===d&&!vus[D.lecons.indexOf(l)]&&!isSmr(l);});
+    var rvH=RV.filter(function(x){return !rvVus[x.k];});if(rvH.length)h+='<div class="rdvb"><span class="rdvl">Rendez-vous hors de ces horaires</span>'+rvH.map(function(x){return x.h;}).join('')+'</div>';
+    var hors=D.lecons.filter(function(l){return l.date===d&&!vus[D.lecons.indexOf(l)]&&!isSmr(l)&&!/entretien/i.test(l.note);});
     if(hors.length)h+='<div class="hors"><b>⚠ Hors de la grille ('+hors.length+')</b> · touche pour déplacer ou corriger : '+hors.map(function(l){return '<span class="pl2'+(/entretien/i.test(l.note)?' en':'')+'" draggable="true" data-l="'+D.lecons.indexOf(l)+'" style="--lc:'+coachCol(l.coach)+';display:inline-block;margin:2px">'+(isSmr(l)?(SMR_ICO[smrTy(l.note)||smrTy(l.coach)]||'')+' ':'')+esc(l.h)+' '+esc(l.coach)+' · '+esc(l.tireur)+'</span>';}).join('')+'</div>';
     h+='</div>';}
   h+='</div></div></div><div class="plegend"><span><i class="lg-fr"></i>maître d\'armes disponible</span><span><i class="lg-na"></i>indisponible</span><span><i class="lg-hl"></i>possible pour le tireur choisi</span><span><i class="lg-tl"></i>tireur libre, maître d\'armes pris</span><span><i class="lg-ok"></i>leçon validée</span><span><i class="lg-pr"></i>leçon proposée (à valider)</span><span><i class="lg-db"></i>doublette</span></div><div class="mut sm">Pour placer une leçon : touche une case pour voir qui est disponible à ce moment-là, ou choisis d\'abord un tireur à gauche puis une case verte. Touche une leçon pour la modifier, la valider ou la supprimer.</div>';
@@ -946,6 +953,7 @@ function vLecons(){
   [].forEach.call(document.querySelectorAll('[data-ed]'),function(b){b.onclick=function(){plEditDispo(b.dataset.ed);};});
   $('lmode').onclick=function(e){var m=e.target.dataset.m;if(m==='rdv'){smrPlacer({lundi:D.lundi,j:PL.vue==='jour'?PL.jour:-1,tireur:PL.sel[0]});return;}if(m){PL.mode=m;PL.sel=[];vLecons();}};
   [].forEach.call(document.querySelectorAll('[data-rdvj]'),function(b){b.onclick=function(){smrPlacer({lundi:D.lundi,j:+b.dataset.rdvj,tireur:PL.sel[0]});};});
+  [].forEach.call(document.querySelectorAll('td.rdvc'),function(td){td.onclick=function(e){if(e.target!==td)return;plRdvAjout(+td.dataset.ri,+td.dataset.rs);};});
   [].forEach.call(document.querySelectorAll('[data-smr]'),function(b){b.onclick=function(){var r=(D.smr||[]).filter(function(x){return x.id===b.dataset.smr;})[0];if(r)smrPlacer({r:r});};});
   $('lvue').onclick=function(e){var b=e.target.closest('[data-vu]');if(b){PL.vue=b.dataset.vu;vLecons();}};
   if($('ljour'))$('ljour').onclick=function(e){var b=e.target.closest('[data-jo]');if(b){PL.jour=+b.dataset.jo;vLecons();}};
@@ -1023,7 +1031,22 @@ function plToast(){var t=$('pltoast');if(!t){t=document.createElement('div');t.i
 function plConflit(L,skip){var a=tmin(L.h),b=a+(+L.duree||30),x=PL.data.lecons.filter(function(l){if(l===skip||(skip&&l.id&&l.id===skip.id)||l.date!==L.date)return false;var s=tmin(l.h),e=s+(+l.duree||30);return a<e&&s<b&&(l.coach===L.coach||l.tireur===L.tireur||l.vs===L.tireur||(L.vs&&(l.tireur===L.vs||l.vs===L.vs)));})[0];
   if(!x)return false;return !confirm('Attention : '+(x.coach===L.coach?L.coach+' a déjà '+x.tireur:(x.tireur===L.tireur||x.vs===L.tireur?L.tireur:L.vs)+' a déjà une leçon')+' à '+x.h+'. Placer quand même ?');}
 function plMove(l,i,c,s){if(!l.id){alert('Cette leçon est en cours d\'enregistrement : réessaie dans une seconde.');return;}var g=Object.assign({},l,{date:plDay(i),h:tfmt(s),coach:c,duree:plNeed(i,s)});if(plConflit(g,l))return;plSave([g],[]);}
-/* Bande « RDV » du jour : rendez-vous SMR placés par Guy (psy, diète, médecin) + rendez-vous déclarés par les tireurs */
+/* Colonne « Rendez-vous » d'un jour : entretiens, RDV santé SMR (psy, diète, médecin), RDV déclarés par les tireurs (kiné, médecin…) */
+function plRdvJour(i){var D=PL.data,d=plDay(i),it=[];
+  D.lecons.forEach(function(l,k){if(l.date===d&&/entretien/i.test(l.note))it.push({k:'e'+k,t:tmin(l.h),h:'<span class="pl2 en rv'+(/propos/i.test(l.statut)?' pr':'')+'" draggable="true" data-l="'+k+'" style="--lc:'+coachCol(l.coach)+'" title="Entretien '+esc(l.h)+' · '+esc(l.tireur)+' avec '+esc(l.coach)+'">💬 '+esc(l.h)+' '+esc(l.tireur)+' <small>'+esc(String(l.coach).split(' ')[0])+'</small></span>'});});
+  (D.smr||[]).forEach(function(r){if(r.date===d)it.push({k:'s'+r.id,t:tmin(r.h),h:'<span class="rdvp rv smr-'+r.type+(r.statut==='fait'?' fait':'')+(r.statut==='proposé'?' prop':'')+'" data-smr="'+esc(r.id)+'" title="'+esc(SMRL[r.type])+' · '+esc(r.h)+' · '+esc(r.tireur)+(r.statut==='proposé'?' (pré-attribué)':'')+'">'+SMRI[r.type]+' '+esc(r.h)+' '+esc(r.tireur)+'</span>'});});
+  plProf('Tireur').forEach(function(p){plRdv(p.nom,i).forEach(function(r,n){it.push({k:'d'+p.nom+n,t:tmin(r.de),h:'<span class="rdvt rv" title="Rendez-vous déclaré par '+esc(p.nom)+(r.txt?' : '+esc(r.txt):'')+'">'+(RDV_IC[r.t]||'📌')+' '+esc(r.de)+'–'+esc(r.a)+' '+esc(p.nom)+'</span>'});});});
+  return it.sort(function(a,b){return a.t-b.t;});}
+/* toucher une case de la colonne Rendez-vous : ajouter un entretien ou un RDV santé à cette heure */
+function plRdvAjout(i,s){var D=PL.data,d=plDay(i),ti=plProf('Tireur'),co=plProf('Coach');
+  $('modal').innerHTML='<div class="modal"><div class="card" style="max-width:460px"><div class="row sp"><h3 style="margin:0">Rendez-vous · '+esc(JD[i])+' '+cDate(d).getDate()+' à '+tfmt(s)+'</h3><button class="btn sm" id="aX">Fermer</button></div>'
+    +'<div class="mnu-g" style="grid-template-columns:repeat(2,1fr)"><button data-a="ent">💬<span>Entretien</span></button><button data-a="psy">🧠<span>Psychologue</span></button><button data-a="diet">🥗<span>Diététique</span></button><button data-a="med">🩺<span>Médecin (SMR)</span></button></div>'
+    +'<div id="aEnt" class="hide"><span class="lab">Tireur</span><select id="aT"><option value="">—</option>'+ti.map(function(p){return '<option'+(PL.sel[0]===p.nom?' selected':'')+'>'+esc(p.nom)+'</option>';}).join('')+'</select><span class="lab">Avec</span><select id="aC">'+co.map(function(c){return '<option>'+esc(c.nom)+'</option>';}).join('')+'</select><span class="lab">Durée</span><select id="aD"><option>30</option><option>45</option><option>15</option></select><button class="go" id="aOk" style="margin-top:12px">Placer l\'entretien</button></div>'
+    +'<div class="mut sm" style="margin-top:8px">Les rendez-vous kiné ou médecin personnels sont déclarés par les tireurs dans leurs dispos et s\'affichent ici tout seuls.</div></div></div>';
+  $('aX').onclick=function(){$('modal').innerHTML='';};
+  [].forEach.call($('modal').querySelectorAll('[data-a]'),function(b){b.onclick=function(){var a=b.dataset.a;if(a==='ent'){$('aEnt').classList.remove('hide');return;}$('modal').innerHTML='';smrPlacer({lundi:D.lundi,type:a,tireur:PL.sel[0],date:d,h:tfmt(s)});};});
+  $('aOk').onclick=function(){var t=$('aT').value;if(!t){alert('Choisissez le tireur');return;}var L={date:d,h:tfmt(s),duree:+$('aD').value||30,coach:$('aC').value,tireur:t,vs:'',statut:'validée',note:'Entretien'};if(plConflit(L))return;$('modal').innerHTML='';plSave([L],[]);};}
+/* (ancienne bande « RDV » au-dessus du jour, plus utilisée) */
 function plBande(i){var D=PL.data,d=plDay(i),it=[];
   (D.smr||[]).forEach(function(r){if(r.date===d)it.push({t:tmin(r.h),h:'<span class="rdvp smr-'+r.type+(r.statut==='fait'?' fait':'')+(r.statut==='proposé'?' prop':'')+'" data-smr="'+esc(r.id)+'" title="'+esc(SMRL[r.type])+' · '+esc(r.h)+' · '+esc(r.tireur)+' (touche pour modifier)">'+SMRI[r.type]+' '+esc(r.h)+' '+esc(r.tireur)+'</span>'});});
   plProf('Tireur').forEach(function(p){plRdv(p.nom,i).forEach(function(r){it.push({t:tmin(r.de),h:'<span class="rdvt" title="Rendez-vous déclaré par '+esc(p.nom)+(r.txt?' : '+esc(r.txt):'')+'">'+(RDV_IC[r.t]||'📌')+' '+esc(r.de)+'–'+esc(r.a)+' '+esc(p.nom)+'</span>'});});});
@@ -2245,7 +2268,7 @@ function frJour(iso){var d=cDate(iso);return JD[(d.getDay()+6)%7]+' '+d.getDate(
 /* places prises sur un créneau (même type, même date, même heure, non annulé) */
 function smrPris(type,date,h,skip){return (SMR.data?SMR.data.rdv:[]).filter(function(x){return x.type===type&&x.date===date&&tmin(x.h)===tmin(h)&&x.statut!=='annulé'&&x.id!==skip;});}
 /* Placer / modifier un rendez-vous SMR : on choisit un des créneaux proposés par l'intervenant (places restantes + le tireur est-il libre ?) */
-function smrPlacer(o){var r=o.r||null,st={type:r?r.type:o.type||'psy',tireur:r?r.tireur:o.tireur||'',du:r?(+r.duree||SMRDU[r.type]):SMRDU[o.type||'psy'],choix:r?r.date+'|'+r.h:'',W:{}};
+function smrPlacer(o){var r=o.r||null,st={type:r?r.type:o.type||'psy',tireur:r?r.tireur:o.tireur||'',du:r?(+r.duree||SMRDU[r.type]):SMRDU[o.type||'psy'],choix:r?r.date+'|'+r.h:(o.date&&o.h?'M|'+o.date+'|'+o.h:''),W:{}};
   function pret(){if(SMR.data)return Promise.resolve();return run('getSmr',KEY,smrSaisonDe(today())).then(function(d){SMR.data=d;});}
   function creneaux(){var td=today();return (SMR.data.cren||[]).filter(function(c){return c.type===st.type&&(c.date>=td||(r&&c.date===r.date));});}
   function charger(){$('modal').innerHTML='<div class="modal"><div class="card" style="max-width:560px">'+loading('Lecture des créneaux et des disponibilités…')+'</div></div>';
