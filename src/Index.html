@@ -436,34 +436,6 @@ nav button{display:inline-flex;align-items:center;gap:8px}
   body:not(.nav1) #stabs .stabs{display:none}
   main{max-width:1400px}
 }
-#burger,#navfond{display:none}
-@media (max-width:700px){
-  /* Téléphone : menu ☰ en haut à gauche, volet latéral (plus de barre en bas) */
-  header{position:sticky;top:0;z-index:40;align-items:center;padding:8px 12px;gap:10px}
-  @supports(top:env(safe-area-inset-top)){header{top:env(safe-area-inset-top)}}
-  header .k,header .ffe,.hb #maj{display:none}
-  header h1{font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  header small#sub{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11.5px}
-  .hb{flex-wrap:nowrap;max-width:none;align-items:center}
-  #burger{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:40px;height:40px;border:0;border-radius:11px;background:rgba(255,255,255,.14);color:#fff;cursor:pointer;padding:0}
-  #burger svg{width:22px;height:22px}
-  body.nav1 #burger{display:none}
-  nav#nav{position:fixed;top:0;bottom:0;left:0;right:auto;width:min(84vw,300px);z-index:60;display:flex;flex-direction:column;align-items:stretch;gap:2px;padding:calc(16px + env(safe-area-inset-top,0px)) 12px calc(20px + env(safe-area-inset-bottom,0px));overflow-x:hidden;overflow-y:auto;background:#fff;border:0;box-shadow:0 0 40px rgba(0,0,0,.28);transform:translateX(-105%);transition:transform .22s ease;scroll-snap-type:none}
-  body.navo nav#nav{transform:none}
-  nav#nav.hide{display:none}
-  nav#nav::before{content:"PFR · Fleuret H";display:block;font-weight:800;font-size:15px;color:#0d1b3e;padding:4px 12px 14px;border-bottom:.5px solid rgba(0,0,0,.08);margin-bottom:8px}
-  nav#nav>button{border-radius:10px;padding:11px 12px;font-size:15px;color:#3a3a3f;justify-content:flex-start;background:none}
-  nav#nav>button .ni{display:block;color:#6e6e73;width:20px;height:20px}
-  nav#nav>button.on{background:#0d1b3e;color:#fff}nav#nav>button.on .ni{color:#fff}
-  nav#nav>button.on[data-v^="g"]{background:#f2f2f5;color:#0d1b3e}nav#nav>button.on[data-v^="g"] .ni{color:#0d1b3e}
-  nav#nav .nsub.open{display:flex;flex-direction:column;gap:1px;margin:2px 0 6px 22px;padding-left:10px;border-left:2px solid #e5e5ea}
-  nav#nav .nsub button{justify-content:flex-start;border-radius:8px;padding:9px 10px;font-size:14px;font-weight:500;color:#555;background:none}
-  nav#nav .nsub button.on{color:#0a5bc4;background:#eaf2fd;font-weight:600}
-  nav#nav .nplus{display:none}
-  body.navo #navfond{display:block;position:fixed;inset:0;z-index:55;background:rgba(10,15,30,.38)}
-  body.navo{overflow:hidden}
-  #vcbar{position:static}
-}
 .modal.sheet{align-items:flex-end;padding:0}.modal.sheet .card{min-height:0!important;margin:auto auto 0}
 .sheet .card{width:100%;max-width:560px;border-radius:18px 18px 0 0;padding-bottom:calc(18px + env(safe-area-inset-bottom))}
 .npg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
@@ -488,6 +460,33 @@ nav button{display:inline-flex;align-items:center;gap:8px}
 
 .jer{padding:9px 0;border-bottom:.5px solid var(--line)}.jer:last-child{border-bottom:0}.jer summary{cursor:pointer;line-height:1.5}
 .jpre{white-space:pre-wrap;word-break:break-word;font-size:11.5px;background:#f6f6f9;border-radius:8px;padding:8px;margin:4px 0 0;max-height:220px;overflow:auto}
+.drv{margin-top:8px;display:flex;flex-direction:column;gap:6px}.drp{align-self:flex-start;border:0;background:none;color:var(--ffe,#0a5bc4);font:inherit;font-size:13px;font-weight:600;cursor:pointer;padding:4px 0}
+.drr{display:flex;flex-wrap:wrap;align-items:center;gap:6px;background:#fff6ec;border-radius:12px;padding:6px 8px}.drr select{width:auto}.drr input[type=time]{width:auto;min-width:92px}.drr .rtx{flex:1;min-width:120px}.drr .rx{border:0;background:none;color:#b42318;font-size:16px;cursor:pointer}
+.rdvb{display:flex;flex-wrap:wrap;align-items:center;gap:5px;padding:6px 8px;margin:6px 0;background:#f6f4ff;border-radius:12px;font-size:12px}
+.rdvl{font-size:10.5px;font-weight:800;letter-spacing:.08em;color:#6a1b9a}
+.rdvb .pl2.rdvp{display:inline-block;cursor:pointer;margin:0}
+.rdvt{display:inline-block;padding:3px 8px;border-radius:999px;background:#fff1e6;color:#8a4b00;border:1px dashed #e8b37a;white-space:nowrap}
+.rdva{margin-left:auto;width:26px;height:26px;border-radius:50%;border:0;background:#6a1b9a;color:#fff;font-size:17px;line-height:1;cursor:pointer}
+.rdvb .rdvp{display:inline-block;padding:3px 9px;border-radius:999px;color:#fff;font-weight:700;cursor:pointer;white-space:nowrap}.rdvp.smr-diet{background:#2e7d32}.rdvp.smr-psy{background:#6a1b9a}.rdvp.smr-med{background:#b71c1c}.rdvp.fait{opacity:.55}
+.smrd{display:inline-flex;gap:2px;margin-left:2px}.smrd i{font-style:normal;font-size:11px;line-height:16px;width:18px;text-align:center;border-radius:5px}.smrd i.v{filter:grayscale(1);opacity:.35}.smrd i.p{background:#e9f0fe}.smrd i.f{background:#e3f4e8}
+.smrt{width:100%;border-collapse:collapse}.smrt th,.smrt td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;font-size:13.5px;white-space:nowrap}.smrt th{font-size:12px;color:var(--mut);font-weight:700}
+.smrb2{border:0;border-radius:999px;padding:7px 12px;font:inherit;font-size:13px;font-weight:600;cursor:pointer}.smrb2.vide{background:#fff;color:#8a5a00;box-shadow:0 0 0 1px #f0c987}.smrb2.prevu{background:#e9f0fe;color:#1554c7}.smrb2.fait{background:#e3f4e8;color:#17703a}
+.smrpg{margin-bottom:10px}.smrph{font-weight:700;margin-bottom:6px}
+.smrcl{display:flex;flex-direction:column;gap:10px;margin:6px 0;max-height:44vh;overflow-y:auto}.smrcj{font-size:12px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px}
+.smrcb{display:flex;flex-wrap:wrap;gap:6px}.smrcr{display:flex;flex-direction:column;align-items:flex-start;gap:1px;border:0;border-radius:12px;padding:7px 11px;background:#f3f5fa;font:inherit;font-size:12px;cursor:pointer;text-align:left;box-shadow:0 0 0 1px var(--line)}
+.smrcr b{font-size:14px}.smrcr span{color:var(--mut)}.smrcr em{font-style:normal;font-weight:600}.smrcr.ok em{color:#17703a}.smrcr.warn em{color:#b25a00}.smrcr.bad em{color:#b42318}
+.smrcr.on{background:var(--nuit,#0b1a3f);color:#fff;box-shadow:none}.smrcr.on span,.smrcr.on em{color:#dfe6f7}.smrcr.plein{opacity:.45;cursor:not-allowed}
+.smrman{margin-top:10px}.smrman summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--ffe,#1554c7)}
+.smrcrl input[type=date]{width:auto}
+.rdvp.smr-diet{--pc:#2e7d32}.rdvp.smr-psy{--pc:#6a1b9a}.rdvp.smr-med{--pc:#b71c1c}.rdvp.prop{background:#fff!important;color:var(--pc)!important;box-shadow:inset 0 0 0 1.5px var(--pc);border-radius:999px;background-image:none;outline:1.5px dashed var(--pc);outline-offset:-1.5px}.smrb2.prop{background:#fff8e6;color:#8a5a00;box-shadow:0 0 0 1px #f0c987 inset;border:1px dashed #d9a441}
+.smrd i.pp{background:#fff3d6}
+.sante{background:#f7f3fd;border-radius:12px;padding:8px 10px;margin:6px 0}.card .sante{margin:0;background:none;padding:0}
+.sante-t{font-size:12px;font-weight:800;color:#6a1b9a;margin-bottom:4px}.sante-r{display:flex;gap:10px;align-items:baseline;padding:3px 0;font-size:13.5px}.sante-r b{min-width:44px}
+.lc.sante-c{color:#6a1b9a}
+.pgt th.rdvh{background:#5b5f7a;color:#fff;min-width:120px}.pgt td.rdvc{background:#f7f6fb;vertical-align:top;cursor:pointer;min-width:120px;padding:2px 3px}.pgt td.rdvc:hover{background:#efedf8}
+.pgt td.rdvc .rv{display:block;margin:2px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11px}.pgt td.rdvc .rdvt{padding:2px 6px}.pgt td.rdvc .rdvp{padding:2px 7px}
+.pgt td.rdvc .rdvp{color:#fff;font-weight:700;border-radius:999px;cursor:pointer}.rdvp.smr-diet:not(.prop){background:#2e7d32}.rdvp.smr-psy:not(.prop){background:#6a1b9a}.rdvp.smr-med:not(.prop){background:#b71c1c}
+.pgt td.rdvc .pl2.en small{opacity:.75;font-weight:500}.pgt td.pc2.pent{background:#efedf8;text-align:center;font-size:12px}
 /* ===== Centre de notifications ===== */
 #cloche{position:relative}.nbadge{position:absolute;top:-5px;right:-6px;background:#e5243b;color:#fff;border-radius:999px;font-size:10px;font-weight:700;min-width:17px;height:17px;line-height:17px;padding:0 4px;text-align:center}
 .ncm{justify-content:flex-end;align-items:stretch;padding:0}
@@ -507,12 +506,95 @@ nav button{display:inline-flex;align-items:center;gap:8px}
 .seg{display:inline-flex;background:#ececf0;border-radius:10px;padding:2px}.seg button{border:0;background:none;font:inherit;font-size:12.5px;padding:6px 10px;border-radius:8px;cursor:pointer;color:#3a3a3f;white-space:nowrap}.seg button.on{background:#fff;color:#0d1b3e;font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.12)}
 .ncsil{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13.5px}.ncsil input[type=time]{font:inherit;padding:4px 6px;border:1px solid var(--line);border-radius:8px}
 @media (max-width:700px){.ncc{width:100%}.seg{width:100%}.seg button{flex:1;padding:7px 4px;font-size:12px}.ncrow{gap:8px}}
+
+/* =====================================================================
+   Thème 2026 : bleu nuit + bleu FFE, fond teinté, cartes arrondies,
+   pilules, verre dépoli. Sur téléphone : barre flottante en bas + Menu.
+   ===================================================================== */
+:root{--bg:#f3f5fa;--ink:#0e1a3a;--ink2:#1554c7;--acc:#1554c7;--acc-bg:#e9f0fe;--mut:#667085;--line:#e4e7ef;--r:20px;
+  --nuit:#0b1a3f;--ffe:#1554c7;--rouge:#e1252f;--verre:rgba(255,255,255,.74);--ombre:0 1px 2px rgba(16,24,40,.04),0 6px 20px rgba(16,24,40,.06)}
+html{background:var(--bg)}
+body{background:radial-gradient(1200px 500px at 15% -10%,#e7eefc 0%,rgba(231,238,252,0) 60%),var(--bg);color:var(--ink)}
+/* en-tête : dégradé bleu nuit, liseré tricolore */
+header{background:linear-gradient(120deg,#08143a 0%,#0f2a6b 55%,#1a4fb8 100%);position:relative;box-shadow:0 6px 24px rgba(8,20,58,.18)}
+header::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:linear-gradient(90deg,#1554c7 0 33.3%,#fff 33.3% 66.6%,#e1252f 66.6%)}
+header h1{font-weight:800;letter-spacing:-.025em}
+header .k{color:#a9b8e0;letter-spacing:.12em}
+.hb button{background:rgba(255,255,255,.12);border:0;border-radius:12px;color:#fff;transition:background .15s}
+.hb button:hover{background:rgba(255,255,255,.22)}
+.ffe{background:#fff;border-radius:12px;padding:5px 8px;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+.nbadge{box-shadow:0 0 0 2px #0f2a6b}
+/* contenus */
+.card{border-radius:var(--r);box-shadow:var(--ombre);border:0}
+.card h3{font-weight:700;letter-spacing:-.015em}
+.sec{font-size:20px;font-weight:800;letter-spacing:-.02em;margin:30px 0 12px}
+.kpi .v{font-weight:700;letter-spacing:-.03em;color:var(--nuit)}
+.btn{border-radius:999px;font-weight:600;transition:transform .08s,box-shadow .15s,background .15s}
+.btn:active{transform:scale(.97)}
+.btn.pr{background:linear-gradient(180deg,#183a8c,#0b1f55);color:#fff;box-shadow:0 4px 12px rgba(11,31,85,.25)}
+.chip{background:#fff;color:#344054;box-shadow:0 0 0 1px var(--line);font-weight:600;transition:background .15s,color .15s,box-shadow .15s}
+.chip:hover{box-shadow:0 0 0 1px #c9d3ea}
+.chip.on{background:var(--nuit);color:#fff;box-shadow:0 4px 12px rgba(11,26,63,.22)}
+input,select,textarea{border-radius:12px;box-shadow:0 0 0 1px #d6dbe6;background:#fff;transition:box-shadow .15s}
+input:focus,select:focus,textarea:focus{outline:0;box-shadow:0 0 0 2px var(--ffe)}
+.pill{border-radius:999px}
+.modal{background:rgba(8,16,40,.38);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.modal>.card{box-shadow:0 20px 60px rgba(8,16,40,.3)}
+#stabs .stabs{gap:6px}
+/* volet latéral (ordinateur) en verre dépoli */
+@media (min-width:1100px){
+  nav#nav{background:rgba(255,255,255,.8);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-right:1px solid rgba(14,26,58,.06)}
+  nav#nav::before{content:"PFR · Fleuret";font-size:16px;color:var(--nuit);padding:6px 12px 16px;background:linear-gradient(90deg,#1554c7 0 33.3%,#d9dee9 33.3% 66.6%,#e1252f 66.6%) left bottom/46px 3px no-repeat;border-bottom:0;margin-bottom:12px}
+  nav#nav>button{border-radius:12px;font-weight:500;transition:background .12s}
+  nav#nav>button.on{background:linear-gradient(180deg,#183a8c,#0b1f55);box-shadow:0 4px 12px rgba(11,31,85,.22)}
+}
+/* ---------- Téléphone : barre flottante semi-transparente + Menu ---------- */
+@media (max-width:700px){
+  header{padding:10px 14px 12px;align-items:center;gap:10px}
+  header .k,header .ffe,.hb #maj,#refresh,#compte,#logout{display:none!important}
+  header h1{font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  header small#sub{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11.5px}
+  header>div:first-child{min-width:0;flex:1}
+  .hb{flex-wrap:nowrap;max-width:none}
+  nav#nav{position:fixed;top:auto;left:10px;right:10px;bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:40;display:flex;justify-content:space-around;align-items:stretch;gap:2px;
+    padding:6px;border-radius:26px;background:var(--verre);-webkit-backdrop-filter:saturate(180%) blur(24px);backdrop-filter:saturate(180%) blur(24px);
+    box-shadow:0 10px 30px rgba(8,20,58,.18),0 0 0 .5px rgba(8,20,58,.10);border:0;overflow:visible;scroll-snap-type:none}
+  nav#nav.hide{display:none}
+  nav#nav>button{flex:1 1 0;min-width:0;flex-direction:column;gap:3px;padding:7px 2px 6px;border-radius:20px;font-size:10.5px;font-weight:600;color:#5b6477;background:none;transition:background .15s,color .15s}
+  nav#nav>button .ni{display:block;width:24px;height:24px;stroke-width:1.9}
+  nav#nav>button .nl{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  nav#nav>button.on{color:var(--ffe);background:rgba(21,84,199,.11)}
+  nav#nav>button.nx,nav#nav .nsub{display:none}
+  nav#nav .nplus{display:flex}
+  body.nav1 nav#nav{display:none}
+  main{padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))}
+  .tip{bottom:calc(92px + env(safe-area-inset-bottom,0px))}
+}
+/* le grand Menu (feuille qui monte du bas) */
+.mnu .card{max-height:88vh;overflow-y:auto;padding:8px 16px calc(18px + env(safe-area-inset-bottom,0px));border-radius:26px 26px 0 0;animation:mnuIn .22s ease}
+@keyframes mnuIn{from{transform:translateY(40px);opacity:.6}to{transform:none;opacity:1}}
+.mnu-grab{width:40px;height:5px;border-radius:3px;background:#d0d5df;margin:4px auto 10px}
+.mnu-h{display:flex;align-items:center;gap:12px;padding:4px 2px 14px;border-bottom:1px solid var(--line)}
+.mnu-av{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#1554c7,#0b1a3f);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;flex:0 0 auto}
+.mnu-n{flex:1;min-width:0;display:flex;flex-direction:column}.mnu-n b{font-size:16px}.mnu-n span{font-size:12.5px;color:var(--mut)}
+.mnu-g{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}
+.mnu-g button{display:flex;flex-direction:column;align-items:center;gap:7px;padding:16px 6px 13px;border:0;border-radius:18px;background:#f3f5fa;font:inherit;font-size:13px;font-weight:600;color:var(--ink);cursor:pointer;transition:transform .08s}
+.mnu-g button:active{transform:scale(.96)}
+.mnu-g button .ni{display:block;width:26px;height:26px;color:var(--ffe)}
+.mnu-g button.on{background:var(--nuit);color:#fff}.mnu-g button.on .ni{color:#fff}
+.mnu-s{margin:6px 0 10px}.mnu-t{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);margin:0 2px 6px}
+.mnu-c{display:flex;flex-wrap:wrap;gap:6px}.mnu-c button{border:0;background:#fff;box-shadow:0 0 0 1px var(--line);border-radius:999px;padding:8px 13px;font:inherit;font-size:13.5px;font-weight:600;color:#344054;cursor:pointer}
+.mnu-c button.on{background:var(--acc-bg);color:var(--ffe);box-shadow:0 0 0 1px #c6d6f8}
+.mnu-a{margin-top:12px;border-top:1px solid var(--line);padding-top:6px;display:flex;flex-direction:column}
+.mnu-a button{display:flex;align-items:center;gap:12px;border:0;background:none;font:inherit;font-size:15px;color:var(--ink);padding:12px 4px;cursor:pointer;border-radius:12px;text-align:left}
+.mnu-a button .ni{display:block;width:22px;height:22px;color:#5b6477}
+.mnu-a button[data-act="logout"]{color:#c4122f}.mnu-a button[data-act="logout"] .ni{color:#c4122f}
 </style>
 </head>
 <body>
-<header><button id="burger" aria-label="Menu" title="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><div><div class="k">Pôle France Relève · Châtenay-Malabry</div><h1 id="titre">France Fleuret Hommes</h1><small id="sub"></small></div><div class="hb"><small id="maj"></small><button id="refresh" class="hide" title="Recharger les données">↻<span class="lbl"> Actualiser</span></button><button id="compte" class="hide" title="Choisir mon e-mail et mon mot de passe">🔑</button><button id="cloche" class="hide" title="Notifications">🔔</button><button id="logout" class="hide" title="Déconnexion">⏻<span class="lbl"> Déconnexion</span></button><img class="ffe" src="https://www.ffescrime.fr/wp-content/uploads/2026/10/logo-escrime-ffe.png" alt="Fédération Française d'Escrime"></div></header>
+<header><div><div class="k">Pôle France Relève · Châtenay-Malabry</div><h1 id="titre">France Fleuret Hommes</h1><small id="sub"></small></div><div class="hb"><small id="maj"></small><button id="refresh" class="hide" title="Recharger les données">↻<span class="lbl"> Actualiser</span></button><button id="compte" class="hide" title="Choisir mon e-mail et mon mot de passe">🔑</button><button id="cloche" class="hide" title="Notifications">🔔</button><button id="logout" class="hide" title="Déconnexion">⏻<span class="lbl"> Déconnexion</span></button><img class="ffe" onerror="this.style.display='none'" src="https://www.ffescrime.fr/wp-content/uploads/2026/10/logo-escrime-ffe.png" alt="Fédération Française d'Escrime"></div></header>
 <nav id="nav" class="hide"></nav>
-<main><div id="navfond"></div><div id="vcbar" class="hide"></div><div id="stabs"></div><div id="load"><span class="spin"></span>Chargement…</div><div id="nlues"></div><div id="app"></div></main>
+<main><div id="vcbar" class="hide"></div><div id="stabs"></div><div id="load"><span class="spin"></span>Chargement…</div><div id="nlues"></div><div id="app"></div></main>
 <div id="print"></div>
 <div id="modal"></div>
 <script>
@@ -639,7 +721,7 @@ function boot(d){
     vcBandeau(d);
     navConstruire(tabs);
     $('nav').classList.remove('hide');
-    $('nav').onclick=function(e){var bt=e.target.closest&&e.target.closest('[data-v],[data-plus],[data-sv]');if(!bt)return;if(!bt.dataset.plus)navOuvrir(false);if(bt.dataset.sv)return;if(bt.dataset.plus){navPlus();return;}var v=bt.dataset.v;e={target:bt};if(v){if(GRP[v])v=SUBV[v]||GRP[v][0][0];VIEW=v;render();try{e.target.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'});}catch(x){}}};
+    $('nav').onclick=function(e){var bt=e.target.closest&&e.target.closest('[data-v],[data-plus],[data-sv]');if(!bt)return;if(bt.dataset.sv)return;if(bt.dataset.plus){navPlus();return;}var v=bt.dataset.v;e={target:bt};if(v){if(GRP[v])v=SUBV[v]||GRP[v][0][0];VIEW=v;render();try{e.target.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'});}catch(x){}}};
     render();
 }
 $('refresh').onclick=function(){$('app').innerHTML=loading('Actualisation…');run('rafraichir',KEY).then(function(d){D=d;cacheD(d);SEM.data=null;CAL.data=null;$('maj').textContent='Données du '+d.maj;render();});};
@@ -664,21 +746,32 @@ var NICO={
  wellnessT:'<path d="M12 20.5s-8-4.7-8-10.6A4.4 4.4 0 0 1 12 7a4.4 4.4 0 0 1 8 2.9c0 5.9-8 10.6-8 10.6z"/>',
  compets:'<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',
  suivi:'<path d="M9 5h11M9 12h11M9 19h11M4 5h.01M4 12h.01M4 19h.01"/>',
+ menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',
+ refresh:'<path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/>',
+ cle:'<circle cx="8" cy="15" r="4"/><path d="M11 12l8-8M16 7l2 2M14 9l2 2"/>',
+ sortie:'<path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 16l-4-4 4-4M6 12h10"/>',
+ cloche:'<path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15zM10 20a2 2 0 0 0 4 0"/>',
  plus:'<circle cx="5.5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="18.5" cy="12" r="1.2"/>'};
 function navIco(v){return '<svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(NICO[v]||NICO.suivi)+'</svg>';}
 function navBtn(v,l,nx){return '<button data-v="'+v+'"'+(nx?' class="nx"':'')+'>'+navIco(v)+'<span class="nl">'+esc(l)+'</span></button>'+(GRP[v]?'<div class="nsub" data-g="'+v+'">'+GRP[v].map(function(x){return '<button data-sv="'+x[0]+'">'+esc(x[1])+'</button>';}).join('')+'</div>':'');}
-function navConstruire(tabs){var plus=tabs.length>5;
-  $('nav').innerHTML=tabs.map(function(t,i){return navBtn(t[0],t[1],plus&&i>=4);}).join('')+(plus?'<button class="nplus" data-plus="1">'+navIco('plus')+'<span class="nl">Plus</span></button>':'');
+function navConstruire(tabs){var plus=tabs.length>=2;NAVT=tabs;
+  $('nav').innerHTML=tabs.map(function(t,i){return navBtn(t[0],t[1],plus&&i>=4);}).join('')+(plus?'<button class="nplus" data-plus="1">'+navIco('menu')+'<span class="nl">Menu</span></button>':'');
   document.body.classList.toggle('nav1',tabs.length<2);}
-function navOuvrir(o){document.body.classList.toggle('navo',o);}
-$('burger').onclick=function(){navOuvrir(!document.body.classList.contains('navo'));};
-$('navfond').onclick=function(){navOuvrir(false);};
-document.addEventListener('keydown',function(e){if(e.key==='Escape')navOuvrir(false);});
-function navPlus(){var L=[].slice.call($('nav').querySelectorAll('button.nx'));
-  $('modal').innerHTML='<div class="modal sheet" id="npm"><div class="card"><div class="row" style="justify-content:space-between;align-items:center"><h3 style="margin:0">Toutes les vues</h3><button class="btn ghost sm" id="npx">Fermer</button></div><div class="npg">'+L.map(function(b){return '<button data-go="'+b.dataset.v+'"'+(b.classList.contains('on')?' class="on"':'')+'>'+navIco(b.dataset.v)+'<span>'+b.querySelector('.nl').textContent+'</span></button>';}).join('')+'</div></div></div>';
-  $('npx').onclick=function(){$('modal').innerHTML='';};$('npm').onclick=function(e){if(e.target.id==='npm')$('modal').innerHTML='';};
-  [].forEach.call($('npm').querySelectorAll('[data-go]'),function(b){b.onclick=function(){var v=b.dataset.go;$('modal').innerHTML='';if(GRP[v])v=SUBV[v]||GRP[v][0][0];VIEW=v;render();};});}
-var GRP={gcal:[['semaine','Semaine'],['priorites','Compétitions'],['annuel','Année'],['calendrier','Calendrier'],['saison','Bilan saison']],gind:[['lecons','Leçons et créneaux'],['dispos','Dispos'],['suivi','Suivi des leçons']],gtir:[['tireurs','Tireurs'],['wellness','Wellness'],['charge','Charge'],['muscu','Muscu']]},SUBV={};
+function navOuvrir(o){if(!o&&$('npm'))$('modal').innerHTML='';}
+var NAVT=[];
+/* Menu (téléphone) : toutes les vues, les sous-vues, puis le compte */
+function navPlus(){var u=D&&D.user||{},ini=String(u.nom||'?').split(/\s+/).map(function(w){return w.charAt(0);}).join('').slice(0,2).toUpperCase();
+  var g='<div class="mnu-g">'+NAVT.map(function(t){var on=VIEW===t[0]||grpDe(VIEW)===t[0];return '<button data-go="'+t[0]+'"'+(on?' class="on"':'')+'>'+navIco(t[0])+'<span>'+esc(t[1])+'</span></button>';}).join('')+'</div>';
+  var sub=NAVT.filter(function(t){return GRP[t[0]];}).map(function(t){return '<div class="mnu-s"><div class="mnu-t">'+esc(t[1])+'</div><div class="mnu-c">'+GRP[t[0]].map(function(x){return '<button data-go="'+x[0]+'" class="'+(VIEW===x[0]?'on':'')+'">'+esc(x[1])+'</button>';}).join('')+'</div></div>';}).join('');
+  var act=[];if(!$('refresh').classList.contains('hide'))act.push(['refresh','Actualiser les données','refresh']);if(!$('cloche').classList.contains('hide'))act.push(['cloche','Notifications','cloche']);
+  if(!$('compte').classList.contains('hide'))act.push(['compte','Mon accès (e-mail et mot de passe)','cle']);if(!$('logout').classList.contains('hide'))act.push(['logout','Se déconnecter','sortie']);
+  $('modal').innerHTML='<div class="modal sheet mnu" id="npm"><div class="card"><div class="mnu-grab"></div><div class="mnu-h"><div class="mnu-av">'+esc(ini)+'</div><div class="mnu-n"><b>'+esc(u.nom||'')+'</b><span>'+esc(u.role||'')+' · Pôle France Relève</span></div><button class="btn sm" id="npx">Fermer</button></div>'
+    +g+sub+(act.length?'<div class="mnu-a">'+act.map(function(a){return '<button data-act="'+a[0]+'">'+navIco(a[2])+'<span>'+esc(a[1])+'</span></button>';}).join('')+'</div>':'')+'</div></div>';
+  function fermer(){$('modal').innerHTML='';}
+  $('npx').onclick=fermer;$('npm').onclick=function(e){if(e.target.id==='npm')fermer();};
+  [].forEach.call($('npm').querySelectorAll('[data-go]'),function(b){b.onclick=function(){var v=b.dataset.go;fermer();if(GRP[v])v=SUBV[v]||GRP[v][0][0];VIEW=v;render();};});
+  [].forEach.call($('npm').querySelectorAll('[data-act]'),function(b){b.onclick=function(){fermer();$(b.dataset.act).click();};});}
+var GRP={gcal:[['semaine','Semaine'],['priorites','Compétitions'],['annuel','Année'],['calendrier','Calendrier'],['saison','Bilan saison']],gind:[['lecons','Leçons et créneaux'],['dispos','Dispos'],['suivi','Suivi des leçons'],['smr','Suivi médical (SMR)']],gtir:[['tireurs','Tireurs'],['wellness','Wellness'],['charge','Charge'],['muscu','Muscu']]},SUBV={};
 function grpDe(v){for(var g in GRP){if(GRP[g].some(function(x){return x[0]===v;})&&document.querySelector('#nav [data-v="'+g+'"]'))return g;}return null;}
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-sv]');if(b){VIEW=b.dataset.sv;render();}});
 function render(){
@@ -689,7 +782,7 @@ function render(){
   [].forEach.call($('nav').querySelectorAll('.nsub [data-sv]'),function(b){b.classList.toggle('on',b.dataset.sv===VIEW);});
   var pl=$('nav').querySelector('.nplus');if(pl){var cur=$('nav').querySelector('button.on[data-v]');pl.classList.toggle('on',!!(cur&&cur.classList.contains('nx')));}
   $('stabs').innerHTML=g?'<div class="chips stabs">'+GRP[g].map(function(x){return '<button class="chip'+(x[0]===VIEW?' on':'')+'" data-sv="'+x[0]+'">'+x[1]+'</button>';}).join('')+'</div>':'';
-  try{({saison:vSaison,suivi:vSuivi,connexions:vConnexions,charge:vCharge,compets:vMesCompets,muscu:vMuscu,rpe:vRPE,jour:vJour,semaine:vSemaine,calendrier:vCalMois,priorites:vPriorites,annuel:vAnnuel,seances:vSeances,tireurs:vTireurs,resultats:vResultats,wellness:vWellness,budget:vBudget,materiel:vMateriel,saisie:vSaisie,droits:vDroits,moi:vMoi,wellnessT:vWellnessT,dispos:vDispos,lecons:vLecons,imprimables:vImprimables})[VIEW]();}catch(e){errNoter('vue',e.message,e.stack);$('app').innerHTML='<div class="card err">Cette page n\'a pas pu s\'afficher. Le problème a été signalé automatiquement à Guy. <button class="btn sm" onclick="render()">Réessayer</button></div>';}
+  try{({saison:vSaison,suivi:vSuivi,connexions:vConnexions,charge:vCharge,compets:vMesCompets,muscu:vMuscu,rpe:vRPE,jour:vJour,semaine:vSemaine,calendrier:vCalMois,priorites:vPriorites,annuel:vAnnuel,seances:vSeances,tireurs:vTireurs,resultats:vResultats,wellness:vWellness,budget:vBudget,materiel:vMateriel,saisie:vSaisie,droits:vDroits,smr:vSmr,moi:vMoi,wellnessT:vWellnessT,dispos:vDispos,lecons:vLecons,imprimables:vImprimables})[VIEW]();}catch(e){errNoter('vue',e.message,e.stack);$('app').innerHTML='<div class="card err">Cette page n\'a pas pu s\'afficher. Le problème a été signalé automatiquement à Guy. <button class="btn sm" onclick="render()">Réessayer</button></div>';}
   majNonLues();
   window.scrollTo(0,0);
 }
@@ -701,9 +794,15 @@ function tfmt(n){var h=Math.floor(n/60),m=n%60;return h+'h'+(m?('0'+m).slice(-2)
 function lundiIso(off){var d=cLun(new Date());d=cAdd(d,7*(off||0));return cIso(d);}
 function frLun(iso){var d=cDate(iso);return d.getDate()+' '+MOIS[d.getMonth()]+' '+d.getFullYear();}
 /* --- formulaire de disponibilités (tireur, maître d'armes ou staff pour quelqu'un) --- */
-function dispoFormHtml(p){return '<div class="dsp">'+JD.map(function(j,i){var x=p[i]||['','','',''];return '<div class="dday"><h4>'+j+'</h4>'+[0,1].map(function(k){var a=tmin(x[2*k]),b=tmin(x[2*k+1]),on=a!=null&&b!=null;if(!on){a=k?14*60:9*60;b=k?17*60:12*60+30;}
-  return '<div class="dpl"><label><input type="checkbox" data-on="'+i+'_'+k+'"'+(on?' checked':'')+'> '+(k?'Après-midi':'Matin')+'</label><div class="drg'+(on?'':' off')+'" id="rg'+i+'_'+k+'"><input type="range" min="'+T0+'" max="'+T1+'" step="15" value="'+a+'" data-a="'+i+'_'+k+'"><input type="range" min="'+T0+'" max="'+T1+'" step="15" value="'+b+'" data-b="'+i+'_'+k+'"><span class="val" id="v'+i+'_'+k+'">'+tfmt(a)+' → '+tfmt(b)+'</span></div></div>';}).join('')+'</div>';}).join('')+'</div>';}
+/* Rendez-vous déclarés (kiné, médecin…) : un bloc par jour sous les plages */
+var RDV_T=[['kine','🩹 Kiné'],['medecin','🩺 Médecin'],['autre','📌 Autre']],RDV_IC={kine:'🩹',medecin:'🩺',autre:'📌'},RDV_LB={kine:'Kiné',medecin:'Médecin',autre:'RDV'};
+function hm(t){var m=tmin(t);return m==null?'':('0'+Math.floor(m/60)).slice(-2)+':'+('0'+m%60).slice(-2);}
+function rdvLigne(r){r=r||{t:'kine',de:'14h',a:'15h',txt:''};return '<div class="drr"><select class="rt">'+RDV_T.map(function(x){return '<option value="'+x[0]+'"'+(r.t===x[0]?' selected':'')+'>'+x[1]+'</option>';}).join('')+'</select><input type="time" class="rde" step="900" value="'+hm(r.de)+'"><span class="mut">→</span><input type="time" class="ra" step="900" value="'+hm(r.a)+'"><input class="rtx" maxlength="60" placeholder="précision (facultatif)" value="'+esc(r.txt||'')+'"><button type="button" class="rx" title="Supprimer">✕</button></div>';}
+function lireRdv(root){var o=[];[].forEach.call(root.querySelectorAll('.drv'),function(b){var j=+b.dataset.j;[].forEach.call(b.querySelectorAll('.drr'),function(r){var de=r.querySelector('.rde').value,a=r.querySelector('.ra').value;if(!de||!a)return;var x=tmin(de.replace(':','h')),y=tmin(a.replace(':','h'));if(y<=x)y=x+30;o.push({j:j,t:r.querySelector('.rt').value,de:tfmt(x),a:tfmt(y),txt:r.querySelector('.rtx').value.trim()});});});return o;}
+function dispoFormHtml(p,rdv){rdv=rdv||[];return '<div class="dsp">'+JD.map(function(j,i){var x=p[i]||['','','',''];return '<div class="dday"><h4>'+j+'</h4>'+[0,1].map(function(k){var a=tmin(x[2*k]),b=tmin(x[2*k+1]),on=a!=null&&b!=null;if(!on){a=k?14*60:9*60;b=k?17*60:12*60+30;}
+  return '<div class="dpl"><label><input type="checkbox" data-on="'+i+'_'+k+'"'+(on?' checked':'')+'> '+(k?'Après-midi':'Matin')+'</label><div class="drg'+(on?'':' off')+'" id="rg'+i+'_'+k+'"><input type="range" min="'+T0+'" max="'+T1+'" step="15" value="'+a+'" data-a="'+i+'_'+k+'"><input type="range" min="'+T0+'" max="'+T1+'" step="15" value="'+b+'" data-b="'+i+'_'+k+'"><span class="val" id="v'+i+'_'+k+'">'+tfmt(a)+' → '+tfmt(b)+'</span></div></div>';}).join('')+'<div class="drv" data-j="'+i+'">'+rdv.filter(function(r){return r.j===i;}).map(rdvLigne).join('')+'<button type="button" class="drp">+ Rendez-vous (kiné, médecin…)</button></div></div>';}).join('')+'</div>';}
 function bindDispoForm(root){
+  root.addEventListener('click',function(e){var a=e.target.closest('.drp');if(a){a.insertAdjacentHTML('beforebegin',rdvLigne());return;}var x=e.target.closest('.rx');if(x)x.closest('.drr').remove();});
   [].forEach.call(root.querySelectorAll('[data-on]'),function(c){c.onchange=function(){root.querySelector('#rg'+c.dataset.on).classList.toggle('off',!c.checked);};});
   [].forEach.call(root.querySelectorAll('input[type=range]'),function(r){r.oninput=function(){var id=r.dataset.a||r.dataset.b,A=root.querySelector('[data-a="'+id+'"]'),B=root.querySelector('[data-b="'+id+'"]');if(+A.value>+B.value-15){if(r===A)B.value=+A.value+15;else A.value=+B.value-15;}root.querySelector('#v'+id).textContent=tfmt(+A.value)+' → '+tfmt(+B.value);};});
 }
@@ -720,12 +819,12 @@ function vDisposStaff(){
     [['Coach','Maîtres d\'armes'],['Tireur','Tireurs']].forEach(function(g){var l=ps.filter(function(p){return (p.role==='Coach')===(g[0]==='Coach');});if(!l.length)return;
       h+='<div class="sec">'+g[1]+'</div><div class="chips dch" style="margin-bottom:8px">'+l.map(function(p){return '<button class="chip'+(p.nom===DSP.nom?' on':'')+'" data-n="'+esc(p.nom)+'">'+(p.rempli?'✓ ':p.type?'◐ ':'○ ')+esc(p.nom)+'</button>';}).join('')+'</div>';});
     var x=r.sem[DSP.nom],t=r.type[DSP.nom],src=x||t;
-    h+='<div class="card" style="margin:8px 0"><b>'+esc(DSP.nom||'')+'</b> · '+(x?'disponibilités saisies pour cette semaine':t?'pré-rempli avec sa semaine type':'rien de saisi')+'. Jusqu\'à deux plages par jour ; décoche une plage si indisponible.</div><div id="df">'+dispoFormHtml(src?src.p:[])+'</div>';
+    h+='<div class="card" style="margin:8px 0"><b>'+esc(DSP.nom||'')+'</b> · '+(x?'disponibilités saisies pour cette semaine':t?'pré-rempli avec sa semaine type':'rien de saisi')+'. Jusqu\'à deux plages par jour ; décoche une plage si indisponible.</div><div id="df">'+dispoFormHtml(src?src.p:[],x?x.rdv:[])+'</div>';
     h+='<span class="lab">Remarque</span><textarea id="dnote" rows="2">'+esc((x&&x.note)||'')+'</textarea><button class="go" id="dsv">Enregistrer pour la semaine du '+esc(frLun(lun))+'</button><button class="btn sm" id="dty" style="margin-top:8px">Enregistrer comme semaine type de '+esc(DSP.nom||'')+'</button><div class="msg" id="dm"></div>';
     $('app').innerHTML=h;bindDispoForm($('df'));
     $('dp').onclick=function(){DSP.off--;vDisposStaff();};$('dn').onclick=function(){DSP.off++;vDisposStaff();};
     [].forEach.call(document.querySelectorAll('.dch'),function(c){c.onclick=function(e){var b=e.target.closest('[data-n]');if(b){DSP.nom=b.dataset.n;vDisposStaff();}};});
-    function sv(type){var m=$('dm');m.className='msg';m.textContent='Enregistrement…';var p=lireDispoForm($('df'));run('saveDispos',KEY,DSP.nom,type?'':lun,p,type?'':$('dnote').value).then(function(){m.className='msg okm';m.textContent='Enregistré'+(type?' comme semaine type':'')+'.';PL.data=null;}).catch(function(e){m.className='msg err';m.textContent=e.message;});}
+    function sv(type){var m=$('dm');m.className='msg';m.textContent='Enregistrement…';var p=lireDispoForm($('df'));(type?run('saveDispos',KEY,DSP.nom,'',p,''):run('saveDispos',KEY,DSP.nom,lun,p,$('dnote').value,lireRdv($('df')))).then(function(){m.className='msg okm';m.textContent='Enregistré'+(type?' comme semaine type':'')+'.';PL.data=null;}).catch(function(e){m.className='msg err';m.textContent=e.message;});}
     $('dsv').onclick=function(){sv(false);};$('dty').onclick=function(){sv(true);};
   }).catch(function(e){$('app').innerHTML='<div class="card">'+esc(e.message)+'</div>';});
 }
@@ -736,11 +835,11 @@ function vDispos(){
   run('getMesDispos',KEY,lun).then(function(r){
     var src=r.sem?r.sem:r.type,p=src?src.p:[];
     var h='<div class="row sp wrap" style="margin-bottom:10px"><div class="row"><button class="btn sm" id="dp">←</button><b>Semaine du '+esc(frLun(lun))+'</b><button class="btn sm" id="dn">→</button></div><span class="mut sm">'+(r.sem?'Disponibilités déjà saisies pour cette semaine':r.type?'Pré-rempli avec ta semaine type':'Rien de saisi pour l\'instant')+'</span></div>';
-    h+='<div class="card" style="margin-bottom:10px"><b>'+esc(r.nom)+'</b> · indique jusqu\'à deux plages par jour où tu es disponible pour '+(r.role==='Coach'?'donner des leçons':'une leçon individuelle')+'. Décoche une plage si tu n\'es pas disponible.</div><div id="df">'+dispoFormHtml(p)+'</div>';
-    h+='<span class="lab">Remarque (examens, blessure, rendez-vous…)</span><textarea id="dnote" rows="2">'+esc((r.sem&&r.sem.note)||'')+'</textarea><button class="go" id="dsv">Enregistrer pour la semaine du '+esc(frLun(lun))+'</button><button class="btn sm" id="dty" style="margin-top:8px">Enregistrer aussi comme ma semaine type</button><div class="msg" id="dm"></div>';
+    h+='<div class="card" style="margin-bottom:10px"><b>'+esc(r.nom)+'</b> · indique jusqu\'à deux plages par jour où tu es disponible pour '+(r.role==='Coach'?'donner des leçons':'une leçon individuelle')+'. Décoche une plage si tu n\'es pas disponible. Si tu as un rendez-vous (kiné, médecin…), ajoute-le sous le jour concerné : personne ne te placera de leçon à ce moment-là.</div><div id="df">'+dispoFormHtml(p,r.sem?r.sem.rdv:[])+'</div>';
+    h+='<span class="lab">Remarque (examens, blessure…)</span><textarea id="dnote" rows="2">'+esc((r.sem&&r.sem.note)||'')+'</textarea><button class="go" id="dsv">Enregistrer pour la semaine du '+esc(frLun(lun))+'</button><button class="btn sm" id="dty" style="margin-top:8px">Enregistrer aussi comme ma semaine type</button><div class="msg" id="dm"></div>';
     $('app').innerHTML=h;bindDispoForm($('df'));
     $('dp').onclick=function(){DSP.off--;vDispos();};$('dn').onclick=function(){DSP.off++;vDispos();};
-    function sv(type){var m=$('dm');m.className='msg';m.textContent='Enregistrement…';var p=lireDispoForm($('df'));run('saveDispos',KEY,r.nom,lun,p,$('dnote').value).then(function(){return type?run('saveDispos',KEY,r.nom,'',p,''):0;}).then(function(){m.className='msg okm';m.textContent='Merci, c\'est enregistré'+(type?' (et gardé comme semaine type)':'')+'.';}).catch(function(e){m.className='msg err';m.textContent=e.message;});}
+    function sv(type){var m=$('dm');m.className='msg';m.textContent='Enregistrement…';var p=lireDispoForm($('df'));run('saveDispos',KEY,r.nom,lun,p,$('dnote').value,lireRdv($('df'))).then(function(){return type?run('saveDispos',KEY,r.nom,'',p,''):0;}).then(function(){m.className='msg okm';m.textContent='Merci, c\'est enregistré'+(type?' (et gardé comme semaine type)':'')+'.';}).catch(function(e){m.className='msg err';m.textContent=e.message;});}
     $('dsv').onclick=function(){sv(false);};$('dty').onclick=function(){sv(true);};
   }).catch(function(e){$('app').innerHTML='<div class="card">'+esc(e.message)+'</div>';});
 }
@@ -749,7 +848,10 @@ var PL={off:1,dur:{},sel:[],mode:'lec',data:null};
 function plDay(i){return cIso(cAdd(cDate(PL.data.lundi),i));}
 function plInt(nom,i){var x=(PL.data.dispo[nom]||{}).p;x=x&&x[i];if(!x)return [];var o=[];[[x[0],x[1]],[x[2],x[3]]].forEach(function(q){var a=tmin(q[0]),b=tmin(q[1]);if(a!=null&&b!=null&&b>a)o.push([a,b]);});return o;}
 function plLess(f){return PL.data.lecons.filter(f);}
-function plBusy(nom,date,a,b,skip){return PL.data.lecons.some(function(l){if(l===skip||l.date!==date)return false;if(l.coach!==nom&&l.tireur!==nom&&l.vs!==nom)return false;var s=tmin(l.h),e=s+(+l.duree||30);return a<e&&s<b;});}
+/* rendez-vous déclarés par le tireur (kiné, médecin…) pour le jour i */
+function plRdv(nom,i){return ((PL.data.dispo[nom]||{}).rdv||[]).filter(function(r){return r.j===i;});}
+function plJour(date){return Math.round((cDate(date)-cDate(PL.data.lundi))/864e5);}
+function plBusy(nom,date,a,b,skip){if((PL.data.smr||[]).some(function(r){if(r.date!==date||r.tireur!==nom)return false;var s=tmin(r.h);return a<s+(+r.duree||30)&&s<b;}))return true;if(plRdv(nom,plJour(date)).some(function(r){var s=tmin(r.de),e=tmin(r.a);return a<e&&s<b;}))return true;return PL.data.lecons.some(function(l){if(l===skip||l.date!==date)return false;if(l.coach!==nom&&l.tireur!==nom&&l.vs!==nom)return false;var s=tmin(l.h),e=s+(+l.duree||30);return a<e&&s<b;});}
 function plIn(ints,a,b){return ints.some(function(x){return x[0]<=a&&b<=x[1];});}
 function plProf(t){return PL.data.profils.filter(function(p){return p.role===t;});}
 function plAllowed(c,t){var a=String(c.autorises||'').trim();if(!a)return true;return norm(a).split(/ ?, ?| /).indexOf(norm(t))>=0||norm(a).indexOf(norm(t))>=0;}
@@ -758,7 +860,7 @@ function plDur(i,pm){return PL.dur[i+(pm?'p':'m')]||(pm?30:45);}
 function plSlots(i){var o=[],d0=plDay(i),tot=(PL.data&&PL.data.lecons||[]).filter(function(l){return l.date===d0;}).map(function(l){return tmin(l.h);}).filter(function(t){return t!=null&&t<9*60+30;});
   if(tot.length){var t0=Math.min.apply(null,tot);o.push({s:t0,e:9*60+30,pm:0});}
   [[9*60+30,13*60,0],[14*60,17*60,1]].forEach(function(z){var d=plDur(i,z[2]),s=z[0];for(;s+d<=z[1];s+=d)o.push({s:s,e:s+d,pm:z[2]});if(z[1]-s>=20)o.push({s:s,e:z[1],pm:z[2]});});return o;}
-function plCoachesDay(i){var d=PL.data?plDay(i):'';return plProf('Coach').filter(function(c){return plInt(c.nom,i).some(function(x){return x[1]>9*60&&x[0]<17*60;})||(PL.data&&PL.data.lecons.some(function(l){return l.date===d&&l.coach===c.nom;}));});}
+function plCoachesDay(i){var d=PL.data?plDay(i):'';return plProf('Coach').filter(function(c){return !smrTy(c.nom);}).filter(function(c){return plInt(c.nom,i).some(function(x){return x[1]>9*60&&x[0]<17*60;})||(PL.data&&PL.data.lecons.some(function(l){return l.date===d&&l.coach===c.nom;}));});}
 function plCount(n){var L=PL.data.lecons.filter(function(x){return !isSmr(x);});return {l:L.filter(function(x){return x.tireur===n&&!x.vs&&!/entretien/i.test(x.note);}).length,d:L.filter(function(x){return x.vs&&(x.tireur===n||x.vs===n);}).length};}
 function plNeed(i,s){var sl=plSlots(i),k=sl.map(function(z){return z.s;}).indexOf(s);if(PL.mode!=='dbl')return sl[k]?sl[k].e-s:30;var e=s;while(k<sl.length&&sl[k].pm===sl[sl.map(function(z){return z.s;}).indexOf(s)].pm&&e-s<60){e=sl[k].e;k++;}return e-s;}
 function plTLibre(i,s,names){var d=plDay(i),dur=plNeed(i,s);return names.every(function(n){return plIn(plInt(n,i),s,s+dur)&&!plBusy(n,d,s,s+dur);});}
@@ -783,29 +885,32 @@ function plCellOk(i,c,s,names){var d=plDay(i),dur=plNeed(i,s);if(PL.mode==='dbl'
 function vLecons(){
   var lun=lundiIso(PL.off);
   if(!PL.data||PL.data.lundi!==lun){$('app').innerHTML=loading('Lecture des disponibilités…');run('getPlanif',KEY,lun).then(function(r){PL.data=r;PL.sel=[];if(VIEW==='lecons')vLecons();}).catch(function(e){$('app').innerHTML='<div class="card">'+esc(e.message)+'</div>';});return;}
-  var SMRW=smrSemaine();smrPrefetch();
+  var SMRW=false;
   var D=PL.data,ti=plProf('Tireur'),nP=D.lecons.filter(function(l){return /propos/i.test(l.statut);}).length;
-  var h='<div class="row sp wrap" style="margin-bottom:10px;gap:8px"><div class="row"><button class="btn sm" id="lp">←</button><b>Leçons · semaine du '+esc(frLun(lun))+'</b><button class="btn sm" id="ln">→</button></div><div class="row wrap"><div class="chips" id="lmode"><button class="chip'+(PL.mode!=='dbl'?' on':'')+'" data-m="lec">Placer une leçon</button><button class="chip'+(PL.mode==='dbl'?' on':'')+'" data-m="dbl">Placer une doublette (2 tireurs, 1 h min.)</button><button class="chip'+(PL.mode==='ent'?' on':'')+'" data-m="ent">💬 Placer un entretien</button></div><button class="btn sm" id="lprop">✨ Remplir automatiquement</button><button class="btn sm" id="lreg">⚙ Objectifs et priorités</button>'+(D.lecons.length?'<button class="btn sm" id="lvid">🗑 Vider la semaine</button>':'')+''+(D.lecons.some(function(l){return /valid/i.test(l.statut);})?'<button class="btn sm pr" id="lenv">📣 Envoyer le planning</button>':'')+'<button class="btn sm" id="lpr">🖨 Leçons</button><button class="btn sm" id="ldsp">🕒 Disponibilités</button></div></div>';
+  var h='<div class="row sp wrap" style="margin-bottom:10px;gap:8px"><div class="row"><button class="btn sm" id="lp">←</button><b>Leçons · semaine du '+esc(frLun(lun))+'</b><button class="btn sm" id="ln">→</button></div><div class="row wrap"><div class="chips" id="lmode"><button class="chip'+(PL.mode!=='dbl'?' on':'')+'" data-m="lec">Placer une leçon</button><button class="chip'+(PL.mode==='dbl'?' on':'')+'" data-m="dbl">Placer une doublette (2 tireurs, 1 h min.)</button><button class="chip'+(PL.mode==='ent'?' on':'')+'" data-m="ent">💬 Placer un entretien</button><button class="chip" data-m="rdv">🩺 Suivi médical (RDV)</button></div><button class="btn sm" id="lprop">✨ Remplir automatiquement</button><button class="btn sm" id="lreg">⚙ Objectifs et priorités</button>'+(D.lecons.length?'<button class="btn sm" id="lvid">🗑 Vider la semaine</button>':'')+''+(D.lecons.some(function(l){return /valid/i.test(l.statut);})?'<button class="btn sm pr" id="lenv">📣 Envoyer le planning</button>':'')+'<button class="btn sm" id="lpr">🖨 Leçons</button><button class="btn sm" id="ldsp">🕒 Disponibilités</button></div></div>';
   if(nP)h+='<div class="propbar"><div>✨ <b>'+nP+' leçon'+(nP>1?'s':'')+' proposée'+(nP>1?'s':'')+'</b> (cadres en pointillés). Elles restent invisibles pour les tireurs tant qu\'elles ne sont pas validées. Touche une leçon pour la valider seule, la modifier ou la supprimer.</div><div class="row"><button class="btn pr" id="lval">✓ Tout valider</button><button class="btn sm" id="ldel">Tout effacer</button></div></div>';
   if(D.maitre&&!D.lecons.length&&D.maitre.some(function(n){return n;}))h+='<div class="mut sm" style="margin-bottom:8px">Cette semaine a déjà '+D.maitre.reduce(function(a,b){return a+b;},0)+' leçons dans l\'onglet semaine du fichier maître. Dès que tu places des leçons ici, ce sont elles qui s\'affichent dans l\'onglet Semaine.</div>';
   h+='<div class="pg"><div class="pg-l"><div class="sec" style="margin-top:0">Tireurs · objectifs</div><div class="mut sm" style="margin-bottom:6px">Survole un tireur pour voir ses créneaux possibles · clique-le (ou glisse-le) puis clique une case verte.</div>'+ti.map(function(p){var c=plCount(p.nom),on=PL.sel.indexOf(p.nom)>=0,src=(D.dispo[p.nom]||{}).src;
-    return '<div class="pt'+(on?' on':'')+'" draggable="true" data-t="'+esc(p.nom)+'"><span class="pn">'+esc(p.nom)+(src==='semaine'?' ●':'')+'</span><span class="po '+(p.cible&&c.l>=p.cible?'ok':'')+'" title="Leçons placées / objectif">L '+c.l+'/'+(p.cible||0)+'</span><span class="po '+(p.dbl&&c.d>=p.dbl?'ok':'')+'" title="Doublettes / objectif">D '+c.d+'/'+(p.dbl||0)+'</span>'+(SMRW&&p.groupe==='POLISTE'?(function(){var o=smrObj(p.nom),k=smrCount(p.nom);return Object.keys(o).map(function(t){return '<span class="po smrb '+(k[t]>=o[t]?'ok':'')+'" style="--sc:'+coachCol('SMR '+(t==='psy'?'PSY':t==='diet'?'DIET':'MED'))+'" title="SMR '+t+' : placé / objectif (sur les semaines SMR)">'+SMR_ICO[t]+' '+k[t]+'/'+o[t]+'</span>';}).join('');})():'')+'<span class="pe2" data-obj="'+esc(p.nom)+'" title="Objectifs et disponibilités">✎</span></div>';}).join('')+'</div><div class="pg-r">';
+    return '<div class="pt'+(on?' on':'')+'" draggable="true" data-t="'+esc(p.nom)+'"><span class="pn">'+esc(p.nom)+(src==='semaine'?' ●':'')+'</span><span class="po '+(p.cible&&c.l>=p.cible?'ok':'')+'" title="Leçons placées / objectif">L '+c.l+'/'+(p.cible||0)+'</span><span class="po '+(p.dbl&&c.d>=p.dbl?'ok':'')+'" title="Doublettes / objectif">D '+c.d+'/'+(p.dbl||0)+'</span>'+(SMRW&&p.groupe==='POLISTE'?(function(){var o=smrObj(p.nom),k=smrCount(p.nom);return Object.keys(o).map(function(t){return '<span class="po smrb '+(k[t]>=o[t]?'ok':'')+'" style="--sc:'+coachCol('SMR '+(t==='psy'?'PSY':t==='diet'?'DIET':'MED'))+'" title="SMR '+t+' : placé / objectif (sur les semaines SMR)">'+SMR_ICO[t]+' '+k[t]+'/'+o[t]+'</span>';}).join('');})():'')+''+(function(){var e=(D.smrEtat||{})[p.nom];if(!e)return '';return '<span class="smrd" title="Suivi médical de la saison : ✓ fait · 📅 prévu · ○ à prendre">'+SMRT.map(function(x){var c=e[x[0]];return '<i class="'+(c?(c.statut==='fait'?'f':c.statut==='proposé'?'pp':'p'):'v')+'" title="'+x[2]+' : '+(c?(c.statut==='fait'?'fait le ':c.statut==='proposé'?'pré-attribué le ':'prévu le ')+frD(c.date):'à prendre')+'">'+x[1]+'</i>';}).join('')+'</span>';})()+'<span class="pe2" data-obj="'+esc(p.nom)+'" title="Objectifs et disponibilités">✎</span></div>';}).join('')+'</div><div class="pg-r">';
   if(PL.vue===undefined)PL.vue='semaine';if(PL.jour===undefined){PL.jour=Math.max(0,JD.findIndex(function(x,k){return plDay(k)>=today();}));}
   h+='<div class="row wrap" style="gap:6px;margin-bottom:8px"><div class="chips" id="lvue"><button class="chip'+(PL.vue==='jour'?' on':'')+'" data-vu="jour">Un jour en grand</button><button class="chip'+(PL.vue==='semaine'?' on':'')+'" data-vu="semaine">Toute la semaine</button></div>'+(PL.vue==='jour'?'<div class="chips" id="ljour">'+JD.slice(0,6).map(function(x,k){var n=D.lecons.filter(function(l){return l.date===plDay(k);}).length;return '<button class="chip'+(PL.jour===k?' on':'')+'" data-jo="'+k+'">'+esc(x)+' '+cDate(plDay(k)).getDate()+(n?' <small>('+n+')</small>':'')+'</button>';}).join('')+'</div>':'')+'</div><div class="pdw'+(PL.vue==='jour'?' one':'')+'">';
   for(var i=0;i<6;i++){if(PL.vue==='jour'&&i!==PL.jour)continue;if(PL.vue!=='jour'&&i===5&&!D.lecons.some(function(l){return l.date===plDay(5);}))continue;var co=plCoachesDay(i);if(!co.length){if(PL.vue==='jour')h+='<div class="card empty">Aucun maître d\'armes disponible ce jour-là.</div>';continue;}var d=plDay(i),sl=plSlots(i),J=(D.jours||[]).filter(function(j){return j.date===d;})[0];
     var skip={},vus={};
     h+='<div class="pd'+(PL.vue==='jour'?' big':'')+'"><div class="pdh"><b>'+esc(JD[i])+' '+cDate(d).getDate()+'</b><span class="pdd">matin <select data-du="'+i+'m">'+[45,30].map(function(x){return '<option'+(plDur(i,0)===x?' selected':'')+'>'+x+'</option>';}).join('')+'</select> · a-m <select data-du="'+i+'p">'+[30,45].map(function(x){return '<option'+(plDur(i,1)===x?' selected':'')+'>'+x+'</option>';}).join('')+'</select></span>'+(J&&J.creneaux.length?'<div class="pdc">'+J.creneaux.map(function(c){return esc(c.h)+' '+esc(c.quoi);}).join(' · ')+'</div>':'')+'</div>';
-    h+='<table class="pgt"><thead><tr><th></th>'+co.map(function(c){return '<th style="background:'+coachCol(c.nom)+'">'+esc(c.nom)+'</th>';}).join('')+'</tr></thead><tbody>';
-    sl.forEach(function(z,zi){if(zi&&sl[zi-1].pm!==z.pm)h+='<tr class="pgb"><td colspan="'+(co.length+1)+'"></td></tr>';
+    var RV=plRdvJour(i),rvVus={};
+    h+='<table class="pgt"><thead><tr><th></th>'+co.map(function(c){return '<th style="background:'+coachCol(c.nom)+'">'+esc(c.nom)+'</th>';}).join('')+'<th class="rdvh" title="Entretiens, rendez-vous médecin, kiné, diète, psy">Rendez-vous</th></tr></thead><tbody>';
+    sl.forEach(function(z,zi){if(zi&&sl[zi-1].pm!==z.pm)h+='<tr class="pgb"><td colspan="'+(co.length+2)+'"></td></tr>';
       h+='<tr><td class="ph">'+tfmt(z.s)+'</td>'+co.map(function(c){var k=c.nom+'|'+z.s;if(skip[k])return '';
-        var Ls=D.lecons.filter(function(l){var t=tmin(l.h);return l.date===d&&l.coach===c.nom&&t>=z.s&&t<z.e;}),L=Ls[0];
+        var Ls=D.lecons.filter(function(l){var t=tmin(l.h);return l.date===d&&l.coach===c.nom&&t>=z.s&&t<z.e&&!/entretien/i.test(l.note);}),L=Ls[0];
         if(L){var end=Math.max.apply(null,Ls.map(function(x){return tmin(x.h)+(+x.duree||30);})),n=1;for(var q=zi+1;q<sl.length&&sl[q].s<end&&sl[q].pm===z.pm;q++){skip[c.nom+'|'+sl[q].s]=1;n++;}
           Ls.forEach(function(x){vus[D.lecons.indexOf(x)]=1;});
           return '<td class="pc2'+(Ls.length>1&&!Ls.every(isSmr)?' cf':'')+'" rowspan="'+n+'"'+(Ls.length>1&&!Ls.every(isSmr)?' title="Plusieurs leçons au même moment pour '+esc(c.nom)+' : déplace-en une"':'')+'>'+Ls.map(function(L){return '<span class="pl2'+(/propos/i.test(L.statut)?' pr':'')+(L.vs?' db':'')+(/entretien/i.test(L.note)?' en':'')+(isSmr(L)?' smr':'')+(L.id?'':' tmp')+'" draggable="true" data-l="'+D.lecons.indexOf(L)+'" style="--lc:'+coachCol(isSmr(L)?(L.coach):c.nom)+'">'+(/entretien/i.test(L.note)?'💬 ':'')+(isSmr(L)?(SMR_ICO[smrTy(L.note)||smrTy(L.coach)]||'')+' ':'')+esc(L.h)+' '+esc(L.tireur)+(L.vs?'<br>⚔ '+esc(L.vs):'')+'</span>';}).join('')+'</td>';}
-        var av=plIn(plInt(c.nom,i),z.s,z.e);
-        return '<td class="pc2'+(av?' pfr':' na')+'" data-i="'+i+'" data-c="'+esc(c.nom)+'" data-s="'+z.s+'"></td>';}).join('')+'</tr>';});
+        var av=plIn(plInt(c.nom,i),z.s,z.e),en=D.lecons.some(function(l){if(l.date!==d||l.coach!==c.nom||!/entretien/i.test(l.note))return false;var a=tmin(l.h);return a<z.e&&z.s<a+(+l.duree||30);});
+        return '<td class="pc2'+(av&&!en?' pfr':' na')+(en?' pent':'')+'" data-i="'+i+'" data-c="'+esc(c.nom)+'" data-s="'+z.s+'"'+(en?' title="'+esc(c.nom)+' : entretien (colonne Rendez-vous)"':'')+'>'+(en?'💬':'')+'</td>';}).join('')
+        +(function(){var it=RV.filter(function(x){return !rvVus[x.k]&&x.t>=z.s&&x.t<z.e;});it.forEach(function(x){rvVus[x.k]=1;});return '<td class="rdvc" data-ri="'+i+'" data-rs="'+z.s+'">'+it.map(function(x){return x.h;}).join('')+'</td>';})()+'</tr>';});
     h+='</tbody></table>';
-    var hors=D.lecons.filter(function(l){return l.date===d&&!vus[D.lecons.indexOf(l)];});
+    var rvH=RV.filter(function(x){return !rvVus[x.k];});if(rvH.length)h+='<div class="rdvb"><span class="rdvl">Rendez-vous hors de ces horaires</span>'+rvH.map(function(x){return x.h;}).join('')+'</div>';
+    var hors=D.lecons.filter(function(l){return l.date===d&&!vus[D.lecons.indexOf(l)]&&!isSmr(l)&&!/entretien/i.test(l.note);});
     if(hors.length)h+='<div class="hors"><b>⚠ Hors de la grille ('+hors.length+')</b> · touche pour déplacer ou corriger : '+hors.map(function(l){return '<span class="pl2'+(/entretien/i.test(l.note)?' en':'')+'" draggable="true" data-l="'+D.lecons.indexOf(l)+'" style="--lc:'+coachCol(l.coach)+';display:inline-block;margin:2px">'+(isSmr(l)?(SMR_ICO[smrTy(l.note)||smrTy(l.coach)]||'')+' ':'')+esc(l.h)+' '+esc(l.coach)+' · '+esc(l.tireur)+'</span>';}).join('')+'</div>';
     h+='</div>';}
   h+='</div></div></div><div class="plegend"><span><i class="lg-fr"></i>maître d\'armes disponible</span><span><i class="lg-na"></i>indisponible</span><span><i class="lg-hl"></i>possible pour le tireur choisi</span><span><i class="lg-tl"></i>tireur libre, maître d\'armes pris</span><span><i class="lg-ok"></i>leçon validée</span><span><i class="lg-pr"></i>leçon proposée (à valider)</span><span><i class="lg-db"></i>doublette</span></div><div class="mut sm">Pour placer une leçon : touche une case pour voir qui est disponible à ce moment-là, ou choisis d\'abord un tireur à gauche puis une case verte. Touche une leçon pour la modifier, la valider ou la supprimer.</div>';
@@ -833,7 +938,10 @@ function vLecons(){
   [].forEach.call(document.querySelectorAll('.pl2'),function(b){b.onclick=function(){plLecon(D.lecons[+b.dataset.l]);};b.ondragstart=function(e){PL.move=D.lecons[+b.dataset.l];PL.sel=[];e.dataTransfer.setData('text','m');};b.ondragend=function(){setTimeout(function(){PL.move=null;},50);};});
   [].forEach.call(document.querySelectorAll('[data-du]'),function(s){s.onchange=function(){PL.dur[s.dataset.du]=+s.value;vLecons();};});
   [].forEach.call(document.querySelectorAll('[data-ed]'),function(b){b.onclick=function(){plEditDispo(b.dataset.ed);};});
-  $('lmode').onclick=function(e){var m=e.target.dataset.m;if(m){PL.mode=m;PL.sel=[];vLecons();}};
+  $('lmode').onclick=function(e){var m=e.target.dataset.m;if(m==='rdv'){smrPlacer({lundi:D.lundi,j:PL.vue==='jour'?PL.jour:-1,tireur:PL.sel[0]});return;}if(m){PL.mode=m;PL.sel=[];vLecons();}};
+  [].forEach.call(document.querySelectorAll('[data-rdvj]'),function(b){b.onclick=function(){smrPlacer({lundi:D.lundi,j:+b.dataset.rdvj,tireur:PL.sel[0]});};});
+  [].forEach.call(document.querySelectorAll('td.rdvc'),function(td){td.onclick=function(e){if(e.target!==td)return;plRdvAjout(+td.dataset.ri,+td.dataset.rs);};});
+  [].forEach.call(document.querySelectorAll('[data-smr]'),function(b){b.onclick=function(){var r=(D.smr||[]).filter(function(x){return x.id===b.dataset.smr;})[0];if(r)smrPlacer({r:r});};});
   $('lvue').onclick=function(e){var b=e.target.closest('[data-vu]');if(b){PL.vue=b.dataset.vu;vLecons();}};
   if($('ljour'))$('ljour').onclick=function(e){var b=e.target.closest('[data-jo]');if(b){PL.jour=+b.dataset.jo;vLecons();}};
   $('lp').onclick=function(){PL.off--;PL.data=null;vLecons();};$('ln').onclick=function(){PL.off++;PL.data=null;vLecons();};
@@ -910,6 +1018,27 @@ function plToast(){var t=$('pltoast');if(!t){t=document.createElement('div');t.i
 function plConflit(L,skip){var a=tmin(L.h),b=a+(+L.duree||30),x=PL.data.lecons.filter(function(l){if(l===skip||(skip&&l.id&&l.id===skip.id)||l.date!==L.date)return false;var s=tmin(l.h),e=s+(+l.duree||30);return a<e&&s<b&&(l.coach===L.coach||l.tireur===L.tireur||l.vs===L.tireur||(L.vs&&(l.tireur===L.vs||l.vs===L.vs)));})[0];
   if(!x)return false;return !confirm('Attention : '+(x.coach===L.coach?L.coach+' a déjà '+x.tireur:(x.tireur===L.tireur||x.vs===L.tireur?L.tireur:L.vs)+' a déjà une leçon')+' à '+x.h+'. Placer quand même ?');}
 function plMove(l,i,c,s){if(!l.id){alert('Cette leçon est en cours d\'enregistrement : réessaie dans une seconde.');return;}var g=Object.assign({},l,{date:plDay(i),h:tfmt(s),coach:c,duree:plNeed(i,s)});if(plConflit(g,l))return;plSave([g],[]);}
+/* Colonne « Rendez-vous » d'un jour : entretiens, RDV santé SMR (psy, diète, médecin), RDV déclarés par les tireurs (kiné, médecin…) */
+function plRdvJour(i){var D=PL.data,d=plDay(i),it=[];
+  D.lecons.forEach(function(l,k){if(l.date===d&&/entretien/i.test(l.note))it.push({k:'e'+k,t:tmin(l.h),h:'<span class="pl2 en rv'+(/propos/i.test(l.statut)?' pr':'')+'" draggable="true" data-l="'+k+'" style="--lc:'+coachCol(l.coach)+'" title="Entretien '+esc(l.h)+' · '+esc(l.tireur)+' avec '+esc(l.coach)+'">💬 '+esc(l.h)+' '+esc(l.tireur)+' <small>'+esc(String(l.coach).split(' ')[0])+'</small></span>'});});
+  (D.smr||[]).forEach(function(r){if(r.date===d)it.push({k:'s'+r.id,t:tmin(r.h),h:'<span class="rdvp rv smr-'+r.type+(r.statut==='fait'?' fait':'')+(r.statut==='proposé'?' prop':'')+'" data-smr="'+esc(r.id)+'" title="'+esc(SMRL[r.type])+' · '+esc(r.h)+' · '+esc(r.tireur)+(r.statut==='proposé'?' (pré-attribué)':'')+'">'+SMRI[r.type]+' '+esc(r.h)+' '+esc(r.tireur)+'</span>'});});
+  plProf('Tireur').forEach(function(p){plRdv(p.nom,i).forEach(function(r,n){it.push({k:'d'+p.nom+n,t:tmin(r.de),h:'<span class="rdvt rv" title="Rendez-vous déclaré par '+esc(p.nom)+(r.txt?' : '+esc(r.txt):'')+'">'+(RDV_IC[r.t]||'📌')+' '+esc(r.de)+'–'+esc(r.a)+' '+esc(p.nom)+'</span>'});});});
+  return it.sort(function(a,b){return a.t-b.t;});}
+/* toucher une case de la colonne Rendez-vous : ajouter un entretien ou un RDV santé à cette heure */
+function plRdvAjout(i,s){var D=PL.data,d=plDay(i),ti=plProf('Tireur'),co=plProf('Coach');
+  $('modal').innerHTML='<div class="modal"><div class="card" style="max-width:460px"><div class="row sp"><h3 style="margin:0">Rendez-vous · '+esc(JD[i])+' '+cDate(d).getDate()+' à '+tfmt(s)+'</h3><button class="btn sm" id="aX">Fermer</button></div>'
+    +'<div class="mnu-g" style="grid-template-columns:repeat(2,1fr)"><button data-a="ent">💬<span>Entretien</span></button><button data-a="psy">🧠<span>Psychologue</span></button><button data-a="diet">🥗<span>Diététique</span></button><button data-a="med">🩺<span>Médecin (SMR)</span></button></div>'
+    +'<div id="aEnt" class="hide"><span class="lab">Tireur</span><select id="aT"><option value="">—</option>'+ti.map(function(p){return '<option'+(PL.sel[0]===p.nom?' selected':'')+'>'+esc(p.nom)+'</option>';}).join('')+'</select><span class="lab">Avec</span><select id="aC">'+co.map(function(c){return '<option>'+esc(c.nom)+'</option>';}).join('')+'</select><span class="lab">Durée</span><select id="aD"><option>30</option><option>45</option><option>15</option></select><button class="go" id="aOk" style="margin-top:12px">Placer l\'entretien</button></div>'
+    +'<div class="mut sm" style="margin-top:8px">Les rendez-vous kiné ou médecin personnels sont déclarés par les tireurs dans leurs dispos et s\'affichent ici tout seuls.</div></div></div>';
+  $('aX').onclick=function(){$('modal').innerHTML='';};
+  [].forEach.call($('modal').querySelectorAll('[data-a]'),function(b){b.onclick=function(){var a=b.dataset.a;if(a==='ent'){$('aEnt').classList.remove('hide');return;}$('modal').innerHTML='';smrPlacer({lundi:D.lundi,type:a,tireur:PL.sel[0],date:d,h:tfmt(s)});};});
+  $('aOk').onclick=function(){var t=$('aT').value;if(!t){alert('Choisissez le tireur');return;}var L={date:d,h:tfmt(s),duree:+$('aD').value||30,coach:$('aC').value,tireur:t,vs:'',statut:'validée',note:'Entretien'};if(plConflit(L))return;$('modal').innerHTML='';plSave([L],[]);};}
+/* (ancienne bande « RDV » au-dessus du jour, plus utilisée) */
+function plBande(i){var D=PL.data,d=plDay(i),it=[];
+  (D.smr||[]).forEach(function(r){if(r.date===d)it.push({t:tmin(r.h),h:'<span class="rdvp smr-'+r.type+(r.statut==='fait'?' fait':'')+(r.statut==='proposé'?' prop':'')+'" data-smr="'+esc(r.id)+'" title="'+esc(SMRL[r.type])+' · '+esc(r.h)+' · '+esc(r.tireur)+' (touche pour modifier)">'+SMRI[r.type]+' '+esc(r.h)+' '+esc(r.tireur)+'</span>'});});
+  plProf('Tireur').forEach(function(p){plRdv(p.nom,i).forEach(function(r){it.push({t:tmin(r.de),h:'<span class="rdvt" title="Rendez-vous déclaré par '+esc(p.nom)+(r.txt?' : '+esc(r.txt):'')+'">'+(RDV_IC[r.t]||'📌')+' '+esc(r.de)+'–'+esc(r.a)+' '+esc(p.nom)+'</span>'});});});
+  it.sort(function(a,b){return a.t-b.t;});
+  return '<div class="rdvb"><span class="rdvl">RDV</span>'+(it.length?it.map(function(x){return x.h;}).join(''):'<span class="mut sm">aucun</span>')+'<button class="rdva" data-rdvj="'+i+'" title="Placer un rendez-vous de suivi médical (diététique, psychologue, médecin) ce jour-là">+</button></div>';}
 function plSave(liste,sup){
   var D=PL.data,lun=D.lundi;
   (sup||[]).forEach(function(id){D.lecons=D.lecons.filter(function(x){return x.id!==id;});});
@@ -1318,6 +1447,7 @@ function daysHtml(s,nbLec,ed){var td=today(),B=bandHtml(s);return (B.n?B.h:'')+s
   if(e&&j.creneaux.filter(function(c){return c.slot;}).length<5)x+='<button class="btn sm cadd" data-crj="'+j.date+'">+ créneau</button>';
   if(!j.creneaux.length)x+='<div class="c mut sm">'+(j.dimanche?(j.evt?'':'Repos'):'Repos')+'</div>';
   var ne=(j.entretiens||[]).length;if(nbLec&&(j.lecons.length||ne)){var nl=j.lecons.filter(function(l){return !l.doublette;}).length,nd=j.lecons.length-nl;x+='<div class="lc">'+[nl?nl+' leçon'+(nl>1?'s':'')+' individuelle'+(nl>1?'s':''):'',nd?nd+' assaut'+(nd>1?'s':'')+' en doublette':'',ne?ne+' entretien'+(ne>1?'s':''):''].filter(Boolean).join(' · ')+'</div>';}
+  if(nbLec&&(j.rdv||[]).length)x+='<div class="lc sante-c">🩺 '+j.rdv.length+' rendez-vous santé</div>';
   return x+'</div>';}).join('');}
 function evtHtml(t){return String(t).split('\n').filter(function(l){return l.trim();}).map(function(l){var p=evParse(l),c={dep:'ev-dep',ret:'ev-ret',cmp:'ev-cmp',oth:'ev-oth'}[p.k];return '<span class="evl '+c+'">'+(p.k==='dep'?'<b>D</b> ':p.k==='ret'?'<b>R</b> ':'')+esc(p.k==='oth'?p.lab:p.lab)+'</span>';}).join('');}
 function tagCls(x){x=norm(x);if(/LECON/.test(x))return 't-lec';if(/FONDA|TECHNIQ/.test(x))return 't-fon';if(/BALNEO/.test(x))return 't-rec';if(/DOUBLETTE/.test(x))return 't-dbl';if(/ASSAUT|ASSO|MATCH|POULE/.test(x))return 't-ass';if(/PREPA|MUSCU|PHYSIQUE|^PP$/.test(x))return 't-pp';if(/RECUP|SPORT CO|STRETCH|MOBILIT/.test(x))return 't-rec';return 't-oth';}
@@ -1336,10 +1466,13 @@ function showParticipants(c){
   }).catch(function(e){$('pBody').textContent=e.message;});
 }
 
+/* Rendez-vous santé (SMR) : toujours à part des leçons ; le tireur ne reçoit que les siens */
+function rdvSanteHtml(j){var R=j&&j.rdv||[];if(!R.length)return '';var T=D&&D.user&&D.user.role==='Tireur';
+  return '<div class="sante"><div class="sante-t">🩺 '+(T?'Mes rendez-vous santé':'Rendez-vous santé (SMR)')+'</div>'+R.map(function(r){return '<div class="sante-r"><b>'+esc(r.h)+'</b><span>'+(SMRI[r.type]||'')+' '+esc(r.label)+'</span>'+(T?'':'<span class="mut">'+esc(r.tireur)+'</span>')+'</div>';}).join('')+'</div>';}
 function leconsHtml(s){return s.jours.filter(function(j){return !/^(SAMEDI|DIMANCHE)/i.test(String(j.jour).trim());}).map(function(j){
   var by={};j.lecons.concat((j.entretiens||[]).map(function(x){return Object.assign({e:true},x);})).forEach(function(x){var c=x.coach||'?';(by[c]=by[c]||[]).push(x);});
   var ks=Object.keys(by).sort(coachOrd);
-  return '<div class="lday"><h4>'+esc(j.jour)+'</h4>'+(ks.length?ks.map(function(c){var l=by[c].sort(function(a,b){return hnum(a.h)-hnum(b.h);}),nl=l.filter(function(x){return !x.e;}).length,ne=l.length-nl;return '<div class="lco" style="--c:'+coachCol(c)+'"><div class="cn">'+cav(c)+'<span class="cnm">'+esc(c)+'</span> · '+[nl?nl+' leçon'+(nl>1?'s':''):'',ne?ne+' entretien'+(ne>1?'s':''):''].filter(Boolean).join(' · ')+'</div>'+l.map(function(x){return '<div class="lrow'+(x.doublette?' dbl':'')+'" style="grid-template-columns:46px 1fr"><b>'+esc(x.h)+'</b><span'+(x.e?' style="color:#1f8a4c;font-style:italic"':'')+'>'+(x.e?'Entretien · ':'')+esc(x.tireur)+(x.vs?' ⚔ '+esc(x.vs):'')+'</span></div>';}).join('')+'</div>';}).join(''):'<div class="empty">—</div>')+'</div>';}).join('');}
+  return '<div class="lday"><h4>'+esc(j.jour)+'</h4>'+rdvSanteHtml(j)+(ks.length?ks.map(function(c){var l=by[c].sort(function(a,b){return hnum(a.h)-hnum(b.h);}),nl=l.filter(function(x){return !x.e;}).length,ne=l.length-nl;return '<div class="lco" style="--c:'+coachCol(c)+'"><div class="cn">'+cav(c)+'<span class="cnm">'+esc(c)+'</span> · '+[nl?nl+' leçon'+(nl>1?'s':''):'',ne?ne+' entretien'+(ne>1?'s':''):''].filter(Boolean).join(' · ')+'</div>'+l.map(function(x){return '<div class="lrow'+(x.doublette?' dbl':'')+'" style="grid-template-columns:46px 1fr"><b>'+esc(x.h)+'</b><span'+(x.e?' style="color:#1f8a4c;font-style:italic"':'')+'>'+(x.e?'Entretien · ':'')+esc(x.tireur)+(x.vs?' ⚔ '+esc(x.vs):'')+'</span></div>';}).join('')+'</div>';}).join(''):'<div class="empty">—</div>')+'</div>';}).join('');}
 var COACHS={},CCOL=['#0a5bc4','#c46a00','#1f8a4c','#7d3fc2','#c2185b','#0e8a9a','#5e6b7a','#4d7c0f','#c4122f'],CFIX=[[/^SMR PSY/,'#6a1b9a'],[/^SMR DIET/,'#2e7d32'],[/^SMR MED/,'#b71c1c'],[/^GUY/,'#0a5bc4'],[/^TOM/,'#c46a00'],[/^SEB/,'#1f8a4c'],[/^ANTH/,'#7d3fc2'],[/^CORA/,'#c2185b'],[/^MER/,'#0e8a9a'],[/^CORE/,'#5e6b7a']];
 function coachCol(c){var k=norm(c)||'?';if(!COACHS[k]){var f=CFIX.filter(function(x){return x[0].test(k);})[0];COACHS[k]=f?f[1]:CCOL[6+Object.keys(COACHS).length%3];}return COACHS[k];}
 function coachOrd(a,b){var O=['GUY','TOM','SEB','ANTH'],f=function(c){var k=norm(c),i=O.findIndex(function(o){return k.indexOf(o)===0;});return i<0?9:i;};return f(a)-f(b)||(a<b?-1:1);}
@@ -1663,6 +1796,7 @@ function vJour(){
   h+='<div class="sec">Leçons et entretiens</div>';
   if(!lec.length)h+='<div class="card mut sm">Aucune leçon inscrite ce jour-là.</div>';
   else h+='<div class="lgrid">'+Object.keys(parC).sort(coachOrd).map(function(co){var l=parC[co].sort(function(a,b){return hnum(a.h)-hnum(b.h);});return '<div class="card lcard" style="--c:'+coachCol(co)+'"><div class="row sp"><span class="row" style="gap:8px">'+cav(co)+'<b class="cnm">'+esc(co)+'</b></span><span class="mut sm">'+l.length+'</span></div>'+l.map(function(x){return '<div class="lrow"><span class="lh">'+esc(x.h)+'</span><span style="flex:1">'+(x.e?'<span class="pill p-ok" style="font-size:11px">Entretien</span> ':'')+lienT(x.tireur)+(x.vs?' ⚔ '+lienT(x.vs):'')+(x.doublette?' <span class="mut sm">(doublette)</span>':'')+'</span>'+(x.e?'':'<button class="btn sm" data-jsl="'+esc(x.tireur)+'" title="Noter la leçon" style="padding:2px 8px">📝</button>')+'</div>';}).join('')+'</div>';}).join('')+'</div>';
+  if(j&&(j.rdv||[]).length)h+='<div class="sec">Rendez-vous santé</div><div class="card">'+rdvSanteHtml(j)+'</div>';
   /* point de la semaine, à faire, wellness, charge, matériel */
   h+='<div class="grid g2 jgrid">'+jourSemaine(s,r,dj)+jourTodo(aFaire)+'</div>';
   h+=jourWellness(dj);
@@ -2074,6 +2208,127 @@ function vcBandeau(d){var b=$('vcbar');if(!b)return;
   b.innerHTML='<span>👁 Vous voyez l\'appli comme <b>'+esc(VC.nom)+'</b> ('+esc(d.user.role)+') · consultation seulement</span><button id="vcX">Revenir à mon compte</button>';b.classList.remove('hide');
   $('vcX').onclick=function(){voirComme(null);};
   ['refresh','compte','logout'].forEach(function(i){$(i).classList.add('hide');});}
+
+/* ================= SUIVI MÉDICAL RÉGLEMENTAIRE (SMR) : 3 rendez-vous par saison et par tireur du pôle ================= */
+var SMRT=[['diet','🥗','Diététique'],['psy','🧠','Psychologue'],['med','🩺','Médecin']],SMRI={diet:'🥗',psy:'🧠',med:'🩺'},SMRL={diet:'Diététique',psy:'Psychologue',med:'Médecin'};
+var SMR={data:null,saison:null,cache:{}};
+function smrSaisonDe(iso){var y=+iso.slice(0,4),m=+iso.slice(5,7);return m>=8?y+'/'+(y+1):(y-1)+'/'+y;}
+function frD(iso){return iso?iso.slice(8,10)+'/'+iso.slice(5,7):'';}
+function vSmr(){
+  var sa=SMR.saison||smrSaisonDe(today());
+  if(!SMR.data||SMR.data.saison!==sa){$('app').innerHTML=loading('Lecture du suivi médical…');run('getSmr',KEY,sa).then(function(d){SMR.data=d;SMR.saison=d.saison;if(VIEW==='smr')vSmr();}).catch(function(e){$('app').innerHTML='<div class="card err">'+esc(e.message)+'</div>';});return;}
+  var d=SMR.data,T=d.tireurs,n=0,f=0,np=0;T.forEach(function(t){SMRT.forEach(function(x){var c=d.etat[t]&&d.etat[t][x[0]];if(c){if(c.statut==='proposé')np++;else{n++;if(c.statut==='fait')f++;}}});});
+  var y=+sa.slice(0,4),h='<div class="row sp wrap" style="margin-bottom:12px;gap:8px"><div class="chips">'+[(y-1)+'/'+y,y+'/'+(y+1)].map(function(s){return '<button class="chip'+(s===sa?' on':'')+'" data-sa="'+s+'">Saison '+s+'</button>';}).join('')+'</div><span class="mut sm">Suivi médical réglementaire : 1 rendez-vous de chaque par saison pour chaque tireur du pôle.</span></div>';
+  h+='<div class="grid g4">'+kpi('Rendez-vous faits',f+' / '+T.length*3,'sur la saison')+kpi('Prévus (à venir)',n-f,'')+kpi('Encore à prendre',T.length*3-n,np?np+' pré-attribué'+(np>1?'s':'')+' à valider':'',T.length*3-n>0)+'</div>';
+  h+='<div class="row wrap" style="gap:8px;margin:12px 0 0"><button class="btn pr" id="smrpa">✨ Pré-attribuer les créneaux</button><span class="mut sm">répartit les créneaux à venir entre les tireurs qui n\'ont pas encore leur rendez-vous, selon leurs dispos ; vous arbitrez ensuite.</span></div>';
+  if(np)h+='<div class="propbar" style="margin-top:10px"><div>✨ <b>'+np+' rendez-vous pré-attribué'+(np>1?'s':'')+'</b> (en pointillés). Ils restent invisibles pour les tireurs tant qu\'ils ne sont pas validés. Touchez-en un pour le changer de créneau ou le supprimer.</div><div class="row"><button class="btn pr" id="smrval">✓ Tout valider et prévenir les tireurs</button><button class="btn sm" id="smreff">Tout effacer</button></div></div>';
+  h+='<div class="card smrc" style="padding:6px 10px;margin-top:12px"><div class="hsc"><table class="smrt"><thead><tr><th>Tireur</th>'+SMRT.map(function(x){return '<th>'+x[1]+' '+x[2]+'</th>';}).join('')+'</tr></thead><tbody>'
+    +T.map(function(t){return '<tr><td class="id"><b>'+esc(t)+'</b></td>'+SMRT.map(function(x){var c=d.etat[t]&&d.etat[t][x[0]];
+      return '<td><button class="smrb2 '+(c?(c.statut==='fait'?'fait':c.statut==='proposé'?'prop':'prevu'):'vide')+'" data-t="'+esc(t)+'" data-ty="'+x[0]+'"'+(c?' data-id="'+esc(c.id)+'"':'')+'>'+(c?(c.statut==='fait'?'✓ fait le '+frD(c.date):(c.statut==='proposé'?'✨ ':'📅 ')+frD(c.date)+(c.h?' · '+esc(c.h):'')):'+ à prendre')+'</button></td>';}).join('')+'</tr>';}).join('')+'</tbody></table></div></div>';
+  var td=today(),CR=(d.cren||[]).filter(function(c){return c.date>=td||SMR.crenTout;});
+  h+='<details class="card" style="margin-top:12px"'+(SMR.permOuv!==false?' open':'')+' id="smrp"><summary><b>Créneaux proposés par les intervenants</b> <span class="mut sm">· date, heure et nombre de places ; l\'appli les propose quand vous placez un rendez-vous</span></summary><div id="smrpf" style="margin-top:10px">'+CR.map(smrCrenLigne).join('')+'<button class="drp" data-cadd="1">+ Ajouter un créneau</button><div class="row wrap" style="gap:8px;margin-top:8px"><button class="btn pr" id="smrps">Enregistrer les créneaux</button><label class="row sm" style="gap:6px"><input type="checkbox" id="smrct" style="width:auto"'+(SMR.crenTout?' checked':'')+'> voir aussi les créneaux passés</label><span class="mut sm" id="smrpm"></span></div></div></details>';
+  h+='<div class="foot">Touchez une case vide pour placer le rendez-vous (l\'appli propose les créneaux de l\'intervenant et indique si le tireur est libre), ou un rendez-vous pour le marquer fait, le déplacer ou l\'annuler. Le tireur reçoit une notification et le voit dans son planning. Les rendez-vous apparaissent aussi dans la bande « RDV » de la grille des leçons.</div>';
+  $('app').innerHTML=h;
+  [].forEach.call($('app').querySelectorAll('[data-sa]'),function(b){b.onclick=function(){SMR.saison=b.dataset.sa;vSmr();};});
+  [].forEach.call($('app').querySelectorAll('.smrb2'),function(b){b.onclick=function(){var r=b.dataset.id?d.rdv.filter(function(x){return x.id===b.dataset.id;})[0]:null;smrPlacer({tireur:b.dataset.t,type:b.dataset.ty,r:r});};});
+  $('smrp').ontoggle=function(){SMR.permOuv=this.open;};
+  $('smrpa').onclick=smrPreAttrib;
+  if($('smrval'))$('smrval').onclick=function(){if(!confirm('Valider les '+np+' rendez-vous pré-attribués ? Chaque tireur reçoit une notification et les voit dans son planning.'))return;$('app').innerHTML=loading('Validation…');run('validerSmr',KEY,[]).then(function(r){SMR.data=r;SMR.cache={};PL.data=null;vSmr();}).catch(function(e){alert(e.message);vSmr();});};
+  if($('smreff'))$('smreff').onclick=function(){if(!confirm('Effacer les '+np+' rendez-vous pré-attribués (non validés) ?'))return;$('app').innerHTML=loading('Effacement…');run('effacerPropSmr',KEY).then(function(r){SMR.data=r;SMR.cache={};PL.data=null;vSmr();}).catch(function(e){alert(e.message);vSmr();});};
+  $('smrct').onchange=function(){SMR.crenTout=this.checked;vSmr();};
+  $('smrpf').onclick=function(e){var a=e.target.closest('[data-cadd]');if(a){var der=[].slice.call(document.querySelectorAll('.smrcrl')).pop();a.insertAdjacentHTML('beforebegin',smrCrenLigne({type:der?der.querySelector('.cty').value:'psy',date:der?der.querySelector('.cdt').value:today(),h:'',places:1}));return;}var x=e.target.closest('.rx');if(x)x.closest('.drr').remove();};
+  $('smrps').onclick=function(){var L=[].map.call(document.querySelectorAll('.smrcrl'),function(r){var hh=tmin(r.querySelector('.chh').value);return {type:r.querySelector('.cty').value,date:r.querySelector('.cdt').value,h:hh==null?'':tfmt(hh),places:+r.querySelector('.cpl').value||1};}).filter(function(c){return c.date&&c.h;});
+    if(!SMR.crenTout)L=L.concat((d.cren||[]).filter(function(c){return c.date<td;}));
+    $('smrpm').textContent='Enregistrement…';run('saveSmrCren',KEY,L).then(function(c){d.cren=c;$('smrpm').textContent='Enregistré ✓';vSmr();}).catch(function(e){$('smrpm').textContent=e.message;});};
+}
+function smrPermLigne(x){return '<div class="drr"><select class="pj">'+JD.map(function(j,k){return '<option value="'+k+'"'+(x.j===k?' selected':'')+'>'+j+'</option>';}).join('')+'</select><input type="time" class="rde" step="900" value="'+hm(x.de)+'"><span class="mut">→</span><input type="time" class="ra" step="900" value="'+hm(x.a)+'"><button type="button" class="rx" title="Supprimer">✕</button></div>';}
+/* données d'une semaine pour placer un RDV (dispos, leçons, RDV déclarés, autres RDV SMR, permanences) */
+function smrSem(lundi){if(PL.data&&PL.data.lundi===lundi)return Promise.resolve(PL.data);if(SMR.cache[lundi])return Promise.resolve(SMR.cache[lundi]);return run('getPlanif',KEY,lundi).then(function(r){SMR.cache[lundi]=r;return r;});}
+function smrInt(X,nom,j){var x=(X.dispo[nom]||{}).p;x=x&&x[j];if(!x)return [];var o=[];[[x[0],x[1]],[x[2],x[3]]].forEach(function(q){var a=tmin(q[0]),b=tmin(q[1]);if(a!=null&&b!=null&&b>a)o.push([a,b]);});return o;}
+function smrOcc(X,nom,date,j,skip){var o=[];X.lecons.forEach(function(l){if(l.date===date&&(l.tireur===nom||l.vs===nom)){var s=tmin(l.h);o.push({a:s,b:s+(+l.duree||30),t:(/entretien/i.test(l.note)?'entretien':'leçon')+' '+l.h});}});
+  (((X.dispo[nom]||{}).rdv)||[]).forEach(function(r){if(r.j===j)o.push({a:tmin(r.de),b:tmin(r.a),t:(RDV_LB[r.t]||'RDV').toLowerCase()+' '+r.de+'–'+r.a});});
+  (X.smr||[]).forEach(function(r){if(r.date===date&&r.tireur===nom&&r.id!==skip){var s=tmin(r.h);o.push({a:s,b:s+(+r.duree||30),t:SMRL[r.type].toLowerCase()+' '+r.h});}});return o;}
+var SMRDU={diet:30,psy:45,med:30};
+function smrJ(date){return Math.round((cDate(date)-cLun(cDate(date)))/864e5);}
+function smrLundi(date){return cIso(cLun(cDate(date)));}
+function frJour(iso){var d=cDate(iso);return JD[(d.getDay()+6)%7]+' '+d.getDate()+' '+MOIS[d.getMonth()];}
+/* places prises sur un créneau (même type, même date, même heure, non annulé) */
+function smrPris(type,date,h,skip){return (SMR.data?SMR.data.rdv:[]).filter(function(x){return x.type===type&&x.date===date&&tmin(x.h)===tmin(h)&&x.statut!=='annulé'&&x.id!==skip;});}
+/* Placer / modifier un rendez-vous SMR : on choisit un des créneaux proposés par l'intervenant (places restantes + le tireur est-il libre ?) */
+function smrPlacer(o){var r=o.r||null,st={type:r?r.type:o.type||'psy',tireur:r?r.tireur:o.tireur||'',du:r?(+r.duree||SMRDU[r.type]):SMRDU[o.type||'psy'],choix:r?r.date+'|'+r.h:(o.date&&o.h?'M|'+o.date+'|'+o.h:''),W:{}};
+  function pret(){if(SMR.data)return Promise.resolve();return run('getSmr',KEY,smrSaisonDe(today())).then(function(d){SMR.data=d;});}
+  function creneaux(){var td=today();return (SMR.data.cren||[]).filter(function(c){return c.type===st.type&&(c.date>=td||(r&&c.date===r.date));});}
+  function charger(){$('modal').innerHTML='<div class="modal"><div class="card" style="max-width:560px">'+loading('Lecture des créneaux et des disponibilités…')+'</div></div>';
+    pret().then(function(){var L={};creneaux().forEach(function(c){L[smrLundi(c.date)]=1;});if(r)L[smrLundi(r.date)]=1;
+      return Promise.all(Object.keys(L).filter(function(l){return !st.W[l];}).map(function(l){return smrSem(l).then(function(X){st.W[l]=X;});}));}).then(dessiner).catch(function(e){$('modal').innerHTML='';alert(e.message);});}
+  function etatT(date,h){if(!st.tireur)return {c:'',t:''};var X=st.W[smrLundi(date)];if(!X)return {c:'',t:''};var j=smrJ(date),s=tmin(h),e=s+st.du;
+    var oc=smrOcc(X,st.tireur,date,j,r&&r.id).filter(function(z){return s<z.b&&z.a<e;});if(oc.length)return {c:'bad',t:'✗ '+oc[0].t};
+    if(!smrInt(X,st.tireur,j).some(function(q){return q[0]<=s&&e<=q[1];}))return {c:'warn',t:'⚠ hors de ses dispos'};return {c:'ok',t:'✓ libre'};}
+  function dessiner(){var C=creneaux(),par={};C.forEach(function(c){(par[c.date]=par[c.date]||[]).push(c);});
+    var h='<div class="modal"><div class="card" style="max-width:560px"><div class="row sp"><h3 style="margin:0">'+SMRI[st.type]+' '+(r?'Rendez-vous ':'Nouveau rendez-vous ')+esc(SMRL[st.type].toLowerCase())+'</h3><button class="btn sm" id="sX">Fermer</button></div>'
+      +(r?'<div class="mut sm" style="margin:6px 0">'+esc(r.tireur)+' · '+(r.statut==='fait'?'✓ fait le ':r.statut==='proposé'?'✨ pré-attribué le ':'prévu le ')+frD(r.date)+(r.h?' à '+esc(r.h):'')+'</div><div class="row wrap" style="gap:6px;margin:6px 0 10px">'+(r.statut==='proposé'?'<button class="btn pr" id="sVal">✓ Valider ce rendez-vous</button>':r.statut!=='fait'?'<button class="btn pr" id="sFait">✓ Marquer fait</button>':'<button class="btn" id="sPrevu">Remettre « prévu »</button>')+(r.statut==='proposé'?'':'<button class="btn" id="sAnn">Annuler le rendez-vous</button>')+'<button class="btn" id="sSup">Supprimer</button></div><div class="mnu-t">Changer de créneau</div>':'')
+      +'<div class="chips" style="margin:10px 0 4px">'+SMRT.map(function(x){return '<button class="chip'+(st.type===x[0]?' on':'')+'" data-ty="'+x[0]+'">'+x[1]+' '+x[2]+'</button>';}).join('')+'</div>'
+      +'<span class="lab">Tireur</span><select id="sT"><option value="">—</option>'+(SMR.data.tireurs||[]).map(function(n){var e=SMR.data.etat[n]&&SMR.data.etat[n][st.type];return '<option value="'+esc(n)+'"'+(n===st.tireur?' selected':'')+'>'+esc(n)+(e&&!(r&&r.tireur===n)?' ('+(e.statut==='fait'?'déjà fait':'déjà prévu le '+frD(e.date))+')':'')+'</option>';}).join('')+'</select>'
+      +'<span class="lab">Durée</span><div class="chips">'+[30,45,60].map(function(x){return '<button class="chip'+(st.du===x?' on':'')+'" data-du="'+x+'">'+x+' min</button>';}).join('')+'</div>'
+      +'<span class="lab">Créneaux proposés par '+(st.type==='psy'?'le psychologue':st.type==='diet'?'la diététicienne':'le médecin')+'</span>';
+    if(!C.length)h+='<div class="mut sm" style="margin:6px 0">Aucun créneau à venir. Ajoutez-les dans la page « Suivi médical (SMR) » (Créneaux proposés), ou indiquez une autre date ci-dessous.</div>';
+    else h+='<div class="smrcl">'+Object.keys(par).map(function(d){return '<div class="smrcd"><div class="smrcj">'+esc(frJour(d))+'</div><div class="smrcb">'+par[d].map(function(c){var k=c.date+'|'+c.h,pris=smrPris(c.type,c.date,c.h,r&&r.id),rest=c.places-pris.length,et=etatT(c.date,c.h),plein=rest<=0;
+      return '<button class="smrcr '+(plein?'plein':et.c)+(st.choix===k?' on':'')+'" data-k="'+esc(k)+'"'+(plein?' disabled':'')+' title="'+esc(pris.map(function(x){return x.tireur;}).join(', '))+'"><b>'+esc(c.h)+'</b><span>'+(plein?'complet':rest+' place'+(rest>1?'s':'')+' libre'+(rest>1?'s':''))+(pris.length?' · '+esc(pris.map(function(x){return x.tireur;}).join(', ')):'')+'</span>'+(et.t&&!plein?'<em>'+esc(et.t)+'</em>':'')+'</button>';}).join('')+'</div></div>';}).join('')+'</div>';
+    var man=st.choix&&st.choix.indexOf('M|')===0?st.choix.split('|'):null;
+    h+='<details class="smrman"'+(man?' open':'')+'><summary>Autre date ou heure</summary><div class="row wrap" style="gap:8px;margin-top:8px"><input type="date" id="sMd" value="'+(man?man[1]:'')+'" style="max-width:180px"><input id="sMh" placeholder="ex. 13h15" value="'+(man?esc(man[2]):'')+'" style="max-width:120px"></div></details>'
+      +'<button class="go" id="sOk" style="margin-top:14px">'+(r?'Enregistrer le changement':'Placer le rendez-vous')+'</button></div></div>';
+    $('modal').innerHTML=h;
+    $('sX').onclick=function(){$('modal').innerHTML='';};
+    $('sT').onchange=function(){st.tireur=this.value;dessiner();};
+    [].forEach.call($('modal').querySelectorAll('[data-ty]'),function(b){b.onclick=function(){st.type=b.dataset.ty;st.du=SMRDU[st.type];st.choix='';charger();};});
+    [].forEach.call($('modal').querySelectorAll('[data-du]'),function(b){b.onclick=function(){st.du=+b.dataset.du;dessiner();};});
+    [].forEach.call($('modal').querySelectorAll('[data-k]'),function(b){b.onclick=function(){st.choix=b.dataset.k;dessiner();};});
+    function manuel(){var d=$('sMd').value,hh=tmin($('sMh').value.trim());if(d&&hh!=null)st.choix='M|'+d+'|'+tfmt(hh);}
+    $('sMd').onchange=manuel;$('sMh').onchange=manuel;
+    function envoyer(g){$('modal').innerHTML='';run('saveSmr',KEY,g).then(fini).catch(function(e){alert(e.message);});}
+    if(r){if($('sVal'))$('sVal').onclick=function(){$('modal').innerHTML='';run('validerSmr',KEY,[r.id]).then(fini).catch(function(e){alert(e.message);});};
+      if($('sFait'))$('sFait').onclick=function(){envoyer(Object.assign({},r,{statut:'fait'}));};if($('sPrevu'))$('sPrevu').onclick=function(){envoyer(Object.assign({},r,{statut:'prévu'}));};
+      if($('sAnn'))$('sAnn').onclick=function(){if(confirm('Annuler ce rendez-vous ? (il reste dans l\'onglet SMR comme « annulé »)'))envoyer(Object.assign({},r,{statut:'annulé'}));};
+      $('sSup').onclick=function(){if(!confirm('Supprimer définitivement ce rendez-vous ?'))return;$('modal').innerHTML='';run('supprimerSmr',KEY,r.id).then(fini).catch(function(e){alert(e.message);});};}
+    $('sOk').onclick=function(){manuel();if(!st.tireur){alert('Choisissez le tireur');return;}if(!st.choix){alert('Choisissez un créneau (ou une autre date et heure)');return;}
+      var p=st.choix.split('|'),date=p[0]==='M'?p[1]:p[0],hh=p[0]==='M'?p[2]:p[1];
+      var go=function(){var et=etatT(date,hh);if(et.c==='bad'||et.c==='warn'){if(!confirm(st.tireur+' : '+et.t.replace(/^[✗⚠] /,'')+' à '+hh+'. Placer quand même ?'))return;}
+        envoyer({id:r&&r.id,type:st.type,tireur:st.tireur,date:date,h:hh,duree:st.du,statut:r&&(r.statut==='fait'||r.statut==='proposé')?r.statut:'prévu',note:r?r.note:''});};
+      var l=smrLundi(date);if(st.W[l])go();else smrSem(l).then(function(X){st.W[l]=X;go();});};}
+  function fini(d){SMR.data=d&&d.etat?d:null;SMR.cache={};if(PL.data){PL.data=null;if(VIEW==='lecons'){vLecons();return;}}if(VIEW==='smr')vSmr();}
+  charger();}
+/* Pré-attribution automatique : pour chaque type, les créneaux libres à venir sont répartis entre les tireurs du pôle qui n'ont
+   pas encore ce rendez-vous dans la saison, selon leurs dispos (leçons, RDV déclarés, autres RDV SMR exclus).
+   On sert d'abord ceux qui ont le moins de possibilités. Résultat : rendez-vous « proposé » à valider. */
+function smrPreAttrib(){var d=SMR.data,td=today(),C=(d.cren||[]).filter(function(c){return c.date>=td;});
+  if(!C.length){alert('Aucun créneau à venir : ajoutez d\'abord les créneaux proposés par les intervenants.');return;}
+  var W={},b=$('smrpa');if(b){b.disabled=true;b.textContent='Calcul en cours…';}
+  var ls={};C.forEach(function(c){ls[smrLundi(c.date)]=1;});
+  Promise.all(Object.keys(ls).map(function(l){return smrSem(l).then(function(X){W[l]=X;});})).then(function(){
+    var cap={},nouv=[],occ={},out=[],rest={};
+    C.forEach(function(c){var k=c.type+'|'+c.date+'|'+tmin(c.h);cap[k]=c.places-smrPris(c.type,c.date,c.h).length;});
+    function libre(t,c,du){var X=W[smrLundi(c.date)],j=smrJ(c.date),s=tmin(c.h),e=s+du;if(!X)return false;
+      if(!smrInt(X,t,j).some(function(q){return q[0]<=s&&e<=q[1];}))return false;
+      if(smrOcc(X,t,c.date,j).some(function(z){return s<z.b&&z.a<e;}))return false;
+      return !(occ[t]||[]).some(function(z){return z.d===c.date&&s<z.b&&z.a<e;});}
+    SMRT.forEach(function(x){var T=x[0],du=SMRDU[T],cand=d.tireurs.filter(function(t){return !(d.etat[t]&&d.etat[t][T]);}),Cs=C.filter(function(c){return c.type===T;});
+      while(cand.length){var best=null;
+        cand.forEach(function(t){var opts=Cs.filter(function(c){return cap[T+'|'+c.date+'|'+tmin(c.h)]>0&&libre(t,c,du);});if(!best||opts.length<best.o.length)best={t:t,o:opts};});
+        cand.splice(cand.indexOf(best.t),1);
+        if(!best.o.length){(rest[T]=rest[T]||[]).push(best.t);continue;}
+        /* créneau le moins demandé par les autres tireurs encore à placer, puis le plus tôt */
+        var c=best.o.map(function(c){return {c:c,dem:cand.filter(function(t){return libre(t,c,du);}).length};}).sort(function(a,b){return a.dem-b.dem||(a.c.date+('000'+tmin(a.c.h)).slice(-4)).localeCompare(b.c.date+('000'+tmin(b.c.h)).slice(-4));})[0].c;
+        cap[T+'|'+c.date+'|'+tmin(c.h)]--;(occ[best.t]=occ[best.t]||[]).push({d:c.date,a:tmin(c.h),b:tmin(c.h)+du});
+        out.push({type:T,tireur:best.t,date:c.date,h:c.h,duree:du});}});
+    if(b){b.disabled=false;b.textContent='✨ Pré-attribuer les créneaux';}
+    var res=SMRT.map(function(x){var n=out.filter(function(o){return o.type===x[0];}).length,r=rest[x[0]]||[];return n||r.length?x[2]+' : '+n+' proposé'+(n>1?'s':'')+(r.length?' · sans créneau possible : '+r.join(', '):''):'';}).filter(Boolean);
+    if(!out.length){alert('Aucune attribution possible.\n\n'+(res.join('\n')||'Tous les tireurs ont déjà leurs rendez-vous, ou les créneaux sont complets.'));return;}
+    if(!confirm('Pré-attribution :\n\n'+res.join('\n')+'\n\nCes rendez-vous seront « proposés » : invisibles pour les tireurs tant que vous ne les validez pas. Continuer ?'))return;
+    $('app').innerHTML=loading('Enregistrement des propositions…');
+    run('saveSmrLot',KEY,out).then(function(r){SMR.data=r;SMR.cache={};PL.data=null;vSmr();}).catch(function(e){alert(e.message);vSmr();});
+  }).catch(function(e){if(b){b.disabled=false;b.textContent='✨ Pré-attribuer les créneaux';}alert(e.message);});}
+/* éditeur des créneaux proposés (page SMR) */
+function smrCrenLigne(c){return '<div class="drr smrcrl"><select class="cty">'+SMRT.map(function(x){return '<option value="'+x[0]+'"'+(c.type===x[0]?' selected':'')+'>'+x[1]+' '+x[2]+'</option>';}).join('')+'</select><input type="date" class="cdt" value="'+esc(c.date||'')+'"><input class="chh" placeholder="12h" value="'+esc(c.h||'')+'" style="max-width:80px"><input type="number" class="cpl" min="1" max="9" value="'+(c.places||1)+'" style="max-width:64px" title="places"><span class="mut sm">'+(c.date?esc(smrPris(c.type,c.date,c.h).map(function(x){return x.tireur;}).join(', ')):'')+'</span><button type="button" class="rx" title="Supprimer">✕</button></div>';}
 
 /* ================= COMPÉTITIONS : abréviations, liste des priorités, planning des épreuves imprimable ================= */
 var VILLES={'BARI':'BARI','SAMORIN':'SAMO','SAMSUN':'SAMS','BRATISLAVA':'BRAT','ANTONY':'ANT','LIMA':'LIMA','ETAMPES':'ETA','TAKAMATSU':'TAKA','HENIN BEAUMONT':'HEN','HAMMAMET':'HAM','TUNIS':'TUN','GOTEBORG':'GOT','BUDAPEST':'BUDA','PLOVDIV':'PLOV','DRESDE':'DRES','MURET':'MUR','VALENCE':'VAL','CABRIES':'CAB','SHANGHAI':'SHA','TBILISSI':'TBI','TBILISI':'TBI','ZAGREB':'ZAG','SAINT MAUR DES FOSSES':'StMAUR','FUJAIRAH':'FUJ','PARIS':'PAR','RAJGIR':'RAJ','BOURG LA REINE':'BLR','CALAIS':'CAL','LONDRES':'LON','BORDEAUX':'BDX','TURIN':'TUR','BRNO':'BRNO','ISTANBUL':'IST','AIX EN PROVENCE':'AIX','PRAGUE':'PRA','ANKARA':'ANK','MELUN':'MEL','PODGORICA':'POD','HONG KONG':'HK','NANTES':'NAN','NUREMBERG':'NUR','RIGA':'RIGA','BANGKOK':'BKK','MADRID':'MAD','LE CAIRE':'CAI','CAIRE':'CAI','FUKUOKA':'FUK','BUSAN':'BUS','PALMA':'PAL','LYON':'LYON','REIMS':'REIMS','MARSEILLE':'MAR','DORMAGEN':'DORM','HAGUENAU':'HAG','VARSOVIE':'VAR','POZNAN':'POZ','TAUBERBISCHOFSHEIM':'TBB','CHAMBERY':'CHAM','RIO DE JANEIRO':'RIO'};
