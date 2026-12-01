@@ -537,7 +537,7 @@ header h1{font-weight:800;letter-spacing:-.025em}
 header .k{color:#a9b8e0;letter-spacing:.12em}
 .hb button{background:rgba(255,255,255,.12);border:0;border-radius:12px;color:#fff;transition:background .15s}
 .hb button:hover{background:rgba(255,255,255,.22)}
-.ffe{background:#fff;border-radius:12px;padding:5px 8px;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+.ffe{background:none;padding:0;box-shadow:none}
 .nbadge{box-shadow:0 0 0 2px #0f2a6b}
 /* contenus */
 .card{border-radius:var(--r);box-shadow:var(--ombre);border:0}
@@ -566,7 +566,8 @@ input:focus,select:focus,textarea:focus{outline:0;box-shadow:0 0 0 2px var(--ffe
 /* ---------- Téléphone : barre flottante semi-transparente + Menu ---------- */
 @media (max-width:700px){
   header{padding:10px 14px 12px;align-items:center;gap:10px}
-  header .k,header .ffe,.hb #maj,#refresh,#compte,#logout{display:none!important}
+  header .k,.hb #maj,#refresh,#compte,#logout{display:none!important}
+  header .ffe{height:28px;margin-left:2px}
   header h1{font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   header small#sub{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11.5px}
   header>div:first-child{min-width:0;flex:1}
@@ -605,6 +606,35 @@ input:focus,select:focus,textarea:focus{outline:0;box-shadow:0 0 0 2px var(--ffe
 .mnu-a button{display:flex;align-items:center;gap:12px;border:0;background:none;font:inherit;font-size:15px;color:var(--ink);padding:12px 4px;cursor:pointer;border-radius:12px;text-align:left}
 .mnu-a button .ni{display:block;width:22px;height:22px;color:#5b6477}
 .mnu-a button[data-act="logout"]{color:#c4122f}.mnu-a button[data-act="logout"] .ni{color:#c4122f}
+
+/* ===== Styles au choix (Réglages › Style de l'appli) : A = Bleu nuit (par défaut), B = Bleu France, C = Graphite ===== */
+/* B · Bleu France : bleu FFE franc, touches de rouge, cartes à liseré */
+body.th-b{--nuit:#0a3d91;--ffe:#0a55c8;--acc:#0a55c8;--acc-bg:#e7efff;--bg:#f4f7fc}
+body.th-b header{background:linear-gradient(100deg,#0a3d91 0%,#0a55c8 100%)}
+body.th-b header::after{height:4px;background:linear-gradient(90deg,#0a55c8 0 33.3%,#fff 33.3% 66.6%,#e1252f 66.6%)}
+body.th-b .card{box-shadow:0 1px 2px rgba(10,61,145,.06),0 4px 14px rgba(10,61,145,.07);border-top:3px solid #0a55c8}
+body.th-b .modal>.card,body.th-b .mnu .card{border-top:0}
+body.th-b .sec{text-transform:uppercase;font-size:15px;letter-spacing:.06em;color:#0a3d91}
+body.th-b .sec::before{content:"";display:inline-block;width:4px;height:15px;background:#e1252f;border-radius:2px;margin-right:8px;vertical-align:-2px}
+body.th-b .chip.on,body.th-b .btn.pr{background:#0a55c8;box-shadow:0 4px 12px rgba(10,85,200,.25)}
+body.th-b .kpi .v{color:#0a3d91}
+@media (max-width:700px){body.th-b nav#nav>button.on{color:#fff;background:#0a55c8}body.th-b nav#nav>button.on .ni{color:#fff}}
+@media (min-width:1100px){body.th-b nav#nav>button.on{background:#0a55c8}}
+/* C · Graphite : en-tête noir, accent bleu électrique, barre du bas sombre */
+body.th-c{--nuit:#111318;--ffe:#2f6bff;--acc:#2f6bff;--acc-bg:#eaf0ff;--bg:#f2f3f5;--r:16px}
+body.th-c header{background:#111318;box-shadow:none}
+body.th-c header::after{height:2px;opacity:.9}
+body.th-c .card{box-shadow:none;border:1px solid #e3e5ea}
+body.th-c .chip{box-shadow:none;background:#e9eaee}
+body.th-c .chip.on,body.th-c .btn.pr{background:#111318;box-shadow:none}
+body.th-c .sec{font-weight:700;letter-spacing:-.01em}
+@media (max-width:700px){
+  body.th-c nav#nav{background:rgba(17,19,24,.82);box-shadow:0 10px 30px rgba(0,0,0,.35)}
+  body.th-c nav#nav>button{color:#a9adb8}body.th-c nav#nav>button.on{color:#fff;background:rgba(255,255,255,.12)}
+}
+@media (min-width:1100px){body.th-c nav#nav{background:#fff}body.th-c nav#nav>button.on{background:#111318;box-shadow:none}}
+.thg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 4px}.thg button{border:0;border-radius:14px;padding:8px 6px 10px;background:#f3f5fa;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--ink)}
+.thg button i{display:block;width:100%;height:28px;border-radius:8px}.thg button.on{box-shadow:0 0 0 2px var(--ffe)}
 </style>
 </head>
 <body>
@@ -616,6 +646,10 @@ input:focus,select:focus,textarea:focus{outline:0;box-shadow:0 0 0 2px var(--ffe
 <script>
 var KEY = (function(){var k=new URLSearchParams(location.search).get('k');if(k){try{localStorage.setItem('pfr_k',k);}catch(e){}try{history.replaceState(null,'',location.pathname+location.hash);}catch(e){}}return k||'';})(), D = null, VIEW = 'semaine', charts = [], SEM = {off:0,data:null}, RES = {cat:'M20 FH',vue:null,data:{},q:'',pole:false,sort:null,all:false};
 var VC=null;try{VC=JSON.parse(sessionStorage.getItem('pfr_vc')||'null');}catch(e){}
+/* style graphique choisi (A par défaut) */
+var THEMES=[['a','Bleu nuit','linear-gradient(120deg,#08143a,#1a4fb8)'],['b','Bleu France','linear-gradient(100deg,#0a3d91,#0a55c8)'],['c','Graphite','#111318']];
+function themeAppliquer(t){document.body.classList.remove('th-b','th-c');if(t==='b'||t==='c')document.body.classList.add('th-'+t);}
+try{themeAppliquer(localStorage.getItem('pfr_theme')||'a');}catch(e){}
 var KEYMEM=false;if(!KEY){try{KEY=localStorage.getItem('pfr_k')||'';KEYMEM=!!KEY;}catch(e){}}
 var $ = function (id) { return document.getElementById(id); };
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
@@ -793,12 +827,13 @@ function navPlus(){var u=D&&D.user||{},ini=String(u.nom||'?').split(/\s+/).map(f
   var act=[];if(!$('refresh').classList.contains('hide'))act.push(['refresh','Actualiser les données','refresh']);if(!$('cloche').classList.contains('hide'))act.push(['cloche','Notifications et réglages des alertes','cloche']);
   if(!$('compte').classList.contains('hide'))act.push(['compte','Mon accès (e-mail et mot de passe)','cle']);if(!$('logout').classList.contains('hide'))act.push(['logout','Se déconnecter','sortie']);
   $('modal').innerHTML='<div class="modal mnu" id="npm"><div class="card"><div class="mnu-grab"></div><div class="mnu-h"><div class="mnu-av">'+esc(ini)+'</div><div class="mnu-n"><b>'+esc(u.nom||'')+'</b><span>'+esc(u.role||'')+' · Pôle France Relève</span></div><button class="btn sm" id="npx">Fermer</button></div>'
-    +g+sub+(act.length?'<div class="mnu-t" style="margin-top:14px">Réglages</div><div class="mnu-a">'+act.map(function(a){return '<button data-act="'+a[0]+'">'+navIco(a[2])+'<span>'+esc(a[1])+'</span></button>';}).join('')+'</div>':'')+'</div></div>';
+    +g+sub+'<div class="mnu-t" style="margin-top:14px">Réglages</div><div class="mnu-s"><div class="mut sm">Style de l\'appli</div><div class="thg">'+THEMES.map(function(t){var cur=(function(){try{return localStorage.getItem('pfr_theme')||'a';}catch(e){return 'a';}})();return '<button data-th="'+t[0]+'"'+(cur===t[0]?' class="on"':'')+'><i style="background:'+t[2]+'"></i>'+t[1]+'</button>';}).join('')+'</div></div>'+(act.length?'<div class="mnu-a">'+act.map(function(a){return '<button data-act="'+a[0]+'">'+navIco(a[2])+'<span>'+esc(a[1])+'</span></button>';}).join('')+'</div>':'')+'</div></div>';
   function fermer(){$('modal').innerHTML='';}
   $('npx').onclick=fermer;$('npm').onclick=function(e){if(e.target.id==='npm')fermer();};
   [].forEach.call($('npm').querySelectorAll('[data-go]'),function(b){b.onclick=function(){var v=b.dataset.go;fermer();if(GRP[v])v=SUBV[v]||GRP[v][0][0];VIEW=v;render();};});
-  [].forEach.call($('npm').querySelectorAll('[data-act]'),function(b){b.onclick=function(){fermer();$(b.dataset.act).click();};});}
-var GRP={gcal:[['semaine','Semaine'],['seances','Séances'],['calendrier','Mois'],['annuel','Année'],['priorites','Compétitions'],['saison','Bilan saison']],gind:[['lecons','Leçons'],['dispos','Dispos'],['suivi','Suivi des leçons'],['smr','Suivi médical']],gtir:[['tireurs','Fiches'],['wellness','Wellness'],['charge','Charge'],['muscu','Muscu'],['saisie','Saisie']],
+  [].forEach.call($('npm').querySelectorAll('[data-act]'),function(b){b.onclick=function(){fermer();$(b.dataset.act).click();};});
+  [].forEach.call($('npm').querySelectorAll('[data-th]'),function(b){b.onclick=function(){try{localStorage.setItem('pfr_theme',b.dataset.th);}catch(e){}themeAppliquer(b.dataset.th);[].forEach.call($('npm').querySelectorAll('[data-th]'),function(x){x.classList.toggle('on',x===b);});};});}
+var GRP={gcal:[['semaine','Semaine'],['calendrier','Mois'],['annuel','Année'],['priorites','Compétitions'],['saison','Bilan saison']],gind:[['lecons','Leçons'],['dispos','Dispos'],['suivi','Suivi des leçons'],['smr','Suivi médical']],gtir:[['tireurs','Fiches'],['wellness','Wellness'],['charge','Charge'],['muscu','Muscu'],['saisie','Saisie']],
   ggest:[['budget','Budget'],['materiel','Matériel'],['imprimables','Imprimables']],gadm:[['connexions','Suivi appli'],['droits','Accès et droits']],gsai:[['wellnessT','Wellness du matin'],['rpe','RPE de séance']]},SUBV={};
 function grpDe(v){for(var g in GRP){if(GRP[g].some(function(x){return x[0]===v;})&&document.querySelector('#nav [data-v="'+g+'"]'))return g;}return null;}
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-sv]');if(b){VIEW=b.dataset.sv;render();}});
@@ -1566,8 +1601,8 @@ function vPresences(){
   run('getPresences',KEY).then(function(l){
     var cols=['Présent','Retard','Écourté','Adapté blessure','Absent','Absent justifié','Absent non justifié'].filter(function(c){return c.indexOf('Absent ')<0||l.some(function(o){return o[c];});});
     l.sort(function(a,b){return String(a.tireur).localeCompare(String(b.tireur));});
-    var h='<button class="back" id="back">← Séances</button><div class="card"><h3>Suivi des présences · séances collectives</h3>'+(l.length?'<div style="overflow:auto"><table><tr><th>Tireur</th><th class="num">Séances</th>'+cols.map(function(c){return '<th class="num">'+c+'</th>';}).join('')+'<th class="num">Retard cumulé</th><th class="num">Assiduité</th></tr>'+l.map(function(o){var pres=(o['Présent']||0)+(o['Retard']||0)+(o['Écourté']||0)+(o['Adapté blessure']||0),pct=o.total?Math.round(pres*100/o.total):0;return '<tr><td><b>'+lienT(o.tireur)+'</b></td><td class="num">'+o.total+'</td>'+cols.map(function(c){return '<td class="num">'+(o[c]||'')+'</td>';}).join('')+'<td class="num">'+(o.retardMin?o.retardMin+' min':'')+'</td><td class="num"><span class="pill '+(pct>=90?'p-ok':pct>=75?'p-warn':'p-bad')+'">'+pct+' %</span></td></tr>';}).join('')+'</table></div>':'<div class="empty">Aucun appel enregistré pour l\'instant. Les présences apparaîtront ici dès les premiers appels faits depuis l\'onglet Séances.</div>')+'<div class="mut sm" style="margin-top:8px">Assiduité = présent, en retard, écourté ou adapté, rapporté au nombre de séances pointées.</div></div>';
-    $('app').innerHTML=h;$('back').onclick=function(){vSeances();};
+    var h='<button class="back" id="back">← Retour</button><div class="card"><h3>Suivi des présences · séances collectives</h3>'+(l.length?'<div style="overflow:auto"><table><tr><th>Tireur</th><th class="num">Séances</th>'+cols.map(function(c){return '<th class="num">'+c+'</th>';}).join('')+'<th class="num">Retard cumulé</th><th class="num">Assiduité</th></tr>'+l.map(function(o){var pres=(o['Présent']||0)+(o['Retard']||0)+(o['Écourté']||0)+(o['Adapté blessure']||0),pct=o.total?Math.round(pres*100/o.total):0;return '<tr><td><b>'+lienT(o.tireur)+'</b></td><td class="num">'+o.total+'</td>'+cols.map(function(c){return '<td class="num">'+(o[c]||'')+'</td>';}).join('')+'<td class="num">'+(o.retardMin?o.retardMin+' min':'')+'</td><td class="num"><span class="pill '+(pct>=90?'p-ok':pct>=75?'p-warn':'p-bad')+'">'+pct+' %</span></td></tr>';}).join('')+'</table></div>':'<div class="empty">Aucun appel enregistré pour l\'instant. Les présences apparaîtront ici dès les premiers appels faits depuis l\'onglet Séances.</div>')+'<div class="mut sm" style="margin-top:8px">Assiduité = présent, en retard, écourté ou adapté, rapporté au nombre de séances pointées.</div></div>';
+    $('app').innerHTML=h;$('back').onclick=function(){render();};
   }).catch(function(e){$('app').textContent=e.message;});
 }
 
@@ -1797,7 +1832,7 @@ function vJour(){
   if(!c||Date.now()-c.t>60000)jourData(off,function(){if(VIEW==='jour'&&!$('modal').innerHTML&&JOUR.d===dj)vJour();});
   var s=r?r.semaine:(off===0?D.semaine:null),j=s&&s.jours.filter(function(x){return x.date===dj;})[0];
   var faites=r?r.seances.filter(function(x){return x.date===dj;}):[],now=new Date(),nm=now.getHours()*60+now.getMinutes();
-  var d=cDate(dj),h='<div class="row sp wrap" style="margin-bottom:10px;gap:8px"><div class="row" style="gap:6px;align-items:center"><button class="btn sm jnav" id="jPrev" aria-label="Jour précédent">‹</button><div style="min-width:170px;text-align:center"><div class="mut sm" style="text-transform:uppercase;letter-spacing:.1em;font-weight:800">'+(estAuj?'Aujourd\'hui':dj===cIso(cAdd(new Date(),1))?'Demain':dj===cIso(cAdd(new Date(),-1))?'Hier':'&nbsp;')+'</div><h2 style="margin:2px 0 0">'+['Dimanche','Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi'][d.getDay()]+' '+d.getDate()+' '+MOIS[d.getMonth()]+'</h2><div class="mut sm" style="font-weight:700;color:var(--acc,#0a5bc4)">Semaine '+isoW(d)+'</div></div><button class="btn sm jnav" id="jNext" aria-label="Jour suivant">›</button>'+(estAuj?'':'<button class="btn sm" id="jAuj">Aujourd\'hui</button>')+'</div><button class="btn sm" id="jNew">+ Séance hors planning</button></div>';
+  var d=cDate(dj),h='<div class="row sp wrap" style="margin-bottom:10px;gap:8px"><div class="row" style="gap:6px;align-items:center"><button class="btn sm jnav" id="jPrev" aria-label="Jour précédent">‹</button><div style="min-width:170px;text-align:center"><div class="mut sm" style="text-transform:uppercase;letter-spacing:.1em;font-weight:800">'+(estAuj?'Aujourd\'hui':dj===cIso(cAdd(new Date(),1))?'Demain':dj===cIso(cAdd(new Date(),-1))?'Hier':'&nbsp;')+'</div><h2 style="margin:2px 0 0">'+['Dimanche','Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi'][d.getDay()]+' '+d.getDate()+' '+MOIS[d.getMonth()]+'</h2><div class="mut sm" style="font-weight:700;color:var(--acc,#0a5bc4)">Semaine '+isoW(d)+'</div></div><button class="btn sm jnav" id="jNext" aria-label="Jour suivant">›</button>'+(estAuj?'':'<button class="btn sm" id="jAuj">Aujourd\'hui</button>')+'</div><button class="btn sm" id="jNew">+ Séance hors planning</button><button class="btn sm" id="jPres">📋 Suivi des présences</button></div>';
   if(estAuj)h+='<button class="bigbtn" id="jSc" style="background:#c8102e;margin-bottom:8px">⚔ Score <span style="font-weight:600;font-size:13px;opacity:.85">un match, une rotation, la séance d\'assauts du jour</span></button>';
   h+='<button class="bigbtn" id="jMic">🎤 Mémo vocal <span style="font-weight:600;font-size:13px;opacity:.8">score · absence · rdv · examen · tâche · note</span></button>';
   if(j&&j.evt)h+='<div class="evt" style="margin-top:10px">'+evtHtml(j.evt)+'</div>';
@@ -1837,6 +1872,7 @@ function vJour(){
   $('jNext').onclick=function(){JOUR.d=cIso(cAdd(cDate(dj),1));vJour();};
   if($('jAuj'))$('jAuj').onclick=function(){JOUR.d=td;vJour();};
   $('jMic').onclick=memoVocalUI;if($('jSc'))$('jSc').onclick=scoreDirect;
+  if($('jPres'))$('jPres').onclick=vPresences;
   $('jNew').onclick=function(){openSeance(null,{date:dj,h:estAuj?tfmt(Math.round(nm/15)*15):'17h',type:'Assauts',lieu:'Salle d\'armes'});};
   function seanceDe(id){var x=(JOUR.c||{})[off];return x?x.r.seances.filter(function(f){return f.id===id;})[0]:null;}
   [].forEach.call(document.querySelectorAll('[data-jopen]'),function(b){b.onclick=function(){var p=JSON.parse(b.dataset.jopen);openSeance(seanceDe(p.id),p);};});
@@ -3645,7 +3681,7 @@ function routeHash(){var h0=location.hash;if(/^#go:/.test(h0)){history.replaceSt
   if(!D||!D.user)return;var h=location.hash,r=D.user.role,v=null;
   if(r==='Tireur')v=h==='#competitions'?'compets':h==='#wellness'&&WELLNESS_T?'wellnessT':h==='#dispos'?'dispos':h==='#rpe'?'rpe':h==='#semaine'?'semaine':h==='#resultats'?'resultats':null;
   else if(r==='Coach')v=h==='#dispos'?'dispos':h==='#suivi'?'suivi':h==='#semaine'?'semaine':null;
-  else v=h==='#jour'?'jour':h==='#charge'?'charge':h==='#suivi-appli'?'connexions':h==='#droits'&&D.user.admin?'droits':h==='#wellness'?'saisie':h==='#semaine'?'semaine':h==='#dispos'?'dispos':h==='#seances'||h==='#appel'?'seances':null;
+  else v=h==='#jour'?'jour':h==='#charge'?'charge':h==='#suivi-appli'?'connexions':h==='#droits'&&D.user.admin?'droits':h==='#wellness'?'saisie':h==='#semaine'?'semaine':h==='#dispos'?'dispos':h==='#seances'||h==='#appel'?'jour':null;
   if(v&&v!==VIEW){VIEW=v;[].forEach.call(document.querySelectorAll('nav button'),function(b){b.classList.toggle('on',b.dataset.v===v);});render();scrollTo(0,0);}}
 window.addEventListener('hashchange',routeHash);if(/^#go:/.test(location.hash))setTimeout(routeHash,300);
 if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',function(e){var m=e.data||{};if(m.type==='ouvrir'){if(m.id)luNL([String(m.id)]);if(m.lien){if(location.hash===m.lien)routeHash();else location.hash=m.lien;}}});
