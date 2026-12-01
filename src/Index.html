@@ -6,6 +6,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>/* si la bibliothèque des graphiques n'a pas pu se charger (réseau), les pages s'affichent sans graphique au lieu de planter */
+if(typeof Chart==='undefined'){window.Chart=function(){return {destroy:function(){},update:function(){},resize:function(){},data:{labels:[],datasets:[]},options:{}};};window.CHART_ABSENT=true;}</script>
 <style>
 :root{--bg:#f2f4f8;--card:#fff;--ink:#0f1b3d;--ink2:#0a5bc4;--red:#c4122f;--red2:#b42318;--mut:#5c6474;--line:#e3e6ee;--acc:#0a5bc4;--acc-bg:#e8edfb;--ok:#1f8a4c;--ok-bg:#e2f4ea;--warn:#c46a00;--warn-bg:#fdf0d9;--bad:#b42318;--bad-bg:#fde8e6;--gold:#b7891b;--gold-bg:#fbf1d6;--r:14px}
 *{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
@@ -93,8 +95,8 @@ details.ppd>summary{cursor:pointer;list-style:none}details.ppd>summary::-webkit-
 .rt th{position:sticky;top:0;background:#fff;z-index:2;cursor:pointer;white-space:pre-line;vertical-align:bottom;min-width:44px;text-align:center;border-bottom:2px solid var(--ink)}
 .rt th.g{top:0}.rt td{text-align:center;white-space:nowrap;padding:5px 6px}
 .rt td.id,.rt th.id{text-align:left;position:sticky;left:0;background:#fff;z-index:1}.rt th.id{z-index:3}
-.rt tr.pole td{background:#f3f6ff}.rt tr.pole td.id{background:#e8edfb;font-weight:700}
-.rt td.yr,.rt th.yr{position:sticky;left:var(--idw,160px);background:#fff;z-index:1;box-shadow:2px 0 0 var(--line)}.rt th.yr{z-index:3}.rt tr.pole td.yr{background:#f3f6ff}
+.rt tr.pole td.id{font-weight:700}
+.rt td.yr,.rt th.yr{position:sticky;left:var(--idw,160px);background:#fff;z-index:1;box-shadow:2px 0 0 var(--line)}.rt th.yr{z-index:3}
 .c1{background:#f6d365!important;font-weight:800}.c2{background:#dfe6ee!important;font-weight:700}.c3{background:#f0c9a5!important;font-weight:700}.c8{background:#d7f0e0!important}.c16{background:#eaf6ee!important}.c32{background:#eef2fb!important}
 .up{color:var(--ok);font-weight:700}.dn{color:var(--bad);font-weight:700}
 /* séances */
@@ -168,7 +170,7 @@ a.nm{color:var(--ink);text-decoration:underline}
   .imp{font-size:9px}.imp .ch th.v{height:70px}
   .tip{left:3vw!important;right:3vw;width:auto!important;max-width:none;top:auto!important;bottom:10px;max-height:62vh}
 }
-.rt table.selt tr.pole td.id{font-weight:400}
+
 .rt td.hasp{cursor:help}.rt td.hasp:hover{outline:2px solid #0a5bc4;outline-offset:-2px}
 .prio{display:inline-block;min-width:26px;text-align:center;border-radius:6px;font-weight:800;padding:2px 6px;font-size:12px}.prio-A{background:#c4122f;color:#fff}.prio-B{background:#d98b00;color:#fff}.prio-C{background:#0a5bc4;color:#fff}.prio-D{background:#c9d3ee;color:#0f1b3d}.prio-x{background:#eef0f4;color:#9aa1ad}
 .ppb{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff}.ppb pre{white-space:pre-wrap;font:12px/1.45 Inter,system-ui,sans-serif;margin:8px 0 0;border-top:1px dashed var(--line);padding-top:8px}
@@ -191,7 +193,7 @@ a.nm{color:var(--ink);text-decoration:underline}
 .imp .gh th{color:#fff;font-weight:800;font-size:11px;padding:4px}.imp .g-id{background:#3d4a5c}.imp .g-sel{background:#7a1f1f}.imp .g-nat{background:#2f3e4e}
 .imp .ch th{background:#eef1f6;font-size:9px;font-weight:700;vertical-align:bottom}.imp .ch th.v{writing-mode:vertical-rl;transform:rotate(180deg);height:86px;padding:4px 1px;white-space:pre-line;line-height:1.05}
 .imp .gs{border-left:2px solid #0f1b3d}.imp td.ip{background:#fbeff0;font-weight:700}.imp td.it{background:#f6d9dd;font-weight:800}
-.imp tr.r1 td.idc{background:#eaf1fb}.imp tr.r2 td.idc{background:#d3e2f6}.imp tr.r15 td.idc{background:#fbe3ee}.imp tr.pl td.idc{font-weight:800}.imp tr:hover td{filter:brightness(.97)}
+.imp tr.pl td.idc{font-weight:700}.imp tr:hover td{filter:brightness(.97)}
 .imp-n{font-size:10px;color:var(--mut);margin-top:6px;font-style:italic}
 .pla{border-collapse:collapse;font-size:9px;width:100%;table-layout:fixed;background:#fff;min-width:1500px}.pla th,.pla td{border:1px solid #dde2ea;padding:1px 2px;height:15px;overflow:hidden;line-height:1.1}
 .pla .mh{background:#0f1b3d;color:#fff;font-size:10px;font-weight:800}.pla .sh{background:#eef1f6;font-size:8px;color:#5c6474}.pla .ms{border-left:2px solid #0f1b3d}
@@ -434,18 +436,33 @@ nav button{display:inline-flex;align-items:center;gap:8px}
   body:not(.nav1) #stabs .stabs{display:none}
   main{max-width:1400px}
 }
+#burger,#navfond{display:none}
 @media (max-width:700px){
-  nav#nav{position:fixed;top:auto;bottom:0;left:0;right:0;z-index:40;display:flex;justify-content:space-around;gap:0;padding:4px 4px calc(4px + env(safe-area-inset-bottom));overflow:visible;border-top:.5px solid rgba(0,0,0,.14);border-bottom:0;scroll-snap-type:none}
+  /* Téléphone : menu ☰ en haut à gauche, volet latéral (plus de barre en bas) */
+  header{position:sticky;top:0;z-index:40;align-items:center;padding:8px 12px;gap:10px}
+  @supports(top:env(safe-area-inset-top)){header{top:env(safe-area-inset-top)}}
+  header .k,header .ffe,.hb #maj{display:none}
+  header h1{font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  header small#sub{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11.5px}
+  .hb{flex-wrap:nowrap;max-width:none;align-items:center}
+  #burger{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:40px;height:40px;border:0;border-radius:11px;background:rgba(255,255,255,.14);color:#fff;cursor:pointer;padding:0}
+  #burger svg{width:22px;height:22px}
+  body.nav1 #burger{display:none}
+  nav#nav{position:fixed;top:0;bottom:0;left:0;right:auto;width:min(84vw,300px);z-index:60;display:flex;flex-direction:column;align-items:stretch;gap:2px;padding:calc(16px + env(safe-area-inset-top,0px)) 12px calc(20px + env(safe-area-inset-bottom,0px));overflow-x:hidden;overflow-y:auto;background:#fff;border:0;box-shadow:0 0 40px rgba(0,0,0,.28);transform:translateX(-105%);transition:transform .22s ease;scroll-snap-type:none}
+  body.navo nav#nav{transform:none}
   nav#nav.hide{display:none}
-  nav#nav>button{flex:1 1 0;min-width:0;flex-direction:column;gap:2px;padding:6px 2px 4px;border-radius:10px;font-size:10.5px;font-weight:500;color:#6e6e73;background:none}
-  nav#nav>button .ni{display:block;width:23px;height:23px}
-  nav#nav>button .nl{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  nav#nav>button.on{background:none;color:#0a5bc4}
-  nav#nav>button.nx{display:none}
-  nav#nav .nplus{display:flex}
-  body.nav1 nav#nav{display:none}
-  main{padding-bottom:calc(86px + env(safe-area-inset-bottom))}
-  .tip{bottom:calc(80px + env(safe-area-inset-bottom,0px))}
+  nav#nav::before{content:"PFR · Fleuret H";display:block;font-weight:800;font-size:15px;color:#0d1b3e;padding:4px 12px 14px;border-bottom:.5px solid rgba(0,0,0,.08);margin-bottom:8px}
+  nav#nav>button{border-radius:10px;padding:11px 12px;font-size:15px;color:#3a3a3f;justify-content:flex-start;background:none}
+  nav#nav>button .ni{display:block;color:#6e6e73;width:20px;height:20px}
+  nav#nav>button.on{background:#0d1b3e;color:#fff}nav#nav>button.on .ni{color:#fff}
+  nav#nav>button.on[data-v^="g"]{background:#f2f2f5;color:#0d1b3e}nav#nav>button.on[data-v^="g"] .ni{color:#0d1b3e}
+  nav#nav .nsub.open{display:flex;flex-direction:column;gap:1px;margin:2px 0 6px 22px;padding-left:10px;border-left:2px solid #e5e5ea}
+  nav#nav .nsub button{justify-content:flex-start;border-radius:8px;padding:9px 10px;font-size:14px;font-weight:500;color:#555;background:none}
+  nav#nav .nsub button.on{color:#0a5bc4;background:#eaf2fd;font-weight:600}
+  nav#nav .nplus{display:none}
+  body.navo #navfond{display:block;position:fixed;inset:0;z-index:55;background:rgba(10,15,30,.38)}
+  body.navo{overflow:hidden}
+  #vcbar{position:static}
 }
 .modal.sheet{align-items:flex-end;padding:0}.modal.sheet .card{min-height:0!important;margin:auto auto 0}
 .sheet .card{width:100%;max-width:560px;border-radius:18px 18px 0 0;padding-bottom:calc(18px + env(safe-area-inset-bottom))}
@@ -493,9 +510,9 @@ nav button{display:inline-flex;align-items:center;gap:8px}
 </style>
 </head>
 <body>
-<header><div><div class="k">Pôle France Relève · Châtenay-Malabry</div><h1 id="titre">France Fleuret Hommes</h1><small id="sub"></small></div><div class="hb"><small id="maj"></small><button id="refresh" class="hide" title="Recharger les données">↻<span class="lbl"> Actualiser</span></button><button id="compte" class="hide" title="Choisir mon e-mail et mon mot de passe">🔑</button><button id="cloche" class="hide" title="Notifications">🔔</button><button id="logout" class="hide" title="Déconnexion">⏻<span class="lbl"> Déconnexion</span></button><img class="ffe" src="https://www.ffescrime.fr/wp-content/uploads/2026/10/logo-escrime-ffe.png" alt="Fédération Française d'Escrime"></div></header>
+<header><button id="burger" aria-label="Menu" title="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><div><div class="k">Pôle France Relève · Châtenay-Malabry</div><h1 id="titre">France Fleuret Hommes</h1><small id="sub"></small></div><div class="hb"><small id="maj"></small><button id="refresh" class="hide" title="Recharger les données">↻<span class="lbl"> Actualiser</span></button><button id="compte" class="hide" title="Choisir mon e-mail et mon mot de passe">🔑</button><button id="cloche" class="hide" title="Notifications">🔔</button><button id="logout" class="hide" title="Déconnexion">⏻<span class="lbl"> Déconnexion</span></button><img class="ffe" src="https://www.ffescrime.fr/wp-content/uploads/2026/10/logo-escrime-ffe.png" alt="Fédération Française d'Escrime"></div></header>
 <nav id="nav" class="hide"></nav>
-<main><div id="vcbar" class="hide"></div><div id="stabs"></div><div id="load"><span class="spin"></span>Chargement…</div><div id="nlues"></div><div id="app"></div></main>
+<main><div id="navfond"></div><div id="vcbar" class="hide"></div><div id="stabs"></div><div id="load"><span class="spin"></span>Chargement…</div><div id="nlues"></div><div id="app"></div></main>
 <div id="print"></div>
 <div id="modal"></div>
 <script>
@@ -622,7 +639,7 @@ function boot(d){
     vcBandeau(d);
     navConstruire(tabs);
     $('nav').classList.remove('hide');
-    $('nav').onclick=function(e){var bt=e.target.closest&&e.target.closest('[data-v],[data-plus]');if(!bt)return;if(bt.dataset.plus){navPlus();return;}var v=bt.dataset.v;e={target:bt};if(v){if(GRP[v])v=SUBV[v]||GRP[v][0][0];VIEW=v;render();try{e.target.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'});}catch(x){}}};
+    $('nav').onclick=function(e){var bt=e.target.closest&&e.target.closest('[data-v],[data-plus],[data-sv]');if(!bt)return;if(!bt.dataset.plus)navOuvrir(false);if(bt.dataset.sv)return;if(bt.dataset.plus){navPlus();return;}var v=bt.dataset.v;e={target:bt};if(v){if(GRP[v])v=SUBV[v]||GRP[v][0][0];VIEW=v;render();try{e.target.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'});}catch(x){}}};
     render();
 }
 $('refresh').onclick=function(){$('app').innerHTML=loading('Actualisation…');run('rafraichir',KEY).then(function(d){D=d;cacheD(d);SEM.data=null;CAL.data=null;$('maj').textContent='Données du '+d.maj;render();});};
@@ -653,6 +670,10 @@ function navBtn(v,l,nx){return '<button data-v="'+v+'"'+(nx?' class="nx"':'')+'>
 function navConstruire(tabs){var plus=tabs.length>5;
   $('nav').innerHTML=tabs.map(function(t,i){return navBtn(t[0],t[1],plus&&i>=4);}).join('')+(plus?'<button class="nplus" data-plus="1">'+navIco('plus')+'<span class="nl">Plus</span></button>':'');
   document.body.classList.toggle('nav1',tabs.length<2);}
+function navOuvrir(o){document.body.classList.toggle('navo',o);}
+$('burger').onclick=function(){navOuvrir(!document.body.classList.contains('navo'));};
+$('navfond').onclick=function(){navOuvrir(false);};
+document.addEventListener('keydown',function(e){if(e.key==='Escape')navOuvrir(false);});
 function navPlus(){var L=[].slice.call($('nav').querySelectorAll('button.nx'));
   $('modal').innerHTML='<div class="modal sheet" id="npm"><div class="card"><div class="row" style="justify-content:space-between;align-items:center"><h3 style="margin:0">Toutes les vues</h3><button class="btn ghost sm" id="npx">Fermer</button></div><div class="npg">'+L.map(function(b){return '<button data-go="'+b.dataset.v+'"'+(b.classList.contains('on')?' class="on"':'')+'>'+navIco(b.dataset.v)+'<span>'+b.querySelector('.nl').textContent+'</span></button>';}).join('')+'</div></div></div>';
   $('npx').onclick=function(){$('modal').innerHTML='';};$('npm').onclick=function(e){if(e.target.id==='npm')$('modal').innerHTML='';};
@@ -3084,7 +3105,7 @@ function cellCls(head,val){
 }
 var IMPV='Sélectif + nationaux',IMP={};
 function imprHtml(t,forPrint){
-  var pole={};((RES.data[RES.cat]||{}).pole||[]).forEach(function(k){pole[k]=1;});
+  var pole=poleMap(RES.data[RES.cat]);
   var q=forPrint?'':norm(RES.q),colG=[];t.groupes.forEach(function(g){for(var j=g.start;j<g.start+g.span;j++)colG[j]=g;});
   function gc(l){return /s.lectif/i.test(l)?'g-sel':/identit/i.test(l)?'g-id':'g-nat';}
   var x='<table class="imp"><thead><tr class="gh">'+t.groupes.map(function(g){return '<th class="'+gc(g.label)+(g.start?' gs':'')+'" colspan="'+g.span+'">'+esc(g.label)+'</th>';}).join('')+'</tr><tr class="ch">'+t.heads.map(function(hd,j){var st=colG[j]&&colG[j].start===j&&j?' gs':'';return '<th class="'+(j>=7?'v':'')+st+'">'+esc(hd)+'</th>';}).join('')+'</tr></thead><tbody>';
@@ -3104,10 +3125,12 @@ function drawImpr(){
   if(!t.rows.length){$('rt').innerHTML='<div class="empty">Pas de tableau imprimable pour cette catégorie dans le fichier résultats.</div>';return;}
   $('rt').innerHTML=imprHtml(t,false);
 }
+/* Tireurs du pôle ET partenaires : seuls eux sont en gras, dans toutes les vues (aucune couleur de fond) */
+function poleMap(d){var f=rpPole(d||{}),m={};(d&&d.lignes||[]).forEach(function(r){if(f(r))m[norm(r[2]+' '+r[3])]=1;});return m;}
 function drawResTable(){
   if(RES.vue===IMPV){drawImpr();return;}
   if(RES.vue===SELV){drawSel();return;}
-  var d=RES.data[RES.cat],cols=resCols(d),q=norm(RES.q),pole={};(d.pole||[]).forEach(function(k){pole[k]=1;});
+  var d=RES.data[RES.cat],cols=resCols(d),q=norm(RES.q),pole=poleMap(d);
   var hd={};cols.forEach(function(c){var t=d.titres[c]||'';if(/Pts|Points|Total|Clt|Évol/i.test(t))return;var x=hdrDate(t)||hdrDate(d.sous&&d.sous[c]);if(x)hd[c]=x;});
   var rows=d.lignes.filter(function(r){var k=norm(r[2]+' '+r[3]);if(RES.pole&&!pole[k])return false;if(q&&norm(r.join(' ')).indexOf(q)<0)return false;return true;});
   var sc=RES.sort;
@@ -3117,7 +3140,7 @@ function drawResTable(){
   function th(c,cls){var t=d.titres[c]||'',s=d.sous&&d.sous[c]?d.sous[c]:'';var lab=(s&&s!==t?s+'\n':'')+t;return '<th class="'+(cls||'')+'" data-s="'+c+'">'+esc(lab)+(sc.c===c?(sc.dir>0?' ▲':' ▼'):'')+'</th>';}
   var h='<table><thead><tr>'+th(0)+'<th class="id" data-s="2">Tireur</th>'+th(4,'yr')+th(6,'mobh')+cols.map(function(c){return th(c);}).join('')+'</tr></thead><tbody>';
   rows.slice(0,max).forEach(function(r){var k=norm(r[2]+' '+r[3]);
-    h+='<tr class="'+(pole[k]?'pole':'')+'" data-n="'+esc(r[2]+' '+r[3])+'"><td>'+esc(r[0])+'</td><td class="id"><b>'+esc(r[2])+'</b> '+esc(r[3])+'</td><td class="yr">'+esc(r[4])+'</td><td class="sm mobh" style="max-width:150px;overflow:hidden;text-overflow:ellipsis">'+esc(r[6])+'</td>'+cols.map(function(c){var v=r[c]==null?'':r[c],cl=cellCls(d.titres[c]+' '+(d.sous&&d.sous[c]||''),v);if(hd[c]&&v!=='')return '<td class="'+cl+' hasp" data-d="'+hd[c]+'" data-h="'+esc(d.titres[c]+' '+(d.sous&&d.sous[c]||''))+'">'+esc(v)+'</td>';return '<td class="'+cl+'">'+esc(v)+'</td>';}).join('')+'</tr>';});
+    h+='<tr class="'+(pole[k]?'pole':'')+'" data-n="'+esc(r[2]+' '+r[3])+'"><td>'+esc(r[0])+'</td><td class="id">'+esc(r[2])+' '+esc(r[3])+'</td><td class="yr">'+esc(r[4])+'</td><td class="sm mobh" style="max-width:150px;overflow:hidden;text-overflow:ellipsis">'+esc(r[6])+'</td>'+cols.map(function(c){var v=r[c]==null?'':r[c],cl=cellCls(d.titres[c]+' '+(d.sous&&d.sous[c]||''),v);if(hd[c]&&v!=='')return '<td class="'+cl+' hasp" data-d="'+hd[c]+'" data-h="'+esc(d.titres[c]+' '+(d.sous&&d.sous[c]||''))+'">'+esc(v)+'</td>';return '<td class="'+cl+'">'+esc(v)+'</td>';}).join('')+'</tr>';});
   h+='</tbody></table>'+(rows.length>max?'<div style="padding:10px" id="rMore"><button class="btn sm" id="rAll">Afficher les '+rows.length+' tireurs</button></div>':'');
   $('rt').innerHTML=h;fixYr();
   [].forEach.call($('rt').querySelectorAll('th[data-s]'),function(t){t.onclick=function(){var c=Number(t.dataset.s);RES.sort={c:c,dir:(RES.sort&&RES.sort.c===c)?-RES.sort.dir:1};drawResTable();};});
@@ -3136,7 +3159,7 @@ function selCourt(n){var p=String(n).trim().split(/\s+/);return p.length>1?p[0]+
 function drawSel(keep){
   var d=RES.data[RES.cat],s=SEL[RES.cat];
   if(!s){$('rt').innerHTML=loading('Lecture des sélections…');run('getSelection',KEY,RES.cat).then(function(r){SEL[RES.cat]=r;drawSel();}).catch(function(e){$('rt').textContent=e.message;});return;}
-  var pole={};(d.pole||[]).forEach(function(k){pole[k]=1;});
+  var pole=poleMap(d);
   var cs=null,cn=null,ce=null,c0=String(RES.cat).split(' ')[0];
   Object.keys(d.titres).forEach(function(c){var t=String(d.titres[c]);if(cs==null&&/Clt sélectif/i.test(t))cs=Number(c);});
   var cl=resVues(d)['Classement sélectif']||[];cl.forEach(function(c){var t=String(d.titres[c]);if(cn==null&&/^Clt/i.test(t)&&t.indexOf(c0)>=0&&!/sans/i.test(t))cn=c;if(ce==null&&/^Clt/i.test(t)&&t.indexOf(c0)>=0&&/sans/i.test(t))ce=c;});
@@ -3175,12 +3198,12 @@ function drawSel(keep){
   function sth(id,lab,cls){return '<th'+(cls?' class="'+cls+'"':'')+' data-sk="'+id+'" style="cursor:pointer">'+esc(lab)+ar(id)+'</th>';}
   var h='<div class="row wrap" style="margin-bottom:8px;gap:8px">'+P.map(function(p){return '<span class="pill '+(p.nom===me?'p-ok':'p-acc')+'">'+esc(selCourt(p.nom))+(p.officiel?' (sélectionneur)':'')+' : '+lst(p.nom).length+'</span>';}).join('')+'<span class="mut sm">Trier :</span>'+
     (peut?[['moi','ma liste']]:[]).concat([['cons','consensus'],['clt','classement sélectif']]).map(function(o){return '<button class="chip'+(!SK&&mode===o[0]?' on':'')+'" data-t="'+o[0]+'">'+o[1]+'</button>';}).join('')+'<span class="mut sm">ou clic sur un en-tête de colonne</span></div>'+
-    '<div class="row wrap" style="margin-bottom:8px;gap:8px"><span class="mut sm">Comparer :</span><button class="chip" data-cm="all">Tout cocher</button><button class="chip" data-cm="none">Tout décocher</button><button class="chip'+(only?' on':'')+'" data-cm="only">'+(only?'Afficher tout le monde':'Afficher seulement les cochés')+' ('+ncm+')</button><span class="mut sm">cases à gauche des noms</span></div>';
+    '<div class="row wrap" style="margin-bottom:8px;gap:8px"><span class="mut sm">Comparer :</span><button class="chip" data-cm="all">Tout cocher</button><button class="chip" data-cm="none">Tout décocher</button><button class="chip'+(only?' on':'')+'" data-cm="only">'+(only?'Afficher tout le monde':'Afficher seulement les cochés')+' ('+ncm+')</button><span class="mut sm">cases à gauche des noms</span>'+(s.staff?'<button class="chip" id="selRaz" style="margin-left:auto;border-color:#c0392b;color:#c0392b">Nouvelle sélection…</button>':'')+'</div>';
   if(!P.length)h+='<div class="mut sm" style="margin-bottom:6px">Aucun groupe de sélection défini pour '+esc(RES.cat)+' (colonne G de l\'onglet Accès).</div>';
   else if(!peut)h+='<div class="mut sm" style="margin-bottom:6px">Lecture seule : tu ne fais pas partie du groupe de sélection '+esc(RES.cat.replace(' FH',''))+'.</div>';
   h+='<table class="selt"><thead><tr>'+sth('c2','Tireur','id')+sth('c4','Année','yr')+sth('c6','Club','mobh')+(cs!=null?sth('c'+cs,'Clt sél.'):'')+(cn!=null?sth('c'+cn,d.titres[cn]):'')+(ce!=null?sth('c'+ce,d.titres[ce]):'')+P.map(function(p,i){return sth('p'+i,(p.nom===me?'Moi':selCourt(p.nom))+(p.officiel?'\nsélect.':''));}).join('')+sth('n','Choisi\npar')+sth('m','Rang\nmoyen')+rr.map(function(c){var t=d.titres[c]||'',su=d.sous&&d.sous[c]?d.sous[c]:'';return sth('c'+c,(su&&su!==t?su+'\n':'')+t);}).join('')+'</tr></thead><tbody>';
   rows.forEach(function(r){var n=nm(r),c=cons(n),bg=c.c>=2?'background:#e3f4e8':c.c===1?'background:#fff4dc':'';
-    h+='<tr style="'+bg+'" data-n="'+esc(n)+'"><td class="id"'+(cm[n]?' style="box-shadow:inset 3px 0 0 #1f3a68"':'')+'><input type="checkbox" class="cmp" style="width:auto;margin:0 6px 0 0;vertical-align:middle" data-c="'+esc(n)+'"'+(cm[n]?' checked':'')+'><b>'+esc(r[2])+'</b> '+esc(r[3])+'</td><td class="yr">'+esc(r[4])+'</td><td class="sm mobh" style="max-width:150px;overflow:hidden;text-overflow:ellipsis">'+esc(r[6])+'</td>'+(cs!=null?'<td>'+esc(r[cs]==null?'':r[cs])+'</td>':'')+(cn!=null?'<td>'+esc(r[cn]==null?'':r[cn])+'</td>':'')+(ce!=null?'<td>'+esc(r[ce]==null?'':r[ce])+'</td>':'')+
+    h+='<tr class="'+(pole[norm(n)]?'pole':'')+'" style="'+bg+'" data-n="'+esc(n)+'"><td class="id"'+(cm[n]?' style="box-shadow:inset 3px 0 0 #1f3a68"':'')+'><input type="checkbox" class="cmp" style="width:auto;margin:0 6px 0 0;vertical-align:middle" data-c="'+esc(n)+'"'+(cm[n]?' checked':'')+'>'+esc(r[2])+' '+esc(r[3])+'</td><td class="yr">'+esc(r[4])+'</td><td class="sm mobh" style="max-width:150px;overflow:hidden;text-overflow:ellipsis">'+esc(r[6])+'</td>'+(cs!=null?'<td>'+esc(r[cs]==null?'':r[cs])+'</td>':'')+(cn!=null?'<td>'+esc(r[cn]==null?'':r[cn])+'</td>':'')+(ce!=null?'<td>'+esc(r[ce]==null?'':r[ce])+'</td>':'')+
       P.map(function(p){var v=rk(lst(p.nom),n);if(p.nom===me)return '<td><label class="row" style="margin:0;justify-content:center;gap:6px"><input type="checkbox" style="width:auto" data-n="'+esc(n)+'"'+(v?' checked':'')+'><b style="min-width:22px">'+(v?'n°'+v:'')+'</b></label></td>';return '<td><b>'+(v?'n°'+v:'')+'</b></td>';}).join('')+
       '<td class="sm">'+(c.c?c.c+'/'+P.length:'')+'</td><td class="sm">'+(c.m!=null?String(Math.round(c.m*10)/10).replace('.',','):'')+'</td>'+rr.map(function(cc){return rrTd(r,cc);}).join('')+'</tr>';});
   var st=$('rt').scrollTop,sl=$('rt').scrollLeft;
@@ -3193,6 +3216,10 @@ function drawSel(keep){
   [].forEach.call($('rt').querySelectorAll('th[data-sk]'),function(t){t.onclick=function(){var id=t.dataset.sk,o={id:id,dir:(SK&&SK.id===id)?-SK.dir:1};
     if(id.charAt(0)==='c'){o.k='c';o.c=Number(id.slice(1));}else if(id.charAt(0)==='p'){o.k='p';o.p=P[Number(id.slice(1))].nom;}else o.k=id;SEL.sk=o;drawSel();};});
   [].forEach.call($('rt').querySelectorAll('input.cmp'),function(cb){cb.onclick=function(e){e.stopPropagation();};cb.onchange=function(){var n=cb.dataset.c;if(cb.checked)cm[n]=1;else delete cm[n];cmpSave();drawSel(true);};});
+  if($('selRaz'))$('selRaz').onclick=function(){var nb=P.reduce(function(a,p){return a+lst(p.nom).length;},0);
+    var lib=prompt('Nouvelle sélection '+RES.cat+' : les choix de TOUS les sélectionneurs ('+nb+' cases cochées) seront effacés pour repartir de zéro.\nIls restent consultables dans l\'onglet « SELECTION archives » du fichier BASE.\n\nNom de la sélection qui se termine (pour l\'archive) :','Sélection '+RES.cat.replace(' FH','').replace(' FD',' dames')+' du '+new Date().toLocaleDateString('fr-FR'));
+    if(lib===null)return;this.disabled=true;
+    run('resetSelection',KEY,RES.cat,lib).then(function(n){delete SEL[RES.cat];drawSel();alert(n+' choix archivés. La nouvelle sélection peut commencer.');}).catch(function(e){alert(e.message);delete SEL[RES.cat];drawSel();});};
   [].forEach.call($('rt').querySelectorAll('[data-cm]'),function(b){b.onclick=function(){var a=b.dataset.cm;
     if(a==='all')vis.forEach(function(n){cm[n]=1;});else if(a==='none'){Object.keys(cm).forEach(function(k){delete cm[k];});CMPON[RES.cat]=false;}else CMPON[RES.cat]=!CMPON[RES.cat];
     cmpSave();drawSel(a==='all');};});
