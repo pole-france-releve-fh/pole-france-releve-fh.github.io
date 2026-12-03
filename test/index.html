@@ -12,7 +12,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="PFR Fleuret">
-<script>window.APP_V='pfr-test-v57';window.PFR_TEST=true;</script>
+<script>window.APP_V='pfr-test-v58';window.PFR_TEST=true;</script>
 
 <base target="_top">
 <meta charset="utf-8">
@@ -750,12 +750,12 @@ body.th-piste .tag{text-transform:lowercase;font-weight:700}body.th-piste .tag::
   header{padding:calc(env(safe-area-inset-top,0px) + 10px) 14px 12px!important;align-items:center!important;background:linear-gradient(160deg,#0b1430 0%,#13235a 70%,#173a8f 100%)!important}
   header .k{font-size:11px!important;letter-spacing:.02em!important;text-transform:none!important;font-weight:600!important;color:#a9b5d6!important}
   header .k .k2,header h1 .h1a{display:none}
-  header h1{font-size:20px!important;white-space:nowrap;margin-top:1px!important}
+  header h1{font-size:clamp(17px,5.4vw,21px)!important;white-space:nowrap;overflow:visible!important;text-overflow:clip!important;margin-top:1px!important}
   header small#sub:empty{display:none}
   .hb{align-items:center}
-  #menuH:not(.hide){display:inline-flex;align-items:center;justify-content:center}
-  nav#nav .nplus{display:none!important}
-  nav#nav>button{font-size:10.5px!important;padding:6px 0 5px!important}
+  #menuH{display:none!important}
+  nav#nav .nplus{display:flex!important}
+  nav#nav>button{font-size:10px!important;padding:6px 0 5px!important;min-width:0}
   nav#nav>button .nl{white-space:nowrap;overflow:visible;text-overflow:clip;letter-spacing:-.01em}
 }
 
