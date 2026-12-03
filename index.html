@@ -12,7 +12,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="PFR Fleuret">
-<script>window.APP_V='pfr-v54';</script>
+<script>window.APP_V='pfr-v59';</script>
 
 <base target="_top">
 <meta charset="utf-8">
@@ -719,10 +719,94 @@ body.th-piste h2{font-family:Saira,Inter,sans-serif;font-weight:600}
 body.th-piste .tag{text-transform:lowercase;font-weight:700}body.th-piste .tag::first-letter{text-transform:uppercase}
 @media (min-width:1100px){body.th-piste nav#nav::before{background:none;padding-bottom:12px}}
 @media (prefers-reduced-motion:reduce){body.th-piste *{animation:none!important;transition:none!important}}
+
+
+.duo{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:4px 0 12px}
+.duob{display:flex;flex-direction:column;align-items:flex-start;gap:2px;border:0;border-radius:16px;padding:12px 14px;color:#fff;font:inherit;text-align:left;cursor:pointer;min-height:84px;box-shadow:0 4px 14px rgba(11,20,48,.14)}
+.duob .di{font-size:20px;line-height:1}.duob b{font-size:16px;font-weight:700;margin-top:4px}.duob small{font-size:11.5px;opacity:.82;line-height:1.25}
+.duob.sc{background:linear-gradient(150deg,#d81f3a,#a50d26)}.duob.mv{background:linear-gradient(150deg,#1b2e66,#0b1430)}
+.duob:active{transform:scale(.98)}
+
+/* indicateurs compacts : 4 petits carrés (2 × 2 sur téléphone) */
+@media (max-width:700px){
+  .grid.g4{grid-template-columns:1fr 1fr!important;gap:8px!important}
+  .grid.g4>.kpi,.grid.g4>.card.kpi{padding:10px 12px!important;border-radius:14px!important;min-height:0}
+  .grid.g4 .kpi .l,.grid.g4>.kpi .l{font-size:11px!important;line-height:1.2}
+  .grid.g4 .kpi .v,.grid.g4>.kpi .v{font-size:22px!important;margin-top:3px!important}
+  .grid.g4 .kpi .s,.grid.g4>.kpi .s{font-size:10.5px!important;line-height:1.25}
+}
+
+/* barre d'outils du planning des leçons : alignée et régulière */
+.ltb{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+.ltn{display:flex;align-items:center;gap:8px}.ltn b{flex:1;text-align:center;font-size:15px}
+.ltm{display:flex;width:100%;max-width:560px}.ltm button{flex:1;padding:8px 4px;font-size:13px}
+.lta{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px;max-width:820px}
+.lta .btn{width:100%;justify-content:center;min-height:36px;white-space:nowrap}
+@media (max-width:700px){.lta{grid-template-columns:repeat(3,1fr)}.lta .btn{font-size:12px;padding:6px 4px}}
+/* ===== Refonte déc. 2026 : bandeau iPhone plein écran, barre du bas à 5 onglets, menu en haut ===== */
+#menuH{display:none}
+@media (max-width:700px){
+  body:before{display:none}
+  header{padding:calc(env(safe-area-inset-top,0px) + 10px) 14px 12px!important;align-items:center!important;background:#0f1b3d!important;background-image:none!important;position:sticky;top:0}
+  html,body{background-color:var(--bg)}
+  header:before{content:'';position:absolute;left:0;right:0;bottom:100%;height:200px;background:#0f1b3d}
+  header .k{font-size:11px!important;letter-spacing:.02em!important;text-transform:none!important;font-weight:600!important;color:#a9b5d6!important}
+  header .k .k2,header h1 .h1a{display:none}
+  header h1{font-size:clamp(17px,5.4vw,21px)!important;white-space:nowrap;overflow:visible!important;text-overflow:clip!important;margin-top:1px!important}
+  header small#sub:empty{display:none}
+  .hb{align-items:center}
+  #menuH{display:none!important}
+  nav#nav .nplus{display:flex!important}
+  nav#nav>button{font-size:10px!important;padding:6px 0 5px!important;min-width:0}
+  nav#nav>button .nl{white-space:nowrap;overflow:visible;text-overflow:clip;letter-spacing:-.01em}
+}
+
+/* Frise horizontale des leçons et entretiens (accueil) */
+.fz{padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+.fzr{display:flex;align-items:center;gap:10px;min-width:0}
+.fzr+.fzr{border-top:1px solid rgba(15,27,61,.07);padding-top:8px}
+.fzc{display:flex;flex-direction:column;align-items:center;gap:2px;width:62px;flex:none;font-size:10.5px;overflow:hidden;text-overflow:ellipsis;font-weight:600;color:#0f1b3d;text-align:center}
+.fzc small{font-size:10.5px;color:#8a93a8;font-weight:500}
+.fzs{display:flex;gap:6px;overflow-x:auto;flex:1;min-width:0;padding-bottom:2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.fzs::-webkit-scrollbar{display:none}
+.fzt{flex:none;min-width:74px;max-width:130px;border-radius:9px;padding:5px 9px;display:flex;flex-direction:column;line-height:1.25}
+.fzh{font-size:11px;font-weight:600;white-space:nowrap}
+.fzn{font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fzn a{color:inherit;text-decoration:none}
+.fzl{background:#E6F1FB;color:#0C447C}.fzl .fzh{color:#185FA5}
+.fze{background:#EEEDFE;color:#3C3489}.fze .fzh{color:#534AB7}
+.fzd{background:#FAEEDA;color:#633806}.fzd .fzh{color:#854F0B}
+
+
+/* Palette « Bleu France sobre » + pastilles par catégorie (déc. 2026) */
+:root,body.th-piste,body.th-sport{--ink:#0f1b3d;--ink2:#185FA5;--acc:#185FA5;--acc-bg:#E6F1FB;--red:#A32D2D;--red2:#A32D2D;--bad:#A32D2D;--bad-bg:#FCEBEB;--mut:#5F6472;--line:#E2E5EC;--bg:#F4F6FA}
+.btn.pr,.chip.on,.seg .on{background:#0f1b3d!important;color:#fff!important;border-color:#0f1b3d!important}
+.tc-M17{background:#FAEEDA!important;color:#633806!important;border-color:#FAC775!important}
+.tc-M20{background:#E6F1FB!important;color:#0C447C!important;border-color:#B5D4F4!important}
+.tc-M23{background:#F1EFE8!important;color:#444441!important;border-color:#D3D1C7!important}
+.tcat{font-size:10px;font-weight:700;opacity:1;margin-left:3px;padding:0 4px;border-radius:4px;background:rgba(255,255,255,.7)}
+.tc-M17 .fzh{color:#854F0B}.tc-M20 .fzh{color:#185FA5}.tc-M23 .fzh{color:#5F5E5A}
+
+/* Leçons et entretiens : liste texte par coach (choix A, déc. 2026) */
+.lz{padding:10px 14px}
+.lzh{font-size:12px;color:var(--mut);margin-bottom:4px}
+.lzr{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-top:1px solid var(--line)}
+.lzh+.lzr{border-top:0}
+.lzb{flex:none;min-width:30px;height:22px;padding:0 5px;border-radius:6px;background:#0f1b3d;color:#fff;font-size:11px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;margin-top:1px}
+.lzt{flex:1;min-width:0;font-size:14px;line-height:1.55;color:var(--ink)}
+.lzi{white-space:nowrap}
+.lzi a{color:inherit;text-decoration:none;font-weight:600}
+.lzhh{color:var(--mut);font-size:12.5px;font-weight:500}
+.lze,.lze a{color:#185FA5}
+.lzs{color:#B4B8C4}
+/* Accueil harmonisé : mêmes formes et couleurs pleines, sans dégradés */
+.duob{border-radius:12px!important;background-image:none!important;box-shadow:none!important}
+.duob.sc{background:#0f1b3d!important}
+.duob.mv{background:#185FA5!important}
 </style>
 </head>
 <body>
-<header><div><div class="k">Pôle France Relève · Châtenay-Malabry</div><h1 id="titre">France Fleuret Hommes</h1><small id="sub"></small></div><div class="hb"><small id="maj"></small><button id="refresh" class="hide" title="Recharger les données">↻<span class="lbl"> Actualiser</span></button><button id="compte" class="hide" title="Choisir mon e-mail et mon mot de passe">🔑</button><button id="cloche" class="hide" title="Notifications">🔔</button><button id="logout" class="hide" title="Déconnexion">⏻<span class="lbl"> Déconnexion</span></button><img class="ffe" onerror="this.style.display='none'" src="https://www.ffescrime.fr/wp-content/uploads/2026/10/logo-escrime-ffe.png" alt="Fédération Française d'Escrime"></div></header>
+<header><div><div class="k">Pôle France Relève<span class="k2"> · Châtenay-Malabry</span></div><h1 id="titre"><span class="h1a">France </span>Fleuret Hommes</h1><small id="sub"></small></div><div class="hb"><small id="maj"></small><button id="refresh" class="hide" title="Recharger les données">↻<span class="lbl"> Actualiser</span></button><button id="compte" class="hide" title="Choisir mon e-mail et mon mot de passe">🔑</button><button id="menuH" class="hide" title="Menu" aria-label="Menu" onclick="navPlus()"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><button id="cloche" class="hide" title="Notifications">🔔</button><button id="logout" class="hide" title="Déconnexion">⏻<span class="lbl"> Déconnexion</span></button><img class="ffe" onerror="this.style.display='none'" src="https://www.ffescrime.fr/wp-content/uploads/2026/10/logo-escrime-ffe.png" alt="Fédération Française d'Escrime"></div></header>
 <nav id="nav" class="hide"></nav>
 <main><div id="vcbar" class="hide"></div><div id="stabs"></div><div id="load"><span class="spin"></span>Chargement…</div><div id="nlues"></div><div id="app"></div></main>
 <div id="print"></div>
@@ -843,7 +927,7 @@ function load(){
 }
 function tabsDe(u){var r=u.role;
   /* 4 premiers = barre du bas (téléphone) ; le reste va dans le Menu. Les groupes (g…) ont leurs onglets en haut de page (GRP). */
-  if(r==='Staff')return [['jour','Aujourd\'hui'],['gcal','Planning'],['gind','Individuel'],['gtir','Tireurs'],['resultats','Résultats'],['ggest','Gestion']].concat(u.admin?[['gadm','Administration']]:[]);
+  if(r==='Staff')return [['jour','Aujourd\'hui'],['gcal','Planning'],['resultats','Résultats'],['gtir','Tireurs'],['ggest','Budget']].concat(u.admin?[['gadm','Administration']]:[]);
   if(r==='Tireur')return [['moi','Ma fiche'],['semaine','Planning'],WELLNESS_T?['gsai','Saisir']:['rpe','Saisir'],['dispos','Dispos'],['resultats','Résultats'],['compets','Compétitions']];
   if(r==='Coach')return [['semaine','Planning'],['suivi','Suivi leçons'],['dispos','Dispos'],['resultats','Résultats']];
   return [['resultats','Résultats']];}
@@ -874,7 +958,7 @@ var NICO={
  gcal:'<rect x="3" y="4.5" width="18" height="16.5" rx="2.5"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/>',
  gind:'<circle cx="12" cy="7.5" r="3.5"/><path d="M4.5 21c.8-4.2 3.8-6.5 7.5-6.5s6.7 2.3 7.5 6.5"/>',
  seances:'<path d="M4 20 20 4M14 4h6v6M4 14v6h6"/>',
- ggest:'<path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H10l2 2.5h6.5A2.5 2.5 0 0 1 21 10v7.5a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/>',
+ ggest:'<rect x="2.5" y="6" width="19" height="13" rx="2.5"/><path d="M2.5 10.5h19M16 15h2.5"/>',
  gadm:'<path d="M12 3l7.5 3v5.5c0 4.6-3.2 8.2-7.5 9.5-4.3-1.3-7.5-4.9-7.5-9.5V6z"/><path d="M9 12l2 2 4-4"/>',
  gsai:'<path d="M14.5 4.5l5 5L9 20H4v-5z"/><path d="M12.5 6.5l5 5"/>',
  gtir:'<circle cx="8.5" cy="8" r="3"/><circle cx="16.5" cy="9" r="2.5"/><path d="M2.5 20c.6-3.6 3-5.5 6-5.5s5.4 1.9 6 5.5M14.5 14.6c3.4-.6 6.3 1 7 4.9"/>',
@@ -902,7 +986,7 @@ function navIco(v){return '<svg class="ni" viewBox="0 0 24 24" fill="none" strok
 function navBtn(v,l,nx){return '<button data-v="'+v+'"'+(nx?' class="nx"':'')+'>'+navIco(v)+'<span class="nl">'+esc(l)+'</span></button>'+(GRP[v]?'<div class="nsub" data-g="'+v+'">'+GRP[v].map(function(x){return '<button data-sv="'+x[0]+'">'+esc(x[1])+'</button>';}).join('')+'</div>':'');}
 function navConstruire(tabs){var plus=tabs.length>=2;NAVT=tabs;var fab=false,nb=5;
   $('nav').innerHTML=tabs.map(function(t,i){return navBtn(t[0],t[1],plus&&i>=nb)+(fab&&i===1?'<button class="nfab" data-fab="1" aria-label="Actions rapides"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>':'');}).join('')+(plus?'<button class="nplus" data-plus="1">'+navIco('menu')+'<span class="nl">Menu</span></button>':'');
-  document.body.classList.toggle('nav1',tabs.length<2);}
+  document.body.classList.toggle('nav1',tabs.length<2);if($('menuH'))$('menuH').classList.toggle('hide',!plus);}
 function navOuvrir(o){if(!o&&$('npm'))$('modal').innerHTML='';}
 var NAVT=[];
 /* Bouton central (téléphone) : actions rapides selon le rôle */
@@ -935,7 +1019,7 @@ function navPlus(){var u=D&&D.user||{},ini=String(u.nom||'?').split(/\s+/).map(f
   $('npx').onclick=fermer;$('npm').onclick=function(e){if(e.target.id==='npm')fermer();};
   [].forEach.call($('npm').querySelectorAll('[data-go]'),function(b){b.onclick=function(){var v=b.dataset.go;fermer();if(GRP[v])v=SUBV[v]||GRP[v][0][0];VIEW=v;render();};});
   [].forEach.call($('npm').querySelectorAll('[data-act]'),function(b){b.onclick=function(){fermer();$(b.dataset.act).click();};});}
-var GRP={gcal:[['semaine','Semaine'],['calendrier','Mois'],['annuel','Année'],['priorites','Compétitions'],['saison','Bilan saison']],gind:[['lecons','Leçons'],['dispos','Dispos'],['suivi','Suivi des leçons'],['smr','Suivi médical']],gtir:[['tireurs','Fiches'],['wellness','Wellness'],['charge','Charge'],['muscu','Muscu'],['saisie','Saisie']],
+var GRP={gcal:[['semaine','Semaine'],['lecons','Leçons'],['dispos','Dispos'],['smr','Suivi médical'],['suivi','Suivi des leçons'],['calendrier','Mois'],['annuel','Année'],['priorites','Compétitions'],['saison','Bilan saison']],gtir:[['tireurs','Fiches'],['wellness','Wellness'],['charge','Charge'],['muscu','Muscu'],['saisie','Saisie']],
   ggest:[['budget','Budget'],['materiel','Matériel'],['imprimables','Imprimables']],gadm:[['connexions','Suivi appli'],['droits','Accès et droits']],gsai:[['wellnessT','Wellness du matin'],['rpe','RPE de séance']]},SUBV={};
 function grpDe(v){for(var g in GRP){if(GRP[g].some(function(x){return x[0]===v;})&&document.querySelector('#nav [data-v="'+g+'"]'))return g;}return null;}
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-sv]');if(b){VIEW=b.dataset.sv;render();}});
@@ -1024,8 +1108,8 @@ function plDur(i,pm){return PL.dur[i+(pm?'p':'m')]||(pm?30:45);}
 /* Cases du planning : matin à partir de 9h30 (45 min : 9h30, 10h15, 11h, 11h45, puis une case 12h30-13h), après-midi de 14h à 17h (30 min : 6 cases). */
 function plSlots(i){var o=[],d0=plDay(i),tot=(PL.data&&PL.data.lecons||[]).filter(function(l){return l.date===d0;}).map(function(l){return tmin(l.h);}).filter(function(t){return t!=null&&t<9*60+30;});
   if(tot.length){var t0=Math.min.apply(null,tot);o.push({s:t0,e:9*60+30,pm:0});}
-  [[9*60+30,13*60,0],[14*60,17*60,1]].forEach(function(z){var d=plDur(i,z[2]),s=z[0];for(;s+d<=z[1];s+=d)o.push({s:s,e:s+d,pm:z[2]});if(z[1]-s>=20)o.push({s:s,e:z[1],pm:z[2]});});return o;}
-function plCoachesDay(i){var d=PL.data?plDay(i):'';return plProf('Coach').filter(function(c){return !smrTy(c.nom);}).filter(function(c){return plInt(c.nom,i).some(function(x){return x[1]>9*60&&x[0]<17*60;})||(PL.data&&PL.data.lecons.some(function(l){return l.date===d&&l.coach===c.nom;}));});}
+  [[9*60+30,13*60,0],[14*60,20*60,1]].forEach(function(z){var d=plDur(i,z[2]),s=z[0];for(;s+d<=z[1];s+=d)o.push({s:s,e:s+d,pm:z[2]});if(z[1]-s>=20)o.push({s:s,e:z[1],pm:z[2]});});return o;}
+function plCoachesDay(i){var d=PL.data?plDay(i):'';return plProf('Coach').filter(function(c){return !smrTy(c.nom);}).filter(function(c){return plInt(c.nom,i).some(function(x){return x[1]>9*60&&x[0]<20*60;})||(PL.data&&PL.data.lecons.some(function(l){return l.date===d&&l.coach===c.nom;}));});}
 function plCount(n){var L=PL.data.lecons.filter(function(x){return !isSmr(x);});return {l:L.filter(function(x){return x.tireur===n&&!x.vs&&!/entretien/i.test(x.note);}).length,d:L.filter(function(x){return x.vs&&(x.tireur===n||x.vs===n);}).length};}
 function plNeed(i,s){var sl=plSlots(i),k=sl.map(function(z){return z.s;}).indexOf(s);if(PL.mode!=='dbl')return sl[k]?sl[k].e-s:30;var e=s;while(k<sl.length&&sl[k].pm===sl[sl.map(function(z){return z.s;}).indexOf(s)].pm&&e-s<60){e=sl[k].e;k++;}return e-s;}
 function plTLibre(i,s,names){var d=plDay(i),dur=plNeed(i,s);return names.every(function(n){return plIn(plInt(n,i),s,s+dur)&&!plBusy(n,d,s,s+dur);});}
@@ -1052,13 +1136,15 @@ function vLecons(){
   if(!PL.data||PL.data.lundi!==lun){$('app').innerHTML=loading('Lecture des disponibilités…');run('getPlanif',KEY,lun).then(function(r){PL.data=r;PL.sel=[];if(VIEW==='lecons')vLecons();}).catch(function(e){$('app').innerHTML='<div class="card">'+esc(e.message)+'</div>';});return;}
   var SMRW=false;
   var D=PL.data,ti=plProf('Tireur'),nP=D.lecons.filter(function(l){return /propos/i.test(l.statut);}).length;
-  var h='<div class="row sp wrap" style="margin-bottom:10px;gap:8px"><div class="row"><button class="btn sm" id="lp">←</button><b>Leçons · semaine du '+esc(frLun(lun))+'</b><button class="btn sm" id="ln">→</button></div><div class="row wrap"><div class="chips" id="lmode"><button class="chip'+(PL.mode!=='dbl'?' on':'')+'" data-m="lec">Placer une leçon</button><button class="chip'+(PL.mode==='dbl'?' on':'')+'" data-m="dbl">Placer une doublette (2 tireurs, 1 h min.)</button><button class="chip'+(PL.mode==='ent'?' on':'')+'" data-m="ent">💬 Placer un entretien</button><button class="chip" data-m="rdv">🩺 Suivi médical (RDV)</button></div><button class="btn sm" id="lprop">✨ Remplir automatiquement</button><button class="btn sm" id="lreg">⚙ Objectifs et priorités</button>'+(D.lecons.length?'<button class="btn sm" id="lvid">🗑 Vider la semaine</button>':'')+''+(D.lecons.some(function(l){return /valid/i.test(l.statut);})?'<button class="btn sm pr" id="lenv">📣 Envoyer le planning</button>':'')+'<button class="btn sm" id="lpr">🖨 Leçons</button><button class="btn sm" id="ldsp">🕒 Disponibilités</button></div></div>';
+  var h='<div class="ltb"><div class="ltn"><button class="btn sm" id="lp" aria-label="Semaine précédente">←</button><b>Semaine du '+esc(frLun(lun))+'</b><button class="btn sm" id="ln" aria-label="Semaine suivante">→</button></div>'
+   +'<div class="seg ltm" id="lmode"><button class="'+(PL.mode!=='dbl'&&PL.mode!=='ent'?'on':'')+'" data-m="lec">Leçon</button><button class="'+(PL.mode==='dbl'?'on':'')+'" data-m="dbl">Doublette</button><button class="'+(PL.mode==='ent'?'on':'')+'" data-m="ent">Entretien</button><button data-m="rdv">RDV médical</button></div>'
+   +'<div class="lta"><button class="btn sm" id="lprop">✨ Remplir auto</button><button class="btn sm" id="lreg">⚙ Objectifs</button>'+(D.lecons.some(function(l){return /valid/i.test(l.statut);})?'<button class="btn sm pr" id="lenv">📣 Envoyer</button>':'')+'<button class="btn sm" id="lpr">🖨 Imprimer</button><button class="btn sm" id="ldsp">🕒 Dispos</button>'+(D.lecons.length?'<button class="btn sm" id="lvid">🗑 Vider</button>':'')+'</div></div>';
   if(nP)h+='<div class="propbar"><div>✨ <b>'+nP+' leçon'+(nP>1?'s':'')+' proposée'+(nP>1?'s':'')+'</b> (cadres en pointillés). Elles restent invisibles pour les tireurs tant qu\'elles ne sont pas validées. Touche une leçon pour la valider seule, la modifier ou la supprimer.</div><div class="row"><button class="btn pr" id="lval">✓ Tout valider</button><button class="btn sm" id="ldel">Tout effacer</button></div></div>';
   if(D.maitre&&!D.lecons.length&&D.maitre.some(function(n){return n;}))h+='<div class="mut sm" style="margin-bottom:8px">Cette semaine a déjà '+D.maitre.reduce(function(a,b){return a+b;},0)+' leçons dans l\'onglet semaine du fichier maître. Dès que tu places des leçons ici, ce sont elles qui s\'affichent dans l\'onglet Semaine.</div>';
   h+='<div class="pg"><div class="pg-l"><div class="sec" style="margin-top:0">Tireurs · objectifs</div><div class="mut sm" style="margin-bottom:6px">Survole un tireur pour voir ses créneaux possibles · clique-le (ou glisse-le) puis clique une case verte.</div>'+ti.map(function(p){var c=plCount(p.nom),on=PL.sel.indexOf(p.nom)>=0,src=(D.dispo[p.nom]||{}).src;
-    return '<div class="pt'+(on?' on':'')+'" draggable="true" data-t="'+esc(p.nom)+'"><span class="pn">'+esc(p.nom)+(src==='semaine'?' ●':'')+'</span><span class="po '+(p.cible&&c.l>=p.cible?'ok':'')+'" title="Leçons placées / objectif">L '+c.l+'/'+(p.cible||0)+'</span><span class="po '+(p.dbl&&c.d>=p.dbl?'ok':'')+'" title="Doublettes / objectif">D '+c.d+'/'+(p.dbl||0)+'</span>'+(SMRW&&p.groupe==='POLISTE'?(function(){var o=smrObj(p.nom),k=smrCount(p.nom);return Object.keys(o).map(function(t){return '<span class="po smrb '+(k[t]>=o[t]?'ok':'')+'" style="--sc:'+coachCol('SMR '+(t==='psy'?'PSY':t==='diet'?'DIET':'MED'))+'" title="SMR '+t+' : placé / objectif (sur les semaines SMR)">'+SMR_ICO[t]+' '+k[t]+'/'+o[t]+'</span>';}).join('');})():'')+''+(function(){var e=(D.smrEtat||{})[p.nom];if(!e)return '';return '<span class="smrd" title="Suivi médical de la saison : ✓ fait · 📅 prévu · ○ à prendre">'+SMRT.map(function(x){var c=e[x[0]];return '<i class="'+(c?(c.statut==='fait'?'f':c.statut==='proposé'?'pp':'p'):'v')+'" title="'+x[2]+' : '+(c?(c.statut==='fait'?'fait le ':c.statut==='proposé'?'pré-attribué le ':'prévu le ')+frD(c.date):'à prendre')+'">'+x[1]+'</i>';}).join('')+'</span>';})()+'<span class="pe2" data-obj="'+esc(p.nom)+'" title="Objectifs et disponibilités">✎</span></div>';}).join('')+'</div><div class="pg-r">';
+    var kc=tCat(p.nom);return '<div class="pt'+(on?' on':'')+(kc?' tc-'+kc:'')+'" draggable="true" data-t="'+esc(p.nom)+'"><span class="pn">'+esc(p.nom)+(src==='semaine'?' ●':'')+(kc?' <span class="tcat">'+kc+'</span>':'')+'</span><span class="po '+(p.cible&&c.l>=p.cible?'ok':'')+'" title="Leçons placées / objectif">L '+c.l+'/'+(p.cible||0)+'</span><span class="po '+(p.dbl&&c.d>=p.dbl?'ok':'')+'" title="Doublettes / objectif">D '+c.d+'/'+(p.dbl||0)+'</span>'+(SMRW&&p.groupe==='POLISTE'?(function(){var o=smrObj(p.nom),k=smrCount(p.nom);return Object.keys(o).map(function(t){return '<span class="po smrb '+(k[t]>=o[t]?'ok':'')+'" style="--sc:'+coachCol('SMR '+(t==='psy'?'PSY':t==='diet'?'DIET':'MED'))+'" title="SMR '+t+' : placé / objectif (sur les semaines SMR)">'+SMR_ICO[t]+' '+k[t]+'/'+o[t]+'</span>';}).join('');})():'')+''+(function(){var e=(D.smrEtat||{})[p.nom];if(!e)return '';return '<span class="smrd" title="Suivi médical de la saison : ✓ fait · 📅 prévu · ○ à prendre">'+SMRT.map(function(x){var c=e[x[0]];return '<i class="'+(c?(c.statut==='fait'?'f':c.statut==='proposé'?'pp':'p'):'v')+'" title="'+x[2]+' : '+(c?(c.statut==='fait'?'fait le ':c.statut==='proposé'?'pré-attribué le ':'prévu le ')+frD(c.date):'à prendre')+'">'+x[1]+'</i>';}).join('')+'</span>';})()+'<span class="pe2" data-obj="'+esc(p.nom)+'" title="Objectifs et disponibilités">✎</span></div>';}).join('')+'</div><div class="pg-r">';
   if(PL.vue===undefined)PL.vue='semaine';if(PL.jour===undefined){PL.jour=Math.max(0,JD.findIndex(function(x,k){return plDay(k)>=today();}));}
-  h+='<div class="row wrap" style="gap:6px;margin-bottom:8px"><div class="chips" id="lvue"><button class="chip'+(PL.vue==='jour'?' on':'')+'" data-vu="jour">Un jour en grand</button><button class="chip'+(PL.vue==='semaine'?' on':'')+'" data-vu="semaine">Toute la semaine</button></div>'+(PL.vue==='jour'?'<div class="chips" id="ljour">'+JD.slice(0,6).map(function(x,k){var n=D.lecons.filter(function(l){return l.date===plDay(k);}).length;return '<button class="chip'+(PL.jour===k?' on':'')+'" data-jo="'+k+'">'+esc(x)+' '+cDate(plDay(k)).getDate()+(n?' <small>('+n+')</small>':'')+'</button>';}).join('')+'</div>':'')+'</div><div class="pdw'+(PL.vue==='jour'?' one':'')+'">';
+  PL.vue='semaine';h+='<div class="pdw">';
   for(var i=0;i<6;i++){if(PL.vue==='jour'&&i!==PL.jour)continue;if(PL.vue!=='jour'&&i===5&&!D.lecons.some(function(l){return l.date===plDay(5);}))continue;var co=plCoachesDay(i);if(!co.length){if(PL.vue==='jour')h+='<div class="card empty">Aucun maître d\'armes disponible ce jour-là.</div>';continue;}var d=plDay(i),sl=plSlots(i),J=(D.jours||[]).filter(function(j){return j.date===d;})[0];
     var skip={},vus={};
     h+='<div class="pd'+(PL.vue==='jour'?' big':'')+'"><div class="pdh"><b>'+esc(JD[i])+' '+cDate(d).getDate()+'</b><span class="pdd">matin <select data-du="'+i+'m">'+[45,30].map(function(x){return '<option'+(plDur(i,0)===x?' selected':'')+'>'+x+'</option>';}).join('')+'</select> · a-m <select data-du="'+i+'p">'+[30,45].map(function(x){return '<option'+(plDur(i,1)===x?' selected':'')+'>'+x+'</option>';}).join('')+'</select></span>'+(J&&J.creneaux.length?'<div class="pdc">'+J.creneaux.map(function(c){return esc(c.h)+' '+esc(c.quoi);}).join(' · ')+'</div>':'')+'</div>';
@@ -1107,7 +1193,7 @@ function vLecons(){
   [].forEach.call(document.querySelectorAll('[data-rdvj]'),function(b){b.onclick=function(){smrPlacer({lundi:D.lundi,j:+b.dataset.rdvj,tireur:PL.sel[0]});};});
   [].forEach.call(document.querySelectorAll('td.rdvc'),function(td){td.onclick=function(e){if(e.target!==td)return;plRdvAjout(+td.dataset.ri,+td.dataset.rs);};});
   [].forEach.call(document.querySelectorAll('[data-smr]'),function(b){b.onclick=function(){var r=(D.smr||[]).filter(function(x){return x.id===b.dataset.smr;})[0];if(r)smrPlacer({r:r});};});
-  $('lvue').onclick=function(e){var b=e.target.closest('[data-vu]');if(b){PL.vue=b.dataset.vu;vLecons();}};
+
   if($('ljour'))$('ljour').onclick=function(e){var b=e.target.closest('[data-jo]');if(b){PL.jour=+b.dataset.jo;vLecons();}};
   $('lp').onclick=function(){PL.off--;PL.data=null;vLecons();};$('ln').onclick=function(){PL.off++;PL.data=null;vLecons();};
   $('lprop').onclick=plProposer;
@@ -1935,8 +2021,7 @@ function vJour(){
   var s=r?r.semaine:(off===0?D.semaine:null),j=s&&s.jours.filter(function(x){return x.date===dj;})[0];
   var faites=r?r.seances.filter(function(x){return x.date===dj;}):[],now=new Date(),nm=now.getHours()*60+now.getMinutes();
   var d=cDate(dj),h='<div class="row sp wrap" style="margin-bottom:10px;gap:8px"><div class="row" style="gap:6px;align-items:center"><button class="btn sm jnav" id="jPrev" aria-label="Jour précédent">‹</button><div style="min-width:170px;text-align:center"><div class="mut sm jey" style="text-transform:uppercase;letter-spacing:.1em;font-weight:800">'+(estAuj?'Aujourd\'hui':dj===cIso(cAdd(new Date(),1))?'Demain':dj===cIso(cAdd(new Date(),-1))?'Hier':'&nbsp;')+'</div><h2 style="margin:2px 0 0">'+['Dimanche','Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi'][d.getDay()]+' '+d.getDate()+' '+MOIS[d.getMonth()]+'</h2><div class="mut sm" style="font-weight:700;color:var(--acc,#0a5bc4)">Semaine '+isoW(d)+'</div></div><button class="btn sm jnav" id="jNext" aria-label="Jour suivant">›</button>'+(estAuj?'':'<button class="btn sm" id="jAuj">Aujourd\'hui</button>')+'</div><button class="btn sm" id="jNew">+ Séance hors planning</button><button class="btn sm" id="jPres">📋 Suivi des présences</button></div>';
-  if(estAuj)h+='<button class="bigbtn" id="jSc" style="background:#c8102e;margin-bottom:8px">⚔ Score <span style="font-weight:600;font-size:13px;opacity:.85">un match, une rotation, la séance d\'assauts du jour</span></button>';
-  h+='<button class="bigbtn" id="jMic">🎤 Mémo vocal <span style="font-weight:600;font-size:13px;opacity:.8">score · absence · rdv · examen · tâche · note</span></button>';
+  h+='<div class="duo">'+(estAuj?'<button class="duob sc" id="jSc"><span class="di">⚔</span><b>Score</b><small>match, rotation, assauts</small></button>':'')+'<button class="duob mv" id="jMic"><span class="di">🎤</span><b>Mémo vocal</b><small>absence, rdv, tâche, note…</small></button></div>';
   if(j&&j.evt)h+='<div class="evt" style="margin-top:10px">'+evtHtml(j.evt)+'</div>';
   /* mémos */
   var ms=r&&r.memos?r.memos:[],aFaire=ms.filter(function(m){return m.statut==='À faire'&&(!m.date||m.date<=dj);}),annonces=ms.filter(function(m){return m.date===dj&&m.statut!=='À faire';});
@@ -1960,7 +2045,7 @@ function vJour(){
   lec.forEach(function(x){(parC[x.coach||'—']=parC[x.coach||'—']||[]).push(x);});
   h+='<div class="sec">Leçons et entretiens</div>';
   if(!lec.length)h+='<div class="card mut sm">Aucune leçon inscrite ce jour-là.</div>';
-  else h+='<div class="lgrid">'+Object.keys(parC).sort(coachOrd).map(function(co){var l=parC[co].sort(function(a,b){return hnum(a.h)-hnum(b.h);});return '<div class="card lcard" style="--c:'+coachCol(co)+'"><div class="row sp"><span class="row" style="gap:8px">'+cav(co)+'<b class="cnm">'+esc(co)+'</b></span><span class="mut sm">'+l.length+'</span></div>'+l.map(function(x){return '<div class="lrow"><span class="lh">'+esc(x.h)+'</span><span style="flex:1">'+(x.e?'<span class="pill p-ok" style="font-size:11px">Entretien</span> ':'')+(x.e?lienT(x.tireur):'<a href="#" class="lk" data-jsl="'+esc(x.tireur)+'" title="Noter la leçon">'+esc(x.tireur)+'</a>')+(x.vs?' ⚔ '+lienT(x.vs):'')+(x.doublette?' <span class="mut sm">(doublette)</span>':'')+'</span></div>';}).join('')+'</div>';}).join('')+'</div>';
+  else h+='<div class="card lz"><div class="lzh">'+lec.length+' aujourd\'hui</div>'+Object.keys(parC).sort(coachOrd).map(function(co){var l=parC[co].sort(function(a,b){return hnum(a.h)-hnum(b.h);});var ini=String(co).trim().split(/\s+/).map(function(w){return w.charAt(0);}).join('').toUpperCase().slice(0,3)||'?';return '<div class="lzr"><span class="lzb" title="'+esc(co)+'">'+esc(ini)+'</span><div class="lzt">'+l.map(function(x){return '<span class="lzi'+(x.e?' lze':'')+'"><span class="lzhh">'+esc(x.h)+'</span> '+(x.e?lienT(x.tireur)+' (entretien)':'<a href="#" class="lk" data-jsl="'+esc(x.tireur)+'" title="Noter la leçon">'+esc(x.tireur)+'</a>')+(x.vs?' / '+lienT(x.vs):'')+(x.doublette?' (doublette)':'')+'</span>';}).join('<span class="lzs"> · </span>')+'</div></div>';}).join('')+'</div>';
   if(j&&(j.rdv||[]).length)h+='<div class="sec">Rendez-vous santé</div><div class="card">'+rdvSanteHtml(j)+'</div>';
   /* point de la semaine, à faire, wellness, charge, matériel */
   h+='<div class="grid g2 jgrid">'+jourSemaine(s,r,dj)+jourTodo(aFaire)+'</div>';
@@ -2982,6 +3067,8 @@ function escDictee(t){
  * data-lj  : date → écran « Aujourd'hui » à ce jour (séances, appel, scores, leçons)
  * data-lsem: date → planning de la semaine
  * data-lres: catégorie → résultats */
+/* Catégorie d'âge d'un tireur (M17, M20, M23) pour colorer les pastilles */
+function tCat(s){var t=tRes(s);if(!t)return '';var c=String(t.cat||'').toUpperCase().match(/M\s?(15|17|20|23)/);if(c)return 'M'+c[1];var a=parseInt(t.annee,10);if(!a)return '';var y=new Date().getFullYear()+(new Date().getMonth()>=8?1:0),age=y-a;return age<=17?'M17':age<=20?'M20':age<=23?'M23':'';}
 function tRes(s){var S=norm(s);if(!S)return null;var L=D&&D.tireurs||[],f=function(p){var x=L.filter(p);return x.length===1?x[0]:null;};
   return f(function(t){return norm(t.nom+' '+t.prenom)===S||norm(t.prenom+' '+t.nom)===S;})||f(function(t){return norm(t.nom)===S;})||f(function(t){return norm(String(t.nom).split(/[\s-]+/)[0])===S;})||f(function(t){return norm(t.prenom)===S;})||f(function(t){return S.indexOf(norm(t.nom))===0;});}
 function lienT(s,lab){var t=isStaff()?tRes(s):null,l=esc(lab==null?s:lab);return t?'<a href="#" class="lk" data-ff="'+esc(t.cle)+'">'+l+'</a>':l;}
@@ -3709,7 +3796,8 @@ function rpHead(t){t=String(t||'').replace(/\s*\(.*?\)\s*/g,' ').replace(/\s+/g,
   return (a?'<span class="rd">'+esc(a)+'</span><br>':'')+esc(v.charAt(0)+v.slice(1).toLowerCase())+(dt?'<br><span class="rd">'+dt+'</span>':'');}
 function rpKey(r){return norm(r[2]+' '+r[3]);}
 function rpPole(d){var P={};(d.pole||[]).forEach(function(k){P[norm(k)]=1;});var Q=(d.part||[]).map(function(p){return [norm(p[0]),norm(p[1]||'')];});
-  return function(r){var k=rpKey(r);if(P[k])return true;return Q.some(function(q){return q[0]&&k.indexOf(q[0])===0&&(!q[1]||norm(r[3]).indexOf(q[1])===0);});};}
+  var PK=Object.keys(P);
+  return function(r){var k=rpKey(r);if(P[k])return true;/* prénom composé ou deuxième prénom (ex. « PARPEYRAT Ulysse Léopold ») */if(PK.some(function(p){return k.indexOf(p+' ')===0||p.indexOf(k+' ')===0;}))return true;return Q.some(function(q){return q[0]&&k.indexOf(q[0])===0&&(!q[1]||norm(r[3]).indexOf(q[1])===0);});};}
 /* rows : [{r, rang, cells:[html]}] déjà triées. On va jusqu'au dernier tireur du pôle ou partenaire si ça tient sur la page. */
 function rpMed(v){var n=parseInt(String(v).replace(/[^\d]/g,''),10);if(!n||/[,.]/.test(String(v)))return '';return n===1?'c1':n===2?'c2':n===3?'c3':n<=8?'c8':n<=16?'c16':n<=32?'c32':'';}
 function rpTable(cols,rows,isP,blocs){
