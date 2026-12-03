@@ -733,8 +733,8 @@ body.th-piste .tag{text-transform:lowercase;font-weight:700}body.th-piste .tag::
 /* ===== Refonte déc. 2026 : bandeau iPhone plein écran, barre du bas à 5 onglets, menu en haut ===== */
 #menuH{display:none}
 @media (max-width:700px){
-  body:before{display:none}
-  header{padding:calc(env(safe-area-inset-top,0px) + 10px) 14px 12px!important;align-items:center!important;background:#0f1b3d!important;background-image:none!important;position:sticky;top:0}
+  body:before{display:block!important;content:'';position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top,0px);background:#0f1b3d!important;z-index:60;pointer-events:none}
+  header{padding:calc(env(safe-area-inset-top,0px) + 10px) 14px 12px!important;align-items:center!important;background:#0f1b3d!important;background-image:none!important}
   html,body{background-color:var(--bg)}
   header:before{content:'';position:absolute;left:0;right:0;bottom:100%;height:200px;background:#0f1b3d}
   header .k{font-size:11px!important;letter-spacing:.02em!important;text-transform:none!important;font-weight:600!important;color:#a9b5d6!important}
