@@ -12,7 +12,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="PFR Fleuret">
-<script>window.APP_V='pfr-test-v55';window.PFR_TEST=true;</script>
+<script>window.APP_V='pfr-test-v56';window.PFR_TEST=true;</script>
 
 <base target="_top">
 <meta charset="utf-8">
@@ -758,6 +758,32 @@ body.th-piste .tag{text-transform:lowercase;font-weight:700}body.th-piste .tag::
   nav#nav>button{font-size:10.5px!important;padding:6px 0 5px!important}
   nav#nav>button .nl{white-space:nowrap;overflow:visible;text-overflow:clip;letter-spacing:-.01em}
 }
+
+/* Frise horizontale des leçons et entretiens (accueil) */
+.fz{padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+.fzr{display:flex;align-items:center;gap:10px;min-width:0}
+.fzr+.fzr{border-top:1px solid rgba(15,27,61,.07);padding-top:8px}
+.fzc{display:flex;flex-direction:column;align-items:center;gap:2px;width:62px;flex:none;font-size:10.5px;overflow:hidden;text-overflow:ellipsis;font-weight:600;color:#0f1b3d;text-align:center}
+.fzc small{font-size:10.5px;color:#8a93a8;font-weight:500}
+.fzs{display:flex;gap:6px;overflow-x:auto;flex:1;min-width:0;padding-bottom:2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.fzs::-webkit-scrollbar{display:none}
+.fzt{flex:none;min-width:74px;max-width:130px;border-radius:9px;padding:5px 9px;display:flex;flex-direction:column;line-height:1.25}
+.fzh{font-size:11px;font-weight:600;white-space:nowrap}
+.fzn{font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fzn a{color:inherit;text-decoration:none}
+.fzl{background:#E6F1FB;color:#0C447C}.fzl .fzh{color:#185FA5}
+.fze{background:#EEEDFE;color:#3C3489}.fze .fzh{color:#534AB7}
+.fzd{background:#FAEEDA;color:#633806}.fzd .fzh{color:#854F0B}
+
+
+/* Palette « Bleu France sobre » + pastilles par catégorie (déc. 2026) */
+:root,body.th-piste,body.th-sport{--ink:#0f1b3d;--ink2:#185FA5;--acc:#185FA5;--acc-bg:#E6F1FB;--red:#A32D2D;--red2:#A32D2D;--bad:#A32D2D;--bad-bg:#FCEBEB;--mut:#5F6472;--line:#E2E5EC;--bg:#F4F6FA}
+.btn.pr,.chip.on,.seg .on{background:#0f1b3d!important;color:#fff!important;border-color:#0f1b3d!important}
+.tc-M17{background:#FAEEDA!important;color:#633806!important;border-color:#FAC775!important}
+.tc-M20{background:#E6F1FB!important;color:#0C447C!important;border-color:#B5D4F4!important}
+.tc-M23{background:#F1EFE8!important;color:#444441!important;border-color:#D3D1C7!important}
+.tcat{font-size:10px;font-weight:700;opacity:1;margin-left:3px;padding:0 4px;border-radius:4px;background:rgba(255,255,255,.7)}
+.tc-M17 .fzh{color:#854F0B}.tc-M20 .fzh{color:#185FA5}.tc-M23 .fzh{color:#5F5E5A}
 </style>
 </head>
 <body>
@@ -1097,7 +1123,7 @@ function vLecons(){
   if(nP)h+='<div class="propbar"><div>✨ <b>'+nP+' leçon'+(nP>1?'s':'')+' proposée'+(nP>1?'s':'')+'</b> (cadres en pointillés). Elles restent invisibles pour les tireurs tant qu\'elles ne sont pas validées. Touche une leçon pour la valider seule, la modifier ou la supprimer.</div><div class="row"><button class="btn pr" id="lval">✓ Tout valider</button><button class="btn sm" id="ldel">Tout effacer</button></div></div>';
   if(D.maitre&&!D.lecons.length&&D.maitre.some(function(n){return n;}))h+='<div class="mut sm" style="margin-bottom:8px">Cette semaine a déjà '+D.maitre.reduce(function(a,b){return a+b;},0)+' leçons dans l\'onglet semaine du fichier maître. Dès que tu places des leçons ici, ce sont elles qui s\'affichent dans l\'onglet Semaine.</div>';
   h+='<div class="pg"><div class="pg-l"><div class="sec" style="margin-top:0">Tireurs · objectifs</div><div class="mut sm" style="margin-bottom:6px">Survole un tireur pour voir ses créneaux possibles · clique-le (ou glisse-le) puis clique une case verte.</div>'+ti.map(function(p){var c=plCount(p.nom),on=PL.sel.indexOf(p.nom)>=0,src=(D.dispo[p.nom]||{}).src;
-    return '<div class="pt'+(on?' on':'')+'" draggable="true" data-t="'+esc(p.nom)+'"><span class="pn">'+esc(p.nom)+(src==='semaine'?' ●':'')+'</span><span class="po '+(p.cible&&c.l>=p.cible?'ok':'')+'" title="Leçons placées / objectif">L '+c.l+'/'+(p.cible||0)+'</span><span class="po '+(p.dbl&&c.d>=p.dbl?'ok':'')+'" title="Doublettes / objectif">D '+c.d+'/'+(p.dbl||0)+'</span>'+(SMRW&&p.groupe==='POLISTE'?(function(){var o=smrObj(p.nom),k=smrCount(p.nom);return Object.keys(o).map(function(t){return '<span class="po smrb '+(k[t]>=o[t]?'ok':'')+'" style="--sc:'+coachCol('SMR '+(t==='psy'?'PSY':t==='diet'?'DIET':'MED'))+'" title="SMR '+t+' : placé / objectif (sur les semaines SMR)">'+SMR_ICO[t]+' '+k[t]+'/'+o[t]+'</span>';}).join('');})():'')+''+(function(){var e=(D.smrEtat||{})[p.nom];if(!e)return '';return '<span class="smrd" title="Suivi médical de la saison : ✓ fait · 📅 prévu · ○ à prendre">'+SMRT.map(function(x){var c=e[x[0]];return '<i class="'+(c?(c.statut==='fait'?'f':c.statut==='proposé'?'pp':'p'):'v')+'" title="'+x[2]+' : '+(c?(c.statut==='fait'?'fait le ':c.statut==='proposé'?'pré-attribué le ':'prévu le ')+frD(c.date):'à prendre')+'">'+x[1]+'</i>';}).join('')+'</span>';})()+'<span class="pe2" data-obj="'+esc(p.nom)+'" title="Objectifs et disponibilités">✎</span></div>';}).join('')+'</div><div class="pg-r">';
+    var kc=tCat(p.nom);return '<div class="pt'+(on?' on':'')+(kc?' tc-'+kc:'')+'" draggable="true" data-t="'+esc(p.nom)+'"><span class="pn">'+esc(p.nom)+(src==='semaine'?' ●':'')+(kc?' <span class="tcat">'+kc+'</span>':'')+'</span><span class="po '+(p.cible&&c.l>=p.cible?'ok':'')+'" title="Leçons placées / objectif">L '+c.l+'/'+(p.cible||0)+'</span><span class="po '+(p.dbl&&c.d>=p.dbl?'ok':'')+'" title="Doublettes / objectif">D '+c.d+'/'+(p.dbl||0)+'</span>'+(SMRW&&p.groupe==='POLISTE'?(function(){var o=smrObj(p.nom),k=smrCount(p.nom);return Object.keys(o).map(function(t){return '<span class="po smrb '+(k[t]>=o[t]?'ok':'')+'" style="--sc:'+coachCol('SMR '+(t==='psy'?'PSY':t==='diet'?'DIET':'MED'))+'" title="SMR '+t+' : placé / objectif (sur les semaines SMR)">'+SMR_ICO[t]+' '+k[t]+'/'+o[t]+'</span>';}).join('');})():'')+''+(function(){var e=(D.smrEtat||{})[p.nom];if(!e)return '';return '<span class="smrd" title="Suivi médical de la saison : ✓ fait · 📅 prévu · ○ à prendre">'+SMRT.map(function(x){var c=e[x[0]];return '<i class="'+(c?(c.statut==='fait'?'f':c.statut==='proposé'?'pp':'p'):'v')+'" title="'+x[2]+' : '+(c?(c.statut==='fait'?'fait le ':c.statut==='proposé'?'pré-attribué le ':'prévu le ')+frD(c.date):'à prendre')+'">'+x[1]+'</i>';}).join('')+'</span>';})()+'<span class="pe2" data-obj="'+esc(p.nom)+'" title="Objectifs et disponibilités">✎</span></div>';}).join('')+'</div><div class="pg-r">';
   if(PL.vue===undefined)PL.vue='semaine';if(PL.jour===undefined){PL.jour=Math.max(0,JD.findIndex(function(x,k){return plDay(k)>=today();}));}
   PL.vue='semaine';h+='<div class="pdw">';
   for(var i=0;i<6;i++){if(PL.vue==='jour'&&i!==PL.jour)continue;if(PL.vue!=='jour'&&i===5&&!D.lecons.some(function(l){return l.date===plDay(5);}))continue;var co=plCoachesDay(i);if(!co.length){if(PL.vue==='jour')h+='<div class="card empty">Aucun maître d\'armes disponible ce jour-là.</div>';continue;}var d=plDay(i),sl=plSlots(i),J=(D.jours||[]).filter(function(j){return j.date===d;})[0];
@@ -2000,7 +2026,7 @@ function vJour(){
   lec.forEach(function(x){(parC[x.coach||'—']=parC[x.coach||'—']||[]).push(x);});
   h+='<div class="sec">Leçons et entretiens</div>';
   if(!lec.length)h+='<div class="card mut sm">Aucune leçon inscrite ce jour-là.</div>';
-  else h+='<div class="lgrid">'+Object.keys(parC).sort(coachOrd).map(function(co){var l=parC[co].sort(function(a,b){return hnum(a.h)-hnum(b.h);});return '<div class="card lcard" style="--c:'+coachCol(co)+'"><div class="row sp"><span class="row" style="gap:8px">'+cav(co)+'<b class="cnm">'+esc(co)+'</b></span><span class="mut sm">'+l.length+'</span></div>'+l.map(function(x){return '<div class="lrow"><span class="lh">'+esc(x.h)+'</span><span style="flex:1">'+(x.e?'<span class="pill p-ok" style="font-size:11px">Entretien</span> ':'')+(x.e?lienT(x.tireur):'<a href="#" class="lk" data-jsl="'+esc(x.tireur)+'" title="Noter la leçon">'+esc(x.tireur)+'</a>')+(x.vs?' ⚔ '+lienT(x.vs):'')+(x.doublette?' <span class="mut sm">(doublette)</span>':'')+'</span></div>';}).join('')+'</div>';}).join('')+'</div>';
+  else h+='<div class="card fz">'+Object.keys(parC).sort(coachOrd).map(function(co){var l=parC[co].sort(function(a,b){return hnum(a.h)-hnum(b.h);});return '<div class="fzr"><div class="fzc" style="--c:'+coachCol(co)+'">'+cav(co)+'<span>'+esc(String(co).split(' ')[0])+'</span><small>'+l.length+'</small></div><div class="fzs">'+l.map(function(x){var k=x.e?'e':x.doublette?'d':'l',kc=tCat(x.tireur);return '<div class="fzt fz'+k+(kc&&k==='l'?' tc-'+kc:'')+'"><span class="fzh">'+esc(x.h)+(x.e?' · entretien':x.doublette?' · doublette':'')+'</span><span class="fzn">'+(x.e?lienT(x.tireur):'<a href="#" class="lk" data-jsl="'+esc(x.tireur)+'" title="Noter la leçon">'+esc(x.tireur)+'</a>')+(x.vs?' ⚔ '+lienT(x.vs):'')+'</span></div>';}).join('')+'</div></div>';}).join('')+'</div>';
   if(j&&(j.rdv||[]).length)h+='<div class="sec">Rendez-vous santé</div><div class="card">'+rdvSanteHtml(j)+'</div>';
   /* point de la semaine, à faire, wellness, charge, matériel */
   h+='<div class="grid g2 jgrid">'+jourSemaine(s,r,dj)+jourTodo(aFaire)+'</div>';
@@ -3022,6 +3048,8 @@ function escDictee(t){
  * data-lj  : date → écran « Aujourd'hui » à ce jour (séances, appel, scores, leçons)
  * data-lsem: date → planning de la semaine
  * data-lres: catégorie → résultats */
+/* Catégorie d'âge d'un tireur (M17, M20, M23) pour colorer les pastilles */
+function tCat(s){var t=tRes(s);if(!t)return '';var c=String(t.cat||'').toUpperCase().match(/M\s?(15|17|20|23)/);if(c)return 'M'+c[1];var a=parseInt(t.annee,10);if(!a)return '';var y=new Date().getFullYear()+(new Date().getMonth()>=8?1:0),age=y-a;return age<=17?'M17':age<=20?'M20':age<=23?'M23':'';}
 function tRes(s){var S=norm(s);if(!S)return null;var L=D&&D.tireurs||[],f=function(p){var x=L.filter(p);return x.length===1?x[0]:null;};
   return f(function(t){return norm(t.nom+' '+t.prenom)===S||norm(t.prenom+' '+t.nom)===S;})||f(function(t){return norm(t.nom)===S;})||f(function(t){return norm(String(t.nom).split(/[\s-]+/)[0])===S;})||f(function(t){return norm(t.prenom)===S;})||f(function(t){return S.indexOf(norm(t.nom))===0;});}
 function lienT(s,lab){var t=isStaff()?tRes(s):null,l=esc(lab==null?s:lab);return t?'<a href="#" class="lk" data-ff="'+esc(t.cle)+'">'+l+'</a>':l;}
