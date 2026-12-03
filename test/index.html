@@ -12,7 +12,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="PFR Fleuret">
-<script>window.APP_V='pfr-test-v56';window.PFR_TEST=true;</script>
+<script>window.APP_V='pfr-test-v57';window.PFR_TEST=true;</script>
 
 <base target="_top">
 <meta charset="utf-8">
@@ -784,6 +784,23 @@ body.th-piste .tag{text-transform:lowercase;font-weight:700}body.th-piste .tag::
 .tc-M23{background:#F1EFE8!important;color:#444441!important;border-color:#D3D1C7!important}
 .tcat{font-size:10px;font-weight:700;opacity:1;margin-left:3px;padding:0 4px;border-radius:4px;background:rgba(255,255,255,.7)}
 .tc-M17 .fzh{color:#854F0B}.tc-M20 .fzh{color:#185FA5}.tc-M23 .fzh{color:#5F5E5A}
+
+/* Leçons et entretiens : liste texte par coach (choix A, déc. 2026) */
+.lz{padding:10px 14px}
+.lzh{font-size:12px;color:var(--mut);margin-bottom:4px}
+.lzr{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-top:1px solid var(--line)}
+.lzh+.lzr{border-top:0}
+.lzb{flex:none;min-width:30px;height:22px;padding:0 5px;border-radius:6px;background:#0f1b3d;color:#fff;font-size:11px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;margin-top:1px}
+.lzt{flex:1;min-width:0;font-size:14px;line-height:1.55;color:var(--ink)}
+.lzi{white-space:nowrap}
+.lzi a{color:inherit;text-decoration:none;font-weight:600}
+.lzhh{color:var(--mut);font-size:12.5px;font-weight:500}
+.lze,.lze a{color:#185FA5}
+.lzs{color:#B4B8C4}
+/* Accueil harmonisé : mêmes formes et couleurs pleines, sans dégradés */
+.duob{border-radius:12px!important;background-image:none!important;box-shadow:none!important}
+.duob.sc{background:#0f1b3d!important}
+.duob.mv{background:#185FA5!important}
 </style>
 </head>
 <body>
@@ -2026,7 +2043,7 @@ function vJour(){
   lec.forEach(function(x){(parC[x.coach||'—']=parC[x.coach||'—']||[]).push(x);});
   h+='<div class="sec">Leçons et entretiens</div>';
   if(!lec.length)h+='<div class="card mut sm">Aucune leçon inscrite ce jour-là.</div>';
-  else h+='<div class="card fz">'+Object.keys(parC).sort(coachOrd).map(function(co){var l=parC[co].sort(function(a,b){return hnum(a.h)-hnum(b.h);});return '<div class="fzr"><div class="fzc" style="--c:'+coachCol(co)+'">'+cav(co)+'<span>'+esc(String(co).split(' ')[0])+'</span><small>'+l.length+'</small></div><div class="fzs">'+l.map(function(x){var k=x.e?'e':x.doublette?'d':'l',kc=tCat(x.tireur);return '<div class="fzt fz'+k+(kc&&k==='l'?' tc-'+kc:'')+'"><span class="fzh">'+esc(x.h)+(x.e?' · entretien':x.doublette?' · doublette':'')+'</span><span class="fzn">'+(x.e?lienT(x.tireur):'<a href="#" class="lk" data-jsl="'+esc(x.tireur)+'" title="Noter la leçon">'+esc(x.tireur)+'</a>')+(x.vs?' ⚔ '+lienT(x.vs):'')+'</span></div>';}).join('')+'</div></div>';}).join('')+'</div>';
+  else h+='<div class="card lz"><div class="lzh">'+lec.length+' aujourd\'hui</div>'+Object.keys(parC).sort(coachOrd).map(function(co){var l=parC[co].sort(function(a,b){return hnum(a.h)-hnum(b.h);});var ini=String(co).trim().split(/\s+/).map(function(w){return w.charAt(0);}).join('').toUpperCase().slice(0,3)||'?';return '<div class="lzr"><span class="lzb" title="'+esc(co)+'">'+esc(ini)+'</span><div class="lzt">'+l.map(function(x){return '<span class="lzi'+(x.e?' lze':'')+'"><span class="lzhh">'+esc(x.h)+'</span> '+(x.e?lienT(x.tireur)+' (entretien)':'<a href="#" class="lk" data-jsl="'+esc(x.tireur)+'" title="Noter la leçon">'+esc(x.tireur)+'</a>')+(x.vs?' / '+lienT(x.vs):'')+(x.doublette?' (doublette)':'')+'</span>';}).join('<span class="lzs"> · </span>')+'</div></div>';}).join('')+'</div>';
   if(j&&(j.rdv||[]).length)h+='<div class="sec">Rendez-vous santé</div><div class="card">'+rdvSanteHtml(j)+'</div>';
   /* point de la semaine, à faire, wellness, charge, matériel */
   h+='<div class="grid g2 jgrid">'+jourSemaine(s,r,dj)+jourTodo(aFaire)+'</div>';
