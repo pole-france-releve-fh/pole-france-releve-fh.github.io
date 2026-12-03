@@ -12,7 +12,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="PFR Fleuret">
-<script>window.APP_V='pfr-test-v59';window.PFR_TEST=true;</script>
+<script>window.APP_V='pfr-test-v61';window.PFR_TEST=true;</script>
 
 <base target="_top">
 <meta charset="utf-8">
@@ -493,6 +493,9 @@ nav button{display:inline-flex;align-items:center;gap:8px}
 .smrcrl input[type=date]{width:auto}
 .rdvp.smr-diet{--pc:#2e7d32}.rdvp.smr-psy{--pc:#6a1b9a}.rdvp.smr-med{--pc:#b71c1c}.rdvp.prop{background:#fff!important;color:var(--pc)!important;box-shadow:inset 0 0 0 1.5px var(--pc);border-radius:999px;background-image:none;outline:1.5px dashed var(--pc);outline-offset:-1.5px}.smrb2.prop{background:#fff8e6;color:#8a5a00;box-shadow:0 0 0 1px #f0c987 inset;border:1px dashed #d9a441}
 .smrd i.pp{background:#fff3d6}
+/* liste « Tireurs · objectifs » (ordinateur) : le nom sur sa ligne, les indicateurs dessous */
+@media (min-width:901px){.pg{grid-template-columns:220px 1fr}.pt{display:flex;flex-wrap:wrap;align-items:center;gap:3px 4px;padding:6px 7px;border-bottom:1px solid #f0f2f6;border-radius:8px}
+ .pt .pn{flex:1 0 100%;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pt .pe2{margin-left:auto}}
 .sante{background:#f7f3fd;border-radius:12px;padding:8px 10px;margin:6px 0}.card .sante{margin:0;background:none;padding:0}
 .sante-t{font-size:12px;font-weight:800;color:#6a1b9a;margin-bottom:4px}.sante-r{display:flex;gap:10px;align-items:baseline;padding:3px 0;font-size:13.5px}.sante-r b{min-width:44px}
 .lc.sante-c{color:#6a1b9a}
@@ -746,8 +749,8 @@ body.th-piste .tag{text-transform:lowercase;font-weight:700}body.th-piste .tag::
 /* ===== Refonte déc. 2026 : bandeau iPhone plein écran, barre du bas à 5 onglets, menu en haut ===== */
 #menuH{display:none}
 @media (max-width:700px){
-  body:before{display:none}
-  header{padding:calc(env(safe-area-inset-top,0px) + 10px) 14px 12px!important;align-items:center!important;background:#0f1b3d!important;background-image:none!important;position:sticky;top:0}
+  body:before{display:block!important;content:'';position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top,0px);background:#0f1b3d!important;z-index:60;pointer-events:none}
+  header{padding:calc(env(safe-area-inset-top,0px) + 10px) 14px 12px!important;align-items:center!important;background:#0f1b3d!important;background-image:none!important}
   html,body{background-color:var(--bg)}
   header:before{content:'';position:absolute;left:0;right:0;bottom:100%;height:200px;background:#0f1b3d}
   header .k{font-size:11px!important;letter-spacing:.02em!important;text-transform:none!important;font-weight:600!important;color:#a9b5d6!important}
@@ -1142,7 +1145,7 @@ function vLecons(){
   if(nP)h+='<div class="propbar"><div>✨ <b>'+nP+' leçon'+(nP>1?'s':'')+' proposée'+(nP>1?'s':'')+'</b> (cadres en pointillés). Elles restent invisibles pour les tireurs tant qu\'elles ne sont pas validées. Touche une leçon pour la valider seule, la modifier ou la supprimer.</div><div class="row"><button class="btn pr" id="lval">✓ Tout valider</button><button class="btn sm" id="ldel">Tout effacer</button></div></div>';
   if(D.maitre&&!D.lecons.length&&D.maitre.some(function(n){return n;}))h+='<div class="mut sm" style="margin-bottom:8px">Cette semaine a déjà '+D.maitre.reduce(function(a,b){return a+b;},0)+' leçons dans l\'onglet semaine du fichier maître. Dès que tu places des leçons ici, ce sont elles qui s\'affichent dans l\'onglet Semaine.</div>';
   h+='<div class="pg"><div class="pg-l"><div class="sec" style="margin-top:0">Tireurs · objectifs</div><div class="mut sm" style="margin-bottom:6px">Survole un tireur pour voir ses créneaux possibles · clique-le (ou glisse-le) puis clique une case verte.</div>'+ti.map(function(p){var c=plCount(p.nom),on=PL.sel.indexOf(p.nom)>=0,src=(D.dispo[p.nom]||{}).src;
-    var kc=tCat(p.nom);return '<div class="pt'+(on?' on':'')+(kc?' tc-'+kc:'')+'" draggable="true" data-t="'+esc(p.nom)+'"><span class="pn">'+esc(p.nom)+(src==='semaine'?' ●':'')+(kc?' <span class="tcat">'+kc+'</span>':'')+'</span><span class="po '+(p.cible&&c.l>=p.cible?'ok':'')+'" title="Leçons placées / objectif">L '+c.l+'/'+(p.cible||0)+'</span><span class="po '+(p.dbl&&c.d>=p.dbl?'ok':'')+'" title="Doublettes / objectif">D '+c.d+'/'+(p.dbl||0)+'</span>'+(SMRW&&p.groupe==='POLISTE'?(function(){var o=smrObj(p.nom),k=smrCount(p.nom);return Object.keys(o).map(function(t){return '<span class="po smrb '+(k[t]>=o[t]?'ok':'')+'" style="--sc:'+coachCol('SMR '+(t==='psy'?'PSY':t==='diet'?'DIET':'MED'))+'" title="SMR '+t+' : placé / objectif (sur les semaines SMR)">'+SMR_ICO[t]+' '+k[t]+'/'+o[t]+'</span>';}).join('');})():'')+''+(function(){var e=(D.smrEtat||{})[p.nom];if(!e)return '';return '<span class="smrd" title="Suivi médical de la saison : ✓ fait · 📅 prévu · ○ à prendre">'+SMRT.map(function(x){var c=e[x[0]];return '<i class="'+(c?(c.statut==='fait'?'f':c.statut==='proposé'?'pp':'p'):'v')+'" title="'+x[2]+' : '+(c?(c.statut==='fait'?'fait le ':c.statut==='proposé'?'pré-attribué le ':'prévu le ')+frD(c.date):'à prendre')+'">'+x[1]+'</i>';}).join('')+'</span>';})()+'<span class="pe2" data-obj="'+esc(p.nom)+'" title="Objectifs et disponibilités">✎</span></div>';}).join('')+'</div><div class="pg-r">';
+    var kc=tCat(p.nom);return '<div class="pt'+(on?' on':'')+(kc?' tc-'+kc:'')+'" draggable="true" data-t="'+esc(p.nom)+'"><span class="pn" title="'+esc(p.nom)+'">'+esc(p.nom)+(src==='semaine'?' ●':'')+(kc?' <span class="tcat">'+kc+'</span>':'')+'</span><span class="po '+(p.cible&&c.l>=p.cible?'ok':'')+'" title="Leçons placées / objectif">L '+c.l+'/'+(p.cible||0)+'</span><span class="po '+(p.dbl&&c.d>=p.dbl?'ok':'')+'" title="Doublettes / objectif">D '+c.d+'/'+(p.dbl||0)+'</span>'+(SMRW&&p.groupe==='POLISTE'?(function(){var o=smrObj(p.nom),k=smrCount(p.nom);return Object.keys(o).map(function(t){return '<span class="po smrb '+(k[t]>=o[t]?'ok':'')+'" style="--sc:'+coachCol('SMR '+(t==='psy'?'PSY':t==='diet'?'DIET':'MED'))+'" title="SMR '+t+' : placé / objectif (sur les semaines SMR)">'+SMR_ICO[t]+' '+k[t]+'/'+o[t]+'</span>';}).join('');})():'')+''+(function(){var e=(D.smrEtat||{})[p.nom];if(!e)return '';return '<span class="smrd" title="Suivi médical de la saison : ✓ fait · 📅 prévu · ○ à prendre">'+SMRT.map(function(x){var c=e[x[0]];return '<i class="'+(c?(c.statut==='fait'?'f':c.statut==='proposé'?'pp':'p'):'v')+'" title="'+x[2]+' : '+(c?(c.statut==='fait'?'fait le ':c.statut==='proposé'?'pré-attribué le ':'prévu le ')+frD(c.date):'à prendre')+'">'+x[1]+'</i>';}).join('')+'</span>';})()+'<span class="pe2" data-obj="'+esc(p.nom)+'" title="Objectifs et disponibilités">✎</span></div>';}).join('')+'</div><div class="pg-r">';
   if(PL.vue===undefined)PL.vue='semaine';if(PL.jour===undefined){PL.jour=Math.max(0,JD.findIndex(function(x,k){return plDay(k)>=today();}));}
   PL.vue='semaine';h+='<div class="pdw">';
   for(var i=0;i<6;i++){if(PL.vue==='jour'&&i!==PL.jour)continue;if(PL.vue!=='jour'&&i===5&&!D.lecons.some(function(l){return l.date===plDay(5);}))continue;var co=plCoachesDay(i);if(!co.length){if(PL.vue==='jour')h+='<div class="card empty">Aucun maître d\'armes disponible ce jour-là.</div>';continue;}var d=plDay(i),sl=plSlots(i),J=(D.jours||[]).filter(function(j){return j.date===d;})[0];
@@ -3497,7 +3500,7 @@ function vTireurs(){
     return '<div class="tcard" style="--cc:'+(CC[c]||'#e3e6ee')+'" data-n="'+esc(t.nom+' '+t.prenom)+'"><div class="row"><span class="av" style="background:'+(CC[c]||'#0f1b3d')+'">'+ini(t.prenom+' '+t.nom)+'</span><div><b>'+esc(t.prenom)+' '+esc(t.nom)+'</b><div class="mut sm">'+esc(t.annee)+' · '+esc(t.club)+'</div></div></div><div class="row sp sm" style="margin-top:10px">'+(c?'<span class="cat cat-'+c+'">'+c+'</span>':'')+rkHtml(r,c)+'</div></div>';}).join('')+'</div>';}
   var h='';
   if(D.demandes.length)h+='<div class="card" style="margin-bottom:12px"><h3>Modifications proposées par les tireurs</h3><table>'+D.demandes.map(function(d){return '<tr><td>'+esc(d.tireur)+'</td><td>'+esc((LIBS()[d.champ])||d.champ)+'</td><td class="mut">'+esc(d.avant||'–')+'</td><td><b>'+esc(d.apres)+'</b></td><td class="num"><button class="btn sm pr" data-dm="'+d.ligne+'|1">Valider</button> <button class="btn sm" data-dm="'+d.ligne+'|0">Refuser</button></td></tr>';}).join('')+'</table></div>';
-  h+='<div class="row wrap" style="gap:6px">'+['M17','M20','M23','Senior'].map(function(c){return '<span class="cat cat-'+c+'">'+c+' · '+D.tireurs.filter(function(t){return catDe(t)===c;}).length+'</span>';}).join('')+'<span class="mut sm">catégories 2026-2027 calculées sur l\'année de naissance</span></div>';
+  h+='<div class="row wrap" style="gap:6px">'+['M17','M20','M23'].map(function(c){return '<span class="cat cat-'+c+'">'+c+' · '+D.tireurs.filter(function(t){return catDe(t)===c;}).length+'</span>';}).join('')+'<span class="mut sm">catégories 2026-2027 calculées sur l\'année de naissance</span></div>';
   h+='<div class="sec">Pôle ('+pole.length+')</div>'+cards(pole)+'<div class="sec">Partenaires ('+part.length+')</div>'+cards(part)+'<div class="sec">Partenaires occasionnels ('+occ.length+')</div>'+cards(occ)+'<div class="mut sm" style="margin-top:6px">Pour ajouter un partenaire occasionnel : une ligne dans l\'onglet Tireurs de BASE avec le statut « Partenaire occasionnel » (et son e-mail).</div>';
   $('app').innerHTML=h;
   [].forEach.call(document.querySelectorAll('.tcard'),function(c){c.onclick=function(){openFiche(c.dataset.n);};});
@@ -3797,7 +3800,7 @@ function rpHead(t){t=String(t||'').replace(/\s*\(.*?\)\s*/g,' ').replace(/\s+/g,
 function rpKey(r){return norm(r[2]+' '+r[3]);}
 function rpPole(d){var P={};(d.pole||[]).forEach(function(k){P[norm(k)]=1;});var Q=(d.part||[]).map(function(p){return [norm(p[0]),norm(p[1]||'')];});
   var PK=Object.keys(P);
-  return function(r){var k=rpKey(r);if(P[k])return true;/* prénom composé ou deuxième prénom (ex. « PARPEYRAT Ulysse Léopold ») */if(PK.some(function(p){return k.indexOf(p+' ')===0||p.indexOf(k+' ')===0;}))return true;return Q.some(function(q){return q[0]&&k.indexOf(q[0])===0&&(!q[1]||norm(r[3]).indexOf(q[1])===0);});};}
+  return function(r){var k=rpKey(r);if(P[k])return true;/* prénom composé ou deuxième prénom (ex. « PARPEYRAT Ulysse Léopold ») */if(PK.some(function(p){if(k.indexOf(p+' ')===0||p.indexOf(k+' ')===0)return true;/* nom composé dans les résultats (« PARPEYRAT FOURNEL Ulysse » = « PARPEYRAT Ulysse ») : même premier mot et tous les mots de la fiche présents */var a=p.split(/[\s-]+/),b=k.split(/[\s-]+/);return a.length>1&&a[0]===b[0]&&a.every(function(w){return b.indexOf(w)>=0;});}))return true;return Q.some(function(q){return q[0]&&k.indexOf(q[0])===0&&(!q[1]||norm(r[3]).indexOf(q[1])===0);});};}
 /* rows : [{r, rang, cells:[html]}] déjà triées. On va jusqu'au dernier tireur du pôle ou partenaire si ça tient sur la page. */
 function rpMed(v){var n=parseInt(String(v).replace(/[^\d]/g,''),10);if(!n||/[,.]/.test(String(v)))return '';return n===1?'c1':n===2?'c2':n===3?'c3':n<=8?'c8':n<=16?'c16':n<=32?'c32':'';}
 function rpTable(cols,rows,isP,blocs){
