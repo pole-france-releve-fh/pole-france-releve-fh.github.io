@@ -12,7 +12,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="PFR Fleuret">
-<script>window.APP_V='pfr-test-v64';window.PFR_TEST=true;</script>
+<script>window.APP_V='pfr-test-v65';window.PFR_TEST=true;</script>
 
 <base target="_top">
 <meta charset="utf-8">
@@ -330,6 +330,7 @@ nav::-webkit-scrollbar{display:none}
 .ftabs button.on{color:#0f1b3d;border-bottom-color:#0f1b3d}
 .cpm{font-size:12px;font-weight:700;color:var(--mut);text-transform:capitalize;padding:10px 0 4px}.cpm:first-child{padding-top:0}
 .cpr{display:flex;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--line);cursor:pointer}.cpd{font-size:12.5px;color:var(--mut);width:40px;flex:none}.cpl{flex:1;min-width:0}.cpa{font-weight:700;white-space:nowrap}.cpa.in{color:#17703a}.cpa.out{color:#0f1b3d}
+.selcmp{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 10px;padding:8px 10px;background:#f4f6fa;border-radius:10px}.selcmp .chip.sm{font-size:12px;padding:4px 10px;min-height:0}.selcmp .chip.on .mut{color:#c9d2ea}.selsep{width:1px;height:20px;background:#d5dae3;margin:0 4px}
 .gmenu{position:relative}.gmenu>summary{list-style:none;cursor:pointer}.gmenu>summary::-webkit-details-marker{display:none}.gmenu>summary:after{content:' ▾';font-size:10px}
 .gmenu[open]>.gmenu-l{position:absolute;left:0;top:calc(100% + 6px);z-index:15;display:flex;flex-direction:column;align-items:stretch;gap:6px;background:#fff;border:1px solid var(--line,#e3e6ee);border-radius:12px;padding:8px;box-shadow:0 10px 28px rgba(15,27,61,.16);min-width:250px}
 .gmenu-l .btn{justify-content:flex-start;text-align:left}
@@ -3778,6 +3779,8 @@ function drawResTable(){
 /* ---- Sélection : deux listes ordonnées (moi / sélectionneur) ---- */
 function fixYr(){var t=$('rt')&&$('rt').querySelector('th.id');if(t)$('rt').style.setProperty('--idw',t.offsetWidth+'px');}
 var SELV='Sélection',SEL={},CMP={},CMPON={};
+var SELC={};try{SELC=JSON.parse(localStorage.getItem('pfr_selc')||'{}');}catch(e){}
+function selcSave(){try{localStorage.setItem('pfr_selc',JSON.stringify(SELC));}catch(e){}}
 try{var _c=JSON.parse(localStorage.getItem('pfr_cmp')||'{}');CMP=_c.c||{};CMPON=_c.o||{};}catch(e){}
 function cmpSave(){try{localStorage.setItem('pfr_cmp',JSON.stringify({c:CMP,o:CMPON}));}catch(e){}}
 function selCourt(n){var p=String(n).trim().split(/\s+/);return p.length>1?p[0]+' '+p[1].charAt(0)+'.':p[0];}
@@ -3792,6 +3795,18 @@ function drawSel(keep){
   var SCF={'M17 FH':{hide:/s[ée]nior|hammamet|g[öo]teborg/i,add:'RESULTATS_NAT|M17|2025/2026'}}[RES.cat];
   if(SCF){rr=rr.filter(function(c){return !SCF.hide.test(String(d.titres[c]||'')+' '+String(d.sous&&d.sous[c]||''));});
     d.groupes.forEach(function(g){if(g.code===SCF.add)g.cols.forEach(function(c){if(rr.indexOf(c)<0&&String(d.titres[c]||'').trim())rr.push(c);});});}
+  /* Choix des compétitions affichées (demande de Guy, 05/12) : chronologie, ou blocs de résultats de la saison (nationales / internationales de la catégorie et des catégories au-dessus) */
+  var SEAS=(function(){var g=d.groupes.filter(function(g){return /^CHRONO\|/.test(g.code);})[0];return g?String(g.code).split('|')[2]:'';})();
+  var ORD=['M17','M20','M23','Senior'],i0=ORD.indexOf(c0),BL=[],LB={};
+  d.groupes.forEach(function(g){var p=String(g.code).split('|');if(!/^RESULTATS_(NAT|INTER)$/.test(p[0])||p[2]!==SEAS)return;
+    var cols=g.cols.filter(function(c){var t=String(d.titres[c]||'');return t.trim()&&!/\bpts\b/i.test(t)&&d.lignes.some(function(r){return r[c]!==''&&r[c]!=null;});});
+    if(cols.length)BL.push({k:(p[0]==='RESULTATS_NAT'?'NAT':'INTER')+'|'+p[1],nat:p[0]==='RESULTATS_NAT',cat:p[1],cols:cols,i:ORD.indexOf(p[1])});});
+  BL.sort(function(a,b){return (a.nat===b.nat?0:a.nat?-1:1)||a.i-b.i;});
+  var up=BL.filter(function(b){return b.i>i0;}).map(function(b){return b.cat;}).filter(function(x,i,a){return a.indexOf(x)===i;}),n1=up[0],n2=up[1];
+  var PRESET=BL.filter(function(b){return b.nat?(b.cat===n1||b.cat===n2):(b.cat===c0||b.cat===n1);}).map(function(b){return b.k;});
+  var SC=SELC[RES.cat]||{mode:'chrono',b:[]};
+  if(SC.mode==='choix'){var on=BL.filter(function(b){return SC.b.indexOf(b.k)>=0;});rr=[];on.forEach(function(b){b.cols.forEach(function(c){if(rr.indexOf(c)<0){rr.push(c);LB[c]=(b.nat?'Nat. ':'Int. ')+b.cat;}});});
+    var dk=function(c){var x=hdrDate(d.titres[c]);return x?x.slice(6)+x.slice(3,5)+x.slice(0,2):'';};rr.sort(function(a,b){return dk(b).localeCompare(dk(a));});}
   var hdd={};rr.forEach(function(c){var x=hdrDate(d.titres[c])||hdrDate(d.sous&&d.sous[c]);if(x)hdd[c]=x;});
   function rrTd(r,c){var v=r[c]==null?'':String(r[c]).replace(/,0$/,''),cl=cellCls(d.titres[c],v);if(hdd[c]&&v!=='')return '<td class="'+cl+' hasp" data-d="'+hdd[c]+'" data-h="'+esc(d.titres[c]+' '+(d.sous&&d.sous[c]||''))+'">'+esc(v)+'</td>';return '<td class="'+cl+'">'+esc(v)+'</td>';}
   function rrTh(c){var t=d.titres[c]||'',su=d.sous&&d.sous[c]?d.sous[c]:'';return '<th>'+esc((su&&su!==t?su+'\n':'')+t)+'</th>';}
@@ -3824,9 +3839,10 @@ function drawSel(keep){
   var h='<div class="row wrap" style="margin-bottom:8px;gap:8px">'+P.map(function(p){return '<span class="pill '+(p.nom===me?'p-ok':'p-acc')+'">'+esc(selCourt(p.nom))+(p.officiel?' (sélectionneur)':'')+' : '+lst(p.nom).length+'</span>';}).join('')+'<span class="mut sm">Trier :</span>'+
     (peut?[['moi','ma liste']]:[]).concat([['cons','consensus'],['clt','classement sélectif']]).map(function(o){return '<button class="chip'+(!SK&&mode===o[0]?' on':'')+'" data-t="'+o[0]+'">'+o[1]+'</button>';}).join('')+'<span class="mut sm">ou clic sur un en-tête de colonne</span></div>'+
     '<div class="row wrap" style="margin-bottom:8px;gap:8px"><span class="mut sm">Comparer :</span><button class="chip" data-cm="all">Tout cocher</button><button class="chip" data-cm="none">Tout décocher</button><button class="chip'+(only?' on':'')+'" data-cm="only">'+(only?'Afficher tout le monde':'Afficher seulement les cochés')+' ('+ncm+')</button><span class="mut sm">cases à gauche des noms</span>'+(s.staff?'<button class="chip" id="selRaz" style="margin-left:auto;border-color:#c0392b;color:#c0392b">Nouvelle sélection…</button>':'')+'</div>';
+  if(BL.length)h+='<div class="selcmp"><span class="mut sm">Compétitions :</span><button class="chip'+(SC.mode!=='choix'?' on':'')+'" data-sc="chrono">10 dernières</button><button class="chip'+(SC.mode==='choix'&&SC.b.slice().sort().join()===PRESET.slice().sort().join()?' on':'')+'" data-sc="preset" title="'+esc(PRESET.map(function(k){var p=k.split('|');return (p[0]==='NAT'?'nationales ':'internationales ')+p[1];}).join(', '))+'">Pour la sélection</button><span class="selsep"></span>'+BL.map(function(b){var o=SC.mode==='choix'&&SC.b.indexOf(b.k)>=0;return '<button class="chip sm'+(o?' on':'')+'" data-sb="'+b.k+'">'+(b.nat?'Nat. ':'Int. ')+b.cat+' <span class="mut">'+b.cols.length+'</span></button>';}).join('')+'</div>';
   if(!P.length)h+='<div class="mut sm" style="margin-bottom:6px">Aucun groupe de sélection défini pour '+esc(RES.cat)+' (colonne G de l\'onglet Accès).</div>';
   else if(!peut)h+='<div class="mut sm" style="margin-bottom:6px">Lecture seule : vous ne faites pas partie du groupe de sélection '+esc(RES.cat.replace(' FH',''))+'.</div>';
-  h+='<table class="selt"><thead><tr>'+sth('c2','Tireur','id')+sth('c4','Année','yr')+sth('c6','Club','mobh')+(cs!=null?sth('c'+cs,'Clt sél.'):'')+(cn!=null?sth('c'+cn,d.titres[cn]):'')+(ce!=null?sth('c'+ce,d.titres[ce]):'')+P.map(function(p,i){return sth('p'+i,(p.nom===me?'Moi':selCourt(p.nom))+(p.officiel?'\nsélect.':''));}).join('')+sth('n','Choisi\npar')+sth('m','Rang\nmoyen')+rr.map(function(c){var t=d.titres[c]||'',su=d.sous&&d.sous[c]?d.sous[c]:'';return sth('c'+c,(su&&su!==t?su+'\n':'')+t);}).join('')+'</tr></thead><tbody>';
+  h+='<table class="selt"><thead><tr>'+sth('c2','Tireur','id')+sth('c4','Année','yr')+sth('c6','Club','mobh')+(cs!=null?sth('c'+cs,'Clt sél.'):'')+(cn!=null?sth('c'+cn,d.titres[cn]):'')+(ce!=null?sth('c'+ce,d.titres[ce]):'')+P.map(function(p,i){return sth('p'+i,(p.nom===me?'Moi':selCourt(p.nom))+(p.officiel?'\nsélect.':''));}).join('')+sth('n','Choisi\npar')+sth('m','Rang\nmoyen')+rr.map(function(c){var t=d.titres[c]||'',su=LB[c]||(d.sous&&d.sous[c]?d.sous[c]:'');return sth('c'+c,(su&&su!==t?su+'\n':'')+t);}).join('')+'</tr></thead><tbody>';
   rows.forEach(function(r){var n=nm(r),c=cons(n),bg=c.c>=2?'background:#e3f4e8':c.c===1?'background:#fff4dc':'';
     h+='<tr class="'+(pole[norm(n)]?'pole':'')+'" style="'+bg+'" data-n="'+esc(n)+'"><td class="id"'+(cm[n]?' style="box-shadow:inset 3px 0 0 #1f3a68"':'')+'><input type="checkbox" class="cmp" style="width:auto;margin:0 6px 0 0;vertical-align:middle" data-c="'+esc(n)+'"'+(cm[n]?' checked':'')+'>'+esc(r[2])+' '+esc(r[3])+'</td><td class="yr">'+esc(r[4])+'</td><td class="sm mobh" style="max-width:150px;overflow:hidden;text-overflow:ellipsis">'+esc(r[6])+'</td>'+(cs!=null?'<td>'+esc(r[cs]==null?'':r[cs])+'</td>':'')+(cn!=null?'<td>'+esc(r[cn]==null?'':r[cn])+'</td>':'')+(ce!=null?'<td>'+esc(r[ce]==null?'':r[ce])+'</td>':'')+
       P.map(function(p){var v=rk(lst(p.nom),n);if(p.nom===me)return '<td><label class="row" style="margin:0;justify-content:center;gap:6px"><input type="checkbox" style="width:auto" data-n="'+esc(n)+'"'+(v?' checked':'')+'><b style="min-width:22px">'+(v?'n°'+v:'')+'</b></label></td>';return '<td><b>'+(v?'n°'+v:'')+'</b></td>';}).join('')+
@@ -3838,6 +3854,8 @@ function drawSel(keep){
   $('rt').onmouseout=function(e){var td=e.target.closest&&e.target.closest('td.hasp');if(td&&!(e.relatedTarget&&td.contains(e.relatedTarget)))tipHide(400);};
   $('rt').onclick=function(e){var td=e.target.closest&&e.target.closest('td.hasp');if(td){showTip(td,e);e.stopPropagation();}};
   [].forEach.call($('rt').querySelectorAll('[data-t]'),function(b){b.onclick=function(){SEL.tri=b.dataset.t;SEL.sk=null;drawSel();};});
+  [].forEach.call($('rt').querySelectorAll('[data-sc]'),function(b){b.onclick=function(){SELC[RES.cat]=b.dataset.sc==='chrono'?{mode:'chrono',b:SC.b}:{mode:'choix',b:PRESET.slice()};selcSave();drawSel(true);};});
+  [].forEach.call($('rt').querySelectorAll('[data-sb]'),function(b){b.onclick=function(){var k=b.dataset.sb,L=SC.mode==='choix'?SC.b.slice():[],i=L.indexOf(k);if(i<0)L.push(k);else L.splice(i,1);SELC[RES.cat]=L.length?{mode:'choix',b:L}:{mode:'chrono',b:[]};selcSave();drawSel(true);};});
   [].forEach.call($('rt').querySelectorAll('th[data-sk]'),function(t){t.onclick=function(){var id=t.dataset.sk,o={id:id,dir:(SK&&SK.id===id)?-SK.dir:1};
     if(id.charAt(0)==='c'){o.k='c';o.c=Number(id.slice(1));}else if(id.charAt(0)==='p'){o.k='p';o.p=P[Number(id.slice(1))].nom;}else o.k=id;SEL.sk=o;drawSel();};});
   [].forEach.call($('rt').querySelectorAll('input.cmp'),function(cb){cb.onclick=function(e){e.stopPropagation();};cb.onchange=function(){var n=cb.dataset.c;if(cb.checked)cm[n]=1;else delete cm[n];cmpSave();drawSel(true);};});
