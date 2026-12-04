@@ -12,7 +12,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="PFR Fleuret">
-<script>window.APP_V='pfr-test-v63';window.PFR_TEST=true;</script>
+<script>window.APP_V='pfr-test-v64';window.PFR_TEST=true;</script>
 
 <base target="_top">
 <meta charset="utf-8">
@@ -325,6 +325,11 @@ nav::-webkit-scrollbar{display:none}
   table{font-size:12.5px}
 }
 .gbar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;background:var(--card,#fff);border:1px solid var(--line,#e3e6ee);border-radius:12px;padding:8px 10px;margin:0 0 8px}
+.ftabs{display:flex;gap:2px;margin:-2px 0 12px;border-bottom:1px solid var(--line,#e3e6ee);overflow-x:auto;scrollbar-width:none}.ftabs::-webkit-scrollbar{display:none}
+.ftabs button{border:0;background:none;font:inherit;font-size:14px;font-weight:600;color:var(--mut,#6b7385);padding:8px 12px;border-bottom:2px solid transparent;margin-bottom:-1px;cursor:pointer;white-space:nowrap}
+.ftabs button.on{color:#0f1b3d;border-bottom-color:#0f1b3d}
+.cpm{font-size:12px;font-weight:700;color:var(--mut);text-transform:capitalize;padding:10px 0 4px}.cpm:first-child{padding-top:0}
+.cpr{display:flex;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--line);cursor:pointer}.cpd{font-size:12.5px;color:var(--mut);width:40px;flex:none}.cpl{flex:1;min-width:0}.cpa{font-weight:700;white-space:nowrap}.cpa.in{color:#17703a}.cpa.out{color:#0f1b3d}
 .gmenu{position:relative}.gmenu>summary{list-style:none;cursor:pointer}.gmenu>summary::-webkit-details-marker{display:none}.gmenu>summary:after{content:' ▾';font-size:10px}
 .gmenu[open]>.gmenu-l{position:absolute;left:0;top:calc(100% + 6px);z-index:15;display:flex;flex-direction:column;align-items:stretch;gap:6px;background:#fff;border:1px solid var(--line,#e3e6ee);border-radius:12px;padding:8px;box-shadow:0 10px 28px rgba(15,27,61,.16);min-width:250px}
 .gmenu-l .btn{justify-content:flex-start;text-align:left}
@@ -846,6 +851,26 @@ body.th-piste .tag{text-transform:lowercase;font-weight:700}body.th-piste .tag::
 .jcr[data-jcr]{cursor:pointer;padding:4px 0}
 @media (max-width:700px){.btn.sm{min-height:38px}.chip{min-height:36px}
  #stabs .stabs,.utabs{-webkit-mask-image:linear-gradient(90deg,#000 82%,transparent);mask-image:linear-gradient(90deg,#000 82%,transparent);padding-right:28px}}
+
+/* Pastilles tireurs v2 (déc. 2026) : carte blanche, liseré de catégorie, objectifs en points */
+.pg-l .pt,.pg-l .pt[class*="tc-"]{background:#fff!important;color:#0f1b3d!important;border:1px solid #e6e9ef!important;border-left:4px solid var(--ptc,#c5cbd8)!important;border-radius:10px!important;padding:7px 8px 6px!important;margin:0 0 6px!important;box-shadow:none;display:flex!important;flex-wrap:wrap;align-items:center;gap:4px 8px!important;transition:box-shadow .12s,transform .12s}
+.pg-l .pt.tc-M17{--ptc:#D69E2E}.pg-l .pt.tc-M20{--ptc:#2B6CB0}.pg-l .pt.tc-M23{--ptc:#8A8F98}
+.pg-l .pt:hover{box-shadow:0 2px 8px rgba(15,27,61,.10)}
+.pg-l .pt .pn{flex:1 0 100%;display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:#0f1b3d!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pg-l .pt .tcat{margin-left:auto;background:none!important;padding:0;font-size:10.5px;font-weight:600;color:#7a8194!important}
+.pg-l .pt .pdot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#17A05D;flex:none}
+.pg-l .pt .po{background:none!important;padding:0!important;display:inline-flex;align-items:center;gap:2px;color:#7a8194!important;font-size:10.5px}
+.pg-l .pt .po b{font-weight:700;margin-right:2px}
+.pg-l .pt .pdl i{width:8px;height:8px;border-radius:50%;box-shadow:inset 0 0 0 1.5px #b8bfcc;display:inline-block}
+.pg-l .pt .pdl i.f{background:#0f1b3d;box-shadow:none}.pg-l .pt .pdl i.x{background:#D69E2E;box-shadow:none}
+.pg-l .pt .pdl.ok i.f{background:#17A05D}.pg-l .pt .pdl.ok{color:#17703a!important}
+.pg-l .pt .po em{font-style:normal;font-weight:700}
+.pg-l .pt .smrd{display:inline-flex;gap:1px;font-size:11px}
+.pg-l .pt .pe2{margin-left:auto;min-width:28px;min-height:26px;font-size:13px;color:#7a8194}
+.pg-l .pt.on{background:#0f1b3d!important;border-color:#0f1b3d!important;box-shadow:0 4px 12px rgba(15,27,61,.25)}
+.pg-l .pt.on .pn,.pg-l .pt.on .po,.pg-l .pt.on .tcat,.pg-l .pt.on .pe2{color:#fff!important}
+.pg-l .pt.on .pdl i{box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.6)}.pg-l .pt.on .pdl i.f{background:#fff}
+@media (max-width:900px){.pg-l .pt,.pg-l .pt[class*="tc-"]{flex:0 0 auto!important;margin:0!important;max-width:200px}.pg-l .pt .pn{flex-basis:auto}}
 </style>
 </head>
 <body>
@@ -1065,8 +1090,11 @@ function navPlus(){var u=D&&D.user||{},ini=String(u.nom||'?').split(/\s+/).map(f
   $('npx').onclick=fermer;$('npm').onclick=function(e){if(e.target.id==='npm')fermer();};
   [].forEach.call($('npm').querySelectorAll('[data-go]'),function(b){b.onclick=function(){var v=b.dataset.go;fermer();if(GRP[v])v=SUBV[v]||GRP[v][0][0];VIEW=v;render();};});
   [].forEach.call($('npm').querySelectorAll('[data-act]'),function(b){b.onclick=function(){fermer();$(b.dataset.act).click();};});}
-var GRP={gcal:[['semaine','Semaine'],['lecons','Leçons'],['dispos','Dispos'],['smr','Médical'],['suivi','Suivi leçons'],['calendrier','Mois'],['annuel','Année'],['priorites','Compétitions'],['saison','Bilan']],gtir:[['tireurs','Fiches'],['wellness','Wellness'],['charge','Charge'],['muscu','Muscu'],['saisie','Saisie']],
-  ggest:[['budget','Budget'],['materiel','Matériel'],['imprimables','Imprimables']],gadm:[['connexions','Suivi appli'],['droits','Accès et droits']],gsai:[['wellnessT','Wellness du matin'],['rpe','RPE de séance']]},SUBV={};
+var GRP={gcal:[['semaine','Semaine'],['calendrier','Mois'],['annuel','Année'],['priorites','Compétitions'],['lecons','Programmation'],['dispos','Dispos'],['suivi','Suivi leçons'],['smr','Médical']],gtir:[['tireurs','Fiches'],['saison','Bilan'],['wellness','Wellness'],['charge','Charge'],['muscu','Muscu'],['saisie','Saisie']],
+  ggest:[['budget','Budget'],['compte','Compte du pôle'],['materiel','Matériel'],['imprimables','Imprimables']],gadm:[['connexions','Suivi appli'],['droits','Accès et droits']],gsai:[['wellnessT','Wellness du matin'],['rpe','RPE de séance']]},SUBV={};
+/* Familles : plusieurs vues regroupées sous un seul onglet, avec une 2e rangée d'onglets (décision de Guy, 04/12) */
+var FAMS={cal:{l:'Calendrier',v:[['semaine','Semaine'],['calendrier','Mois'],['annuel','Année'],['priorites','Compétitions']]},lec:{l:'Leçons',v:[['lecons','Programmation'],['dispos','Dispos'],['suivi','Suivi']]}},FAMV={};
+function famDe(v){for(var f in FAMS){if(FAMS[f].v.some(function(x){return x[0]===v;}))return f;}return null;}
 function grpDe(v){for(var g in GRP){if(GRP[g].some(function(x){return x[0]===v;})&&document.querySelector('#nav [data-v="'+g+'"]'))return g;}return null;}
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-sv]');if(b){VIEW=b.dataset.sv;render();}});
 function render(){
@@ -1077,9 +1105,10 @@ function render(){
   [].forEach.call($('nav').querySelectorAll('.nsub'),function(x){x.classList.toggle('open',x.dataset.g===g);});
   [].forEach.call($('nav').querySelectorAll('.nsub [data-sv]'),function(b){b.classList.toggle('on',b.dataset.sv===VIEW);});
   var pl=$('nav').querySelector('.nplus');if(pl){var cur=$('nav').querySelector('button.on[data-v]');pl.classList.toggle('on',!!(cur&&cur.classList.contains('nx')));}
-  $('stabs').innerHTML=g?'<div class="chips stabs">'+GRP[g].map(function(x){return '<button class="chip'+(x[0]===VIEW?' on':'')+'" data-sv="'+x[0]+'">'+x[1]+'</button>';}).join('')+'</div>':'';
+  var fm=g?famDe(VIEW):null;if(fm)FAMV[fm]=VIEW;
+  $('stabs').innerHTML=g?'<div class="chips stabs">'+(function(){var vu={},o='';GRP[g].forEach(function(x){var f=famDe(x[0]);if(f){if(vu[f])return;vu[f]=1;o+='<button class="chip'+(f===fm?' on':'')+'" data-sv="'+(FAMV[f]||FAMS[f].v[0][0])+'">'+FAMS[f].l+'</button>';return;}o+='<button class="chip'+(x[0]===VIEW?' on':'')+'" data-sv="'+x[0]+'">'+x[1]+'</button>';});return o;})()+'</div>'+(fm?'<div class="ftabs">'+FAMS[fm].v.map(function(x){return '<button class="'+(x[0]===VIEW?'on':'')+'" data-sv="'+x[0]+'">'+x[1]+'</button>';}).join('')+'</div>':''):'';
   var sOn=document.querySelector('#stabs .chip.on');if(sOn&&sOn.parentNode.scrollWidth>sOn.parentNode.clientWidth)sOn.parentNode.scrollLeft=Math.max(0,sOn.offsetLeft-sOn.parentNode.offsetLeft-40);
-  try{({saison:vSaison,suivi:vSuivi,connexions:vConnexions,charge:vCharge,compets:vMesCompets,muscu:vMuscu,rpe:vRPE,jour:vJour,semaine:vSemaine,calendrier:vCalMois,priorites:vPriorites,annuel:vAnnuel,seances:vSeances,tireurs:vTireurs,resultats:vResultats,wellness:vWellness,budget:vBudget,materiel:vMateriel,saisie:vSaisie,droits:vDroits,smr:vSmr,moi:vMoi,wellnessT:vWellnessT,dispos:vDispos,lecons:vLecons,imprimables:vImprimables})[VIEW]();}catch(e){errNoter('vue',e.message,e.stack);$('app').innerHTML='<div class="card err">Cette page n\'a pas pu s\'afficher. Le problème a été signalé automatiquement à Guy. <button class="btn sm" onclick="render()">Réessayer</button></div>';}
+  try{({saison:vSaison,suivi:vSuivi,connexions:vConnexions,charge:vCharge,compets:vMesCompets,muscu:vMuscu,rpe:vRPE,jour:vJour,semaine:vSemaine,calendrier:vCalMois,priorites:vPriorites,annuel:vAnnuel,seances:vSeances,tireurs:vTireurs,resultats:vResultats,wellness:vWellness,budget:vBudget,compte:vCompte,materiel:vMateriel,saisie:vSaisie,droits:vDroits,smr:vSmr,moi:vMoi,wellnessT:vWellnessT,dispos:vDispos,lecons:vLecons,imprimables:vImprimables})[VIEW]();}catch(e){errNoter('vue',e.message,e.stack);$('app').innerHTML='<div class="card err">Cette page n\'a pas pu s\'afficher. Le problème a été signalé automatiquement à Guy. <button class="btn sm" onclick="render()">Réessayer</button></div>';}
   majNonLues();
   window.scrollTo(0,0);
 }
@@ -1114,14 +1143,14 @@ function vDisposStaff(){
   run('getDisposEquipe',KEY,lun).then(function(r){if(VIEW!=='dispos')return;
     var ps=r.profils;if(!DSP.nom||!ps.some(function(p){return p.nom===DSP.nom;}))DSP.nom=(ps.filter(function(p){return p.moi;})[0]||ps[0]||{}).nom;
     var tir=ps.filter(function(p){return p.role!=='Coach';}),nb=tir.filter(function(p){return p.rempli;}).length;
-    var h='<div class="row sp wrap" style="margin-bottom:10px"><div class="row"><button class="btn sm" id="dp">←</button><b>Disponibilités · semaine du '+esc(frLun(lun))+'</b><button class="btn sm" id="dn">→</button></div><span class="mut sm">'+nb+' / '+tir.length+' tireurs ont saisi cette semaine · ✓ saisi · ◐ semaine type seulement · ○ rien</span></div>';
+    var h='<div class="row sp wrap" style="margin-bottom:10px"><div class="row"><button class="btn sm" id="dp">←</button><b>Disponibilités · semaine du '+esc(frLun(lun))+'</b><button class="btn sm" id="dn">→</button></div><button class="btn sm pr" id="dlec">← Programmation des leçons</button></div><div class="mut sm" style="margin:-4px 0 8px">'+nb+' / '+tir.length+' tireurs ont saisi cette semaine · ✓ saisi · ◐ semaine type seulement · ○ rien</div>';
     [['Coach','Maîtres d\'armes'],['Tireur','Tireurs']].forEach(function(g){var l=ps.filter(function(p){return (p.role==='Coach')===(g[0]==='Coach');});if(!l.length)return;
       h+='<div class="sec">'+g[1]+'</div><div class="chips dch" style="margin-bottom:8px">'+l.map(function(p){return '<button class="chip'+(p.nom===DSP.nom?' on':'')+'" data-n="'+esc(p.nom)+'">'+(p.rempli?'✓ ':p.type?'◐ ':'○ ')+esc(p.nom)+'</button>';}).join('')+'</div>';});
     var x=r.sem[DSP.nom],t=r.type[DSP.nom],src=x||t;
     h+='<div class="card" style="margin:8px 0"><b>'+esc(DSP.nom||'')+'</b> · '+(x?'disponibilités saisies pour cette semaine':t?'pré-rempli avec sa semaine type':'rien de saisi')+'. Jusqu\'à deux plages par jour ; décochez une plage si indisponible.</div><div id="df">'+dispoFormHtml(src?src.p:[],x?x.rdv:[])+'</div>';
     h+='<span class="lab">Remarque</span><textarea id="dnote" rows="2">'+esc((x&&x.note)||'')+'</textarea><button class="go" id="dsv">Enregistrer pour la semaine du '+esc(frLun(lun))+'</button><button class="btn sm" id="dty" style="margin-top:8px">Enregistrer comme semaine type de '+esc(DSP.nom||'')+'</button><div class="msg" id="dm"></div>';
     $('app').innerHTML=h;bindDispoForm($('df'));
-    $('dp').onclick=function(){DSP.off--;vDisposStaff();};$('dn').onclick=function(){DSP.off++;vDisposStaff();};
+    $('dlec').onclick=function(){if(PL.off!==DSP.off){PL.off=DSP.off;PL.data=null;}VIEW='lecons';render();};$('dp').onclick=function(){DSP.off--;vDisposStaff();};$('dn').onclick=function(){DSP.off++;vDisposStaff();};
     [].forEach.call(document.querySelectorAll('.dch'),function(c){c.onclick=function(e){var b=e.target.closest('[data-n]');if(b){DSP.nom=b.dataset.n;vDisposStaff();}};});
     function sv(type){var m=$('dm');m.className='msg';m.textContent='Enregistrement…';var p=lireDispoForm($('df'));(type?run('saveDispos',KEY,DSP.nom,'',p,''):run('saveDispos',KEY,DSP.nom,lun,p,$('dnote').value,lireRdv($('df')))).then(function(){m.className='msg okm';m.textContent='Enregistré'+(type?' comme semaine type':'')+'.';PL.data=null;}).catch(function(e){m.className='msg err';m.textContent=e.message;});}
     $('dsv').onclick=function(){sv(false);};$('dty').onclick=function(){sv(true);};
@@ -1181,6 +1210,8 @@ function plCellOk(i,c,s,names){var d=plDay(i),dur=plNeed(i,s);if(PL.mode==='dbl'
   var cp=plCoachP(c);if(!names.every(function(n){return plAllowed(cp,n);}))return false;
   if(!plIn(plInt(c,i),s,s+dur)||plBusy(c,d,s,s+dur))return false;
   return names.every(function(n){return plIn(plInt(n,i),s,s+dur)&&!plBusy(n,d,s,s+dur);});}
+/* points d'objectif des pastilles tireurs : plein = placé, vide = à placer (au-delà de 5 : chiffres) */
+function ptDots(n,c){if(!c)return n?'<em>'+n+'</em>':'<em>–</em>';if(c>5)return '<em>'+n+'/'+c+'</em>';var o='';for(var i=0;i<Math.max(c,n);i++)o+='<i class="'+(i<n?(i<c?'f':'x'):'')+'"></i>';return o;}
 function vLecons(){
   var lun=lundiIso(PL.off);
   if(!PL.data||PL.data.lundi!==lun){$('app').innerHTML=loading('Lecture des disponibilités…');run('getPlanif',KEY,lun).then(function(r){PL.data=r;PL.sel=[];if(VIEW==='lecons')vLecons();}).catch(function(e){$('app').innerHTML='<div class="card">'+esc(e.message)+'</div>';});return;}
@@ -1196,7 +1227,7 @@ function vLecons(){
   if(nP)h+='<div class="propbar"><div><i class="ic ic-auto"></i><b>'+nP+' leçon'+(nP>1?'s':'')+' proposée'+(nP>1?'s':'')+'</b> (cadres en pointillés). Elles restent invisibles pour les tireurs tant qu\'elles ne sont pas validées. Touchez une leçon pour la valider seule, la modifier ou la supprimer.</div><div class="row"><button class="btn pr" id="lval">✓ Tout valider</button><button class="btn sm" id="ldel">Tout effacer</button></div></div>';
   if(D.maitre&&!D.lecons.length&&D.maitre.some(function(n){return n;}))h+='<div class="mut sm" style="margin-bottom:8px">Cette semaine a déjà '+D.maitre.reduce(function(a,b){return a+b;},0)+' leçons dans l\'onglet semaine du fichier maître. Dès que vous placez des leçons ici, ce sont elles qui s\'affichent dans l\'onglet Semaine.</div>';
   h+='<div class="pg"><div class="pg-l"><div class="sec" style="margin-top:0">Tireurs · objectifs</div><div class="mut sm" style="margin-bottom:6px">Survolez un tireur pour voir ses créneaux possibles · cliquez-le (ou glissez-le) puis cliquez une case verte.</div>'+ti.map(function(p){var c=plCount(p.nom),on=PL.sel.indexOf(p.nom)>=0,src=(D.dispo[p.nom]||{}).src;
-    var kc=tCat(p.nom);return '<div class="pt'+(on?' on':'')+(kc?' tc-'+kc:'')+'" draggable="true" data-t="'+esc(p.nom)+'"><span class="pn" title="'+esc(p.nom)+'">'+esc(p.nom)+(src==='semaine'?' ●':'')+(kc?' <span class="tcat">'+kc+'</span>':'')+'</span><span class="po '+(p.cible&&c.l>=p.cible?'ok':'')+'" title="Leçons placées / objectif">L '+c.l+'/'+(p.cible||0)+'</span><span class="po '+(p.dbl&&c.d>=p.dbl?'ok':'')+'" title="Doublettes / objectif">D '+c.d+'/'+(p.dbl||0)+'</span>'+(SMRW&&p.groupe==='POLISTE'?(function(){var o=smrObj(p.nom),k=smrCount(p.nom);return Object.keys(o).map(function(t){return '<span class="po smrb '+(k[t]>=o[t]?'ok':'')+'" style="--sc:'+coachCol('SMR '+(t==='psy'?'PSY':t==='diet'?'DIET':'MED'))+'" title="SMR '+t+' : placé / objectif (sur les semaines SMR)">'+SMR_ICO[t]+' '+k[t]+'/'+o[t]+'</span>';}).join('');})():'')+''+(function(){var e=(D.smrEtat||{})[p.nom];if(!e)return '';return '<span class="smrd" title="Suivi médical de la saison : ✓ fait · 📅 prévu · ○ à prendre">'+SMRT.map(function(x){var c=e[x[0]];return '<i class="'+(c?(c.statut==='fait'?'f':c.statut==='proposé'?'pp':'p'):'v')+'" title="'+x[2]+' : '+(c?(c.statut==='fait'?'fait le ':c.statut==='proposé'?'pré-attribué le ':'prévu le ')+frD(c.date):'à prendre')+'">'+x[1]+'</i>';}).join('')+'</span>';})()+'<span class="pe2" data-obj="'+esc(p.nom)+'" title="Objectifs et disponibilités">✎</span></div>';}).join('')+'</div><div class="pg-r">';
+    var kc=tCat(p.nom);return '<div class="pt'+(on?' on':'')+(kc?' tc-'+kc:'')+'" draggable="true" data-t="'+esc(p.nom)+'"><span class="pn" title="'+esc(p.nom)+'">'+esc(p.nom)+(src==='semaine'?'<i class="pdot" title="Dispos de la semaine saisies"></i>':'')+(kc?' <span class="tcat">'+kc+'</span>':'')+'</span><span class="po pdl '+(p.cible&&c.l>=p.cible?'ok':'')+'" title="Leçons placées : '+c.l+' sur '+(p.cible||0)+'"><b>L</b>'+ptDots(c.l,p.cible||0)+'</span><span class="po pdl '+(p.dbl&&c.d>=p.dbl?'ok':'')+'" title="Doublettes : '+c.d+' sur '+(p.dbl||0)+'"><b>D</b>'+ptDots(c.d,p.dbl||0)+'</span>'+(SMRW&&p.groupe==='POLISTE'?(function(){var o=smrObj(p.nom),k=smrCount(p.nom);return Object.keys(o).map(function(t){return '<span class="po smrb '+(k[t]>=o[t]?'ok':'')+'" style="--sc:'+coachCol('SMR '+(t==='psy'?'PSY':t==='diet'?'DIET':'MED'))+'" title="SMR '+t+' : placé / objectif (sur les semaines SMR)">'+SMR_ICO[t]+' '+k[t]+'/'+o[t]+'</span>';}).join('');})():'')+''+(function(){var e=(D.smrEtat||{})[p.nom];if(!e)return '';return '<span class="smrd" title="Suivi médical de la saison : ✓ fait · 📅 prévu · ○ à prendre">'+SMRT.map(function(x){var c=e[x[0]];return '<i class="'+(c?(c.statut==='fait'?'f':c.statut==='proposé'?'pp':'p'):'v')+'" title="'+x[2]+' : '+(c?(c.statut==='fait'?'fait le ':c.statut==='proposé'?'pré-attribué le ':'prévu le ')+frD(c.date):'à prendre')+'">'+x[1]+'</i>';}).join('')+'</span>';})()+'<span class="pe2" data-obj="'+esc(p.nom)+'" title="Objectifs et disponibilités">✎</span></div>';}).join('')+'</div><div class="pg-r">';
   if(PL.vue===undefined)PL.vue='semaine';if(PL.jour===undefined){PL.jour=Math.max(0,JD.findIndex(function(x,k){return plDay(k)>=today();}));}
   PL.vue='semaine';h+='<div class="pdw">';
   for(var i=0;i<6;i++){if(PL.vue==='jour'&&i!==PL.jour)continue;if(PL.vue!=='jour'&&i===5&&!D.lecons.some(function(l){return l.date===plDay(5);}))continue;var co=plCoachesDay(i);if(MOB&&PL.mc){var co0=co.length;co=co.filter(function(c){return c.nom===PL.mc;});if(co0&&!co.length){h+='<div class="pd pdv"><b>'+esc(JD[i])+' '+cDate(plDay(i)).getDate()+'</b> <span class="mut sm">· '+esc(PL.mc)+' ne donne pas de leçon ce jour-là</span></div>';continue;}}if(!co.length){if(PL.vue==='jour')h+='<div class="card empty">Aucun maître d\'armes disponible ce jour-là.</div>';continue;}var d=plDay(i),sl=plSlots(i),J=(D.jours||[]).filter(function(j){return j.date===d;})[0];
@@ -3985,16 +4016,91 @@ function vBudget(){
   $('app').innerHTML=h;
   charts.push(new Chart($('cB'),{type:'bar',data:{labels:b.deplacements.map(function(d){return d.code;}),datasets:[{label:'Budget initial',data:b.deplacements.map(function(d){return nbr(d.budget);}),backgroundColor:'#d1d1d6'},{label:'Atterrissage',data:b.deplacements.map(function(d){return nbr(d.att);}),backgroundColor:'#0a5bc4'}]},options:{indexAxis:'y',plugins:{legend:{position:'bottom'}}}}));
 }
+/* ---- Matériel : lames (paiement, mode, ajout, retrait) et autre matériel — déc. 2026 ---- */
+var MAT={f:'du'},MODES=['Espèces','Virement','Chèque','CB','Autre'],LSTAT=['En stock','Vendue','Prêtée','Réservée sélection CE','Retirée'];
+function eur2(n){return (Number(n)||0).toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';}
+function matMaj(m){D.materiel=m;cacheD(D);$('modal').innerHTML='';vMateriel();}
 function vMateriel(){
   var m=D.materiel,tx=D.textile||[];
   var h='<div class="grid g4">'+kpi('Lames au total',m.total,m.ffe+' dotation FFE · '+m.pole+' achat pôle')+kpi('En stock (achat pôle)',m.stock,'seuil d\'alerte '+m.seuil,m.alerte==='Commander')+kpi('Vendues',m.vendues,'bleue '+m.prixBleue+' € HT · blanche '+m.prixBlanche+' € HT')+kpi('À encaisser',eur(m.aEncaisser),'HT, lames vendues non payées')+'</div>';
-  var att=m.lames.filter(function(l){return l.tireur;});
-  h+='<div class="grid g2" style="margin-top:12px"><div class="card"><h3>Lames attribuées ou vendues</h3>'+(att.length?'<table><tr><th>N°</th><th>Tireur</th><th>Couleur</th><th>Statut</th><th>Paiement</th></tr>'+att.map(function(l){return '<tr><td>'+esc(l.n)+'</td><td>'+esc(l.tireur)+'</td><td>'+esc(l.couleur)+'</td><td>'+esc(l.statut)+'</td><td>'+(l.origine==='Dotation FFE'?'<span class="pill p-acc">offerte FFE</span>':l.paye?'<span class="pill p-ok">payée</span>':'<span class="pill p-warn">'+esc(l.prix)+' HT dû</span>')+'</td></tr>';}).join('')+'</table>':'<div class="empty">Aucune.</div>');
+  var F=[['du','À encaisser'],['tout','Toutes'],['tir','Chez un tireur'],['stock','En stock'],['ret','Retirées']];
+  var L=m.lames.filter(function(l){var f=MAT.f;return f==='tout'?l.statut!=='Retirée':f==='du'?(l.statut==='Vendue'&&!l.paye&&l.origine!=='Dotation FFE'):f==='tir'?!!l.tireur:f==='stock'?l.statut==='En stock':l.statut==='Retirée';});
+  h+='<div class="card" style="margin-top:12px"><div class="row sp wrap" style="gap:8px"><h3 style="margin:0">Lames</h3><button class="btn sm pr" id="lAdd">+ Ajouter des lames</button></div><div class="chips" style="margin:10px 0">'+F.map(function(x){return '<button class="chip'+(MAT.f===x[0]?' on':'')+'" data-lf="'+x[0]+'">'+x[1]+'</button>';}).join('')+'</div>'
+   +(L.length?'<div class="hsc"><table class="ltab"><tr><th>N°</th><th>Tireur</th><th>Statut</th><th>Paiement</th></tr>'+L.map(function(l){return '<tr data-ln="'+esc(l.n)+'" style="cursor:pointer"><td><b>'+esc(l.n)+'</b>'+(l.couleur?'<div class="mut sm">'+esc(l.couleur.toLowerCase())+'</div>':'')+'</td><td>'+esc(l.tireur||'–')+'</td><td>'+esc(String(l.statut).replace('Réservée sélection CE','Réservée CE'))+'</td><td>'+(l.origine==='Dotation FFE'?'<span class="pill p-acc">offerte FFE</span>':l.statut!=='Vendue'?'<span class="mut sm">–</span>':l.paye?'<span class="pill p-ok">payée'+(l.mode?' · '+esc(l.mode):'')+'</span>':'<span class="pill p-warn">'+esc(l.prix)+' HT dû</span>')+'</td></tr>';}).join('')+'</table></div><div class="mut sm" style="margin-top:6px">Touchez une lame pour la modifier : tireur, statut, paiement (espèces, virement…).</div>':'<div class="empty">Aucune lame dans cette liste.</div>')+'</div>';
+  h+='<div class="card" style="margin-top:12px"><div class="row sp wrap" style="gap:8px"><h3 style="margin:0">Autre matériel</h3><button class="btn sm" id="mAdd">+ Ajouter un article</button></div>'+(m.autres.length?'<table style="margin-top:8px"><tr><th>Article</th><th class="num">Stock</th><th class="num">Seuil</th><th>Commentaire</th></tr>'+m.autres.map(function(x,i){var bas=x.stock!==''&&x.seuil!==''&&Number(x.stock)<Number(x.seuil);return '<tr data-ma="'+i+'" style="cursor:pointer"><td><b>'+esc(x.article)+'</b>'+(bas?' <span class="pill p-warn">à commander</span>':'')+'</td><td class="num">'+esc(x.stock||'–')+'</td><td class="num">'+esc(x.seuil||'–')+'</td><td class="mut sm">'+esc(x.comm||'')+'</td></tr>';}).join('')+'</table>':'<div class="empty">Aucun article.</div>')+'</div>';
+  h+='<div style="margin-top:12px"><div>';
   var aD=tx.filter(function(x){return x.statut!=='Distribué';});
   h+='</div><div class="card"><div class="row sp"><h3 style="margin:0">Dotation textile</h3><span class="pill '+(aD.length?'p-warn':'p-ok')+'">'+aD.length+' à distribuer</span></div>'+(tx.length?'<table style="margin-top:10px"><tr><th>Tireur</th><th>Article</th><th>Taille</th><th class="num">Qté</th><th>Statut</th></tr>'+tx.map(function(x){return '<tr><td>'+esc(x.tireur||'–')+'</td><td>'+esc(x.article)+'<div class="mut sm">'+esc(x.origine||'')+'</div></td><td>'+esc(x.taille)+'</td><td class="num">'+esc(x.qte)+'</td><td><span class="pill '+(x.statut==='Distribué'?'p-ok':'p-warn')+'">'+esc(x.statut||'À distribuer')+'</span></td></tr>';}).join('')+'</table>':'<div class="empty" style="margin-top:8px">Rien de saisi pour l\'instant.</div>')+
     '<form id="fX" style="margin-top:12px"><div class="grid g4" style="gap:6px"><select name="tireur">'+opts(noms(),'Tireur')+'</select><input name="article" placeholder="Article (t-shirt, sweat…)"><input name="taille" placeholder="Taille"><input name="qte" type="number" min="1" value="1"></div><div class="grid g3" style="gap:6px;margin-top:6px"><select name="statut"><option>À distribuer</option><option>Distribué</option></select><input name="origine" placeholder="Origine (FFE, pôle…)"><button class="btn pr">Ajouter</button></div><div class="msg"></div></form></div></div>';
   $('app').innerHTML=h;
   bind('fX',function(f){if(!f.article)return 'Indiquez l\'article';},'saveTextile');
+  [].forEach.call(document.querySelectorAll('[data-lf]'),function(b){b.onclick=function(){MAT.f=b.dataset.lf;vMateriel();};});
+  [].forEach.call(document.querySelectorAll('[data-ln]'),function(r){r.onclick=function(){lameForm(m.lames.filter(function(l){return l.n===r.dataset.ln;})[0]);};});
+  [].forEach.call(document.querySelectorAll('[data-ma]'),function(r){r.onclick=function(){matForm(m.autres[+r.dataset.ma]);};});
+  $('lAdd').onclick=lamesAjout;$('mAdd').onclick=function(){matForm(null);};
+}
+function mfoot(id){return '<div class="msg" id="'+id+'"></div>';}
+function mErr(id,e){var x=$(id);x.className='msg err';x.textContent=e.message||e;}
+function lameForm(l){
+  var st=LSTAT.indexOf(l.statut)<0?[l.statut].concat(LSTAT):LSTAT;
+  $('modal').innerHTML='<div class="modal"><div class="card" style="max-width:480px"><div class="row sp"><h3 style="margin:0">Lame '+esc(l.n)+'</h3><button class="btn sm" id="lX">Fermer</button></div><div class="mut sm">'+esc(l.origine)+(l.prix?' · '+esc(l.prix)+' HT':'')+'</div>'
+   +'<div class="grid g2" style="margin-top:10px"><div><span class="lab">Statut</span><select id="lfS">'+opts(st,null,l.statut)+'</select></div><div><span class="lab">Couleur</span><select id="lfC">'+opts(['Bleue','Blanche'],'–',l.couleur)+'</select></div></div>'
+   +'<span class="lab">Tireur</span><select id="lfT">'+opts(noms(),'Aucun',l.tireur)+'</select>'
+   +'<div class="grid g2" style="margin-top:8px;align-items:end"><label class="row" style="gap:8px"><input type="checkbox" id="lfP" style="width:auto"'+(l.paye?' checked':'')+'> Payée</label><div><span class="lab">Mode de paiement</span><select id="lfM">'+opts(MODES,'–',l.mode)+'</select></div></div>'
+   +'<div class="mut sm" style="margin-top:6px">Quand une lame vendue passe à « payée », la recette est notée automatiquement dans le compte du pôle.</div>'
+   +'<div class="row sp" style="margin-top:12px"><button class="btn sm" id="lfR">Retirer (cassée, perdue…)</button><button class="btn pr" id="lfOk">Enregistrer</button></div>'+mfoot('lfm')+'</div></div>';
+  $('lX').onclick=function(){$('modal').innerHTML='';};
+  $('lfOk').onclick=function(){var f={n:l.n,statut:$('lfS').value,couleur:$('lfC').value,tireur:$('lfT').value,paye:$('lfP').checked,mode:$('lfM').value};
+    if(f.statut==='Vendue'&&!f.tireur)return mErr('lfm','Choisissez le tireur');if(f.paye&&!f.mode)return mErr('lfm','Indiquez le mode de paiement');
+    $('lfm').className='msg';$('lfm').textContent='Enregistrement…';run('saveLame',KEY,f).then(matMaj).catch(function(e){mErr('lfm',e);});};
+  $('lfR').onclick=function(){var mo=prompt('Retirer la lame '+l.n+' (elle garde son numéro). Motif ?','cassée');if(mo===null)return;run('retirerLame',KEY,l.n,mo).then(matMaj).catch(function(e){mErr('lfm',e);});};
+}
+function lamesAjout(){
+  $('modal').innerHTML='<div class="modal"><div class="card" style="max-width:480px"><div class="row sp"><h3 style="margin:0">Ajouter des lames</h3><button class="btn sm" id="lX">Fermer</button></div>'
+   +'<div class="grid g3" style="margin-top:10px"><div><span class="lab">Nombre</span><input id="laN" type="number" min="1" max="50" value="10"></div><div><span class="lab">Couleur</span><select id="laC">'+opts(['Bleue','Blanche'],'–')+'</select></div><div><span class="lab">Origine</span><select id="laO">'+opts(['Achat pôle','Dotation FFE'],null,'Achat pôle')+'</select></div></div>'
+   +'<div class="grid g2"><div><span class="lab">Coût total payé (facultatif)</span><input id="laK" inputmode="decimal" placeholder="ex. 700"></div><div><span class="lab">Payé par</span><select id="laM">'+opts(MODES,'–')+'</select></div></div>'
+   +'<div class="mut sm" style="margin-top:6px">Elles sont numérotées à la suite et mises « En stock ». Si vous indiquez un coût, il est noté en sortie dans le compte du pôle.</div><button class="btn pr" id="laOk" style="margin-top:12px">Ajouter</button>'+mfoot('lam')+'</div></div>';
+  $('lX').onclick=function(){$('modal').innerHTML='';};
+  $('laOk').onclick=function(){$('lam').className='msg';$('lam').textContent='Ajout…';run('ajouterLames',KEY,{nb:+$('laN').value,couleur:$('laC').value,origine:$('laO').value,cout:$('laK').value,mode:$('laM').value}).then(matMaj).catch(function(e){mErr('lam',e);});};
+}
+function matForm(x){
+  $('modal').innerHTML='<div class="modal"><div class="card" style="max-width:480px"><div class="row sp"><h3 style="margin:0">'+(x?esc(x.article):'Nouvel article')+'</h3><button class="btn sm" id="lX">Fermer</button></div>'
+   +'<span class="lab">Article</span><input id="maA" value="'+esc(x?x.article:'')+'"><div class="grid g2"><div><span class="lab">Stock</span><input id="maS" type="number" min="0" value="'+esc(x?x.stock:'')+'"></div><div><span class="lab">Seuil d\'alerte</span><input id="maU" type="number" min="0" value="'+esc(x?x.seuil:'')+'"></div></div><span class="lab">Commentaire</span><input id="maK" value="'+esc(x?x.comm:'')+'">'
+   +'<div class="row sp" style="margin-top:12px">'+(x?'<button class="btn sm" id="maD">Supprimer</button>':'<span></span>')+'<button class="btn pr" id="maOk">Enregistrer</button></div>'+mfoot('mam')+'</div></div>';
+  $('lX').onclick=function(){$('modal').innerHTML='';};
+  $('maOk').onclick=function(){run('saveMateriel',KEY,{ligne:x&&x.ligne,article:$('maA').value,stock:$('maS').value,seuil:$('maU').value,comm:$('maK').value}).then(matMaj).catch(function(e){mErr('mam',e);});};
+  if($('maD'))$('maD').onclick=function(){if(!confirm('Supprimer « '+x.article+' » ?'))return;run('supprimerMateriel',KEY,x.ligne).then(matMaj).catch(function(e){mErr('mam',e);});};
+}
+/* ---- Compte du pôle : journal des entrées et sorties ---- */
+var CPT={data:null,cat:''};
+function vCompte(){
+  if(!CPT.data){$('app').innerHTML=loading('Lecture du compte du pôle…');run('getCompte',KEY).then(function(d){CPT.data=d;if(VIEW==='compte')vCompte();}).catch(function(e){$('app').innerHTML='<div class="card err">'+esc(e.message)+'</div>';});return;}
+  var d=CPT.data,L=d.mouvements.filter(function(x){return !CPT.cat||x.cat===CPT.cat;}),cats=d.cats.filter(function(c){return d.mouvements.some(function(x){return x.cat===c;});});
+  var h='<div class="grid g4">'+kpi('Solde',eur2(d.solde),'entrées − sorties notées',d.solde<0)+kpi('Entrées',eur2(d.recettes),'')+kpi('Sorties',eur2(d.depenses),'')+kpi('Lames à encaisser',eur2(d.lamesDues),'HT, vendues non payées')+'</div>';
+  h+='<div class="row wrap" style="gap:8px;margin:12px 0"><button class="btn pr" data-mv="in">+ Entrée d\'argent</button><button class="btn" data-mv="out">− Sortie d\'argent</button></div>';
+  if(cats.length)h+='<div class="chips" style="margin-bottom:8px"><button class="chip'+(!CPT.cat?' on':'')+'" data-cc="">Tout</button>'+cats.map(function(c){return '<button class="chip'+(CPT.cat===c?' on':'')+'" data-cc="'+esc(c)+'">'+esc(c)+'</button>';}).join('')+'</div>';
+  if(!L.length)h+='<div class="card mut">Aucun mouvement noté pour l\'instant. Les paiements de lames s\'ajoutent automatiquement.</div>';
+  else{var mois='';h+='<div class="card cpt">';L.forEach(function(x){var mo=x.date.slice(0,7);if(mo!==mois){mois=mo;h+='<div class="cpm">'+MOIS[+mo.slice(5,7)-1]+' '+mo.slice(0,4)+'</div>';}
+    h+='<div class="cpr" data-ml="'+x.ligne+'"><div class="cpd">'+x.date.slice(8,10)+'/'+x.date.slice(5,7)+'</div><div class="cpl"><b>'+esc(x.lib)+'</b><div class="mut sm">'+[x.cat,x.tireur,x.mode,x.just].filter(Boolean).map(esc).join(' · ')+'</div></div><div class="cpa '+(x.recette?'in':'out')+'">'+(x.recette?'+ '+eur2(x.recette):'− '+eur2(x.depense))+'</div></div>';});h+='</div>';}
+  h+='<div class="mut sm" style="margin-top:8px">Touchez une ligne pour la corriger ou la supprimer. Tout est enregistré dans l\'onglet « Compte pôle » du fichier BASE.</div>';
+  $('app').innerHTML=h;
+  [].forEach.call(document.querySelectorAll('[data-cc]'),function(b){b.onclick=function(){CPT.cat=b.dataset.cc;vCompte();};});
+  [].forEach.call(document.querySelectorAll('[data-mv]'),function(b){b.onclick=function(){mvForm(null,b.dataset.mv);};});
+  [].forEach.call(document.querySelectorAll('[data-ml]'),function(r){r.onclick=function(){mvForm(d.mouvements.filter(function(x){return x.ligne===+r.dataset.ml;})[0]);};});
+}
+function mvForm(x,sens){
+  var d=CPT.data;sens=x?(x.recette?'in':'out'):sens;
+  $('modal').innerHTML='<div class="modal"><div class="card" style="max-width:480px"><div class="row sp"><h3 style="margin:0">'+(x?'Modifier le mouvement':sens==='in'?'Entrée d\'argent':'Sortie d\'argent')+'</h3><button class="btn sm" id="lX">Fermer</button></div>'
+   +'<div class="grid g2" style="margin-top:10px"><div><span class="lab">Date</span><input type="date" id="mvD" value="'+esc(x?x.date:today())+'"></div><div><span class="lab">Montant (€)</span><input id="mvA" inputmode="decimal" value="'+(x?String(x.recette||x.depense).replace('.',','):'')+'"></div></div>'
+   +'<span class="lab">Libellé</span><input id="mvL" maxlength="120" placeholder="ex. Achat fils de corps, participation stage…" value="'+esc(x?x.lib:'')+'">'
+   +'<div class="grid g2"><div><span class="lab">Catégorie</span><select id="mvC">'+opts(d.cats,'–',x?x.cat:'')+'</select></div><div><span class="lab">Mode</span><select id="mvM">'+opts(d.modes,'–',x?x.mode:'')+'</select></div></div>'
+   +'<span class="lab">Tireur (facultatif)</span><select id="mvT">'+opts(noms(),'–',x?x.tireur:'')+'</select><span class="lab">Justificatif / note</span><input id="mvJ" value="'+esc(x?x.just:'')+'">'
+   +'<div class="row sp" style="margin-top:12px">'+(x?'<button class="btn sm" id="mvS">Supprimer</button>':'<span></span>')+'<button class="btn pr" id="mvOk">Enregistrer</button></div>'+mfoot('mvm')+'</div></div>';
+  $('lX').onclick=function(){$('modal').innerHTML='';};
+  function fin(r){CPT.data=r;$('modal').innerHTML='';vCompte();}
+  $('mvOk').onclick=function(){var a=$('mvA').value,f={ligne:x&&x.ligne,date:$('mvD').value,lib:$('mvL').value,cat:$('mvC').value,mode:$('mvM').value,tireur:$('mvT').value,just:$('mvJ').value};if(sens==='in')f.recette=a;else f.depense=a;
+    $('mvm').className='msg';$('mvm').textContent='Enregistrement…';run('saveMouvement',KEY,f).then(fin).catch(function(e){mErr('mvm',e);});};
+  if($('mvS'))$('mvS').onclick=function(){if(!confirm('Supprimer « '+x.lib+' » ?'))return;run('supprimerMouvement',KEY,x.ligne).then(fin).catch(function(e){mErr('mvm',e);});};
 }
 
 /* ---------------- SAISIE ---------------- */
