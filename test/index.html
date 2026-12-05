@@ -12,7 +12,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="PFR Fleuret">
-<script>window.APP_V='pfr-test-v66';window.PFR_TEST=true;</script>
+<script>window.APP_V='pfr-test-v67';window.PFR_TEST=true;</script>
 
 <base target="_top">
 <meta charset="utf-8">
@@ -3701,10 +3701,10 @@ function vResultats(){
   $('rc').onclick=function(e){if(e.target.dataset.c){RES.cat=e.target.dataset.c;RES.vue=null;RES.sort=null;vResultats();}};
   if($('rsx'))$('rsx').onclick=function(e){var x=e.target.dataset.sx;if(!x||x===sx)return;var age=RES.cat.slice(0,-3),c=cats.indexOf(age+x)>=0?age+x:cats.filter(function(k){return k.slice(-3)===x;})[0];if(c){RES.cat=c;RES.vue=null;RES.sort=null;vResultats();}};
   $('rPrM').onclick=function(){$('rpm').classList.toggle('hide');};
-  if($('rUp'))$('rUp').onclick=function(){this.disabled=true;this.textContent='Calcul… (1 min)';run('actualiserResultats',KEY,RES.cat).then(function(){delete RES.data[RES.cat];vResultats();});};
+  if($('rUp'))$('rUp').onclick=function(){this.disabled=true;this.textContent='Calcul… (1 min)';var rc0=RES.cat;run('actualiserResultats',KEY,rc0).then(function(){delete RES.data[rc0];if(RES.cat===rc0&&$('rv'))vResultats();});};
   $('rPr').onclick=function(){printResPages(false);};$('rPr2').onclick=function(){printResPages(true);};$('rPr3').onclick=printResultats;
   var d=RES.data[RES.cat];
-  if(!d){$('rv').innerHTML=loading('Chargement des résultats '+RES.cat+'…');run('getResultats',KEY,RES.cat).then(function(r){RES.data[RES.cat]=r;vResultats();}).catch(function(e){$('rv').textContent=e.message;});return;}
+  if(!d){$('rv').innerHTML=loading('Chargement des résultats '+RES.cat+'…');var rc0=RES.cat;run('getResultats',KEY,rc0).then(function(r){RES.data[rc0]=r;if(RES.cat===rc0&&$('rv'))vResultats();}).catch(function(e){$('rv').textContent=e.message;});return;}
   var vues=resVues(d);if(/^(M17|M20|Senior) FH$/.test(RES.cat))vues[IMPV]=[];if(/ FH$/.test(RES.cat)&&(isStaff()||(isSel()&&D.user.selCats.indexOf(RES.cat)>=0)))vues[SELV]=[];if(!RES.vue||!vues[RES.vue])RES.vue=Object.keys(vues)[0];
   var x='<div class="utabs" id="rvv">'+Object.keys(vues).map(function(v){return '<button class="'+(RES.vue===v?'on':'')+'" data-v="'+esc(v)+'">'+esc(v)+'</button>';}).join('')+'</div>';
   x+='<div class="rsrch"><input id="rq" type="search" placeholder="🔍 Nom, club…" value="'+esc(RES.q)+'"><label class="rpole'+(RES.pole?' on':'')+'"><input type="checkbox" id="rp"'+(RES.pole?' checked':'')+'>Pôle seulement</label></div><div class="rt" id="rt"></div><div class="mut sm" style="margin-top:8px">Mis à jour le '+esc(d.maj)+' · touchez un en-tête pour trier</div>';
@@ -3755,7 +3755,7 @@ function imprHtml(t,forPrint){
 }
 function drawImpr(){
   var t=IMP[RES.cat];
-  if(!t){$('rt').innerHTML=loading('Lecture du tableau…');run('getImpr',KEY,RES.cat).then(function(r){IMP[RES.cat]=r||{groupes:[],heads:[],rows:[]};drawImpr();}).catch(function(e){$('rt').textContent=e.message;});return;}
+  if(!t){$('rt').innerHTML=loading('Lecture du tableau…');var rc0=RES.cat;run('getImpr',KEY,rc0).then(function(r){IMP[rc0]=r||{groupes:[],heads:[],rows:[]};if(RES.cat===rc0&&RES.vue===IMPV&&$('rt'))drawImpr();}).catch(function(e){$('rt').textContent=e.message;});return;}
   if(!t.rows.length){$('rt').innerHTML='<div class="empty">Pas de tableau imprimable pour cette catégorie dans le fichier résultats.</div>';return;}
   $('rt').innerHTML=imprHtml(t,false);
 }
@@ -3794,7 +3794,7 @@ function cmpSave(){try{localStorage.setItem('pfr_cmp',JSON.stringify({c:CMP,o:CM
 function selCourt(n){var p=String(n).trim().split(/\s+/);return p.length>1?p[0]+' '+p[1].charAt(0)+'.':p[0];}
 function drawSel(keep){
   var d=RES.data[RES.cat],s=SEL[RES.cat];
-  if(!s){$('rt').innerHTML=loading('Lecture des sélections…');run('getSelection',KEY,RES.cat).then(function(r){SEL[RES.cat]=r;drawSel();}).catch(function(e){$('rt').textContent=e.message;});return;}
+  if(!s){$('rt').innerHTML=loading('Lecture des sélections…');var rc0=RES.cat;run('getSelection',KEY,rc0).then(function(r){SEL[rc0]=r;if(RES.cat===rc0&&RES.vue===SELV&&$('rt'))drawSel();}).catch(function(e){$('rt').textContent=e.message;});return;}
   var pole=poleMap(d);
   var cs=null,cn=null,ce=null,c0=String(RES.cat).split(' ')[0];
   Object.keys(d.titres).forEach(function(c){var t=String(d.titres[c]);if(cs==null&&/Clt sélectif/i.test(t))cs=Number(c);});
