@@ -12,7 +12,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="PFR Fleuret">
-<script>window.APP_V='pfr-test-v67';window.PFR_TEST=true;</script>
+<script>window.APP_V='pfr-test-v68';window.PFR_TEST=true;</script>
 
 <base target="_top">
 <meta charset="utf-8">
@@ -1157,7 +1157,9 @@ function vDisposStaff(){
     $('app').innerHTML=h;bindDispoForm($('df'));
     $('dlec').onclick=function(){if(PL.off!==DSP.off){PL.off=DSP.off;PL.data=null;}VIEW='lecons';render();};$('dp').onclick=function(){DSP.off--;vDisposStaff();};$('dn').onclick=function(){DSP.off++;vDisposStaff();};
     [].forEach.call(document.querySelectorAll('.dch'),function(c){c.onclick=function(e){var b=e.target.closest('[data-n]');if(b){DSP.nom=b.dataset.n;vDisposStaff();}};});
-    function sv(type){var m=$('dm');m.className='msg';m.textContent='Enregistrement…';var p=lireDispoForm($('df'));(type?run('saveDispos',KEY,DSP.nom,'',p,''):run('saveDispos',KEY,DSP.nom,lun,p,$('dnote').value,lireRdv($('df')))).then(function(){m.className='msg okm';m.textContent='Enregistré'+(type?' comme semaine type':'')+'.';PL.data=null;}).catch(function(e){m.className='msg err';m.textContent=e.message;});}
+    function sv(type){var m=$('dm');m.className='msg';m.textContent='Enregistrement…';var p=lireDispoForm($('df')),nt=$('dnote').value,rv=lireRdv($('df')),nom=DSP.nom;
+      /* semaine type : si cette semaine a déjà ses propres dispos (elles passent avant la semaine type), on les met aussi à jour, sinon la modification ne se verrait pas */
+      (type?run('saveDispos',KEY,nom,'',p,'').then(function(){return x?run('saveDispos',KEY,nom,lun,p,nt,rv):null;}):run('saveDispos',KEY,nom,lun,p,nt,rv)).then(function(){m.className='msg okm';m.textContent='Enregistré'+(type?' comme semaine type'+(x?' et pour la semaine du '+frLun(lun):''):'')+'. La grille des leçons est à jour.';PL.data=null;}).catch(function(e){m.className='msg err';m.textContent=e.message;});}
     $('dsv').onclick=function(){sv(false);};$('dty').onclick=function(){sv(true);};
   }).catch(function(e){$('app').innerHTML='<div class="card">'+esc(e.message)+'</div>';});
 }
@@ -1410,7 +1412,7 @@ function plEditDispo(nom){
   var x=PL.data.dispo[nom]||{p:[]};
   $('modal').innerHTML='<div class="modal"><div class="card"><div class="row sp"><h3 style="margin:0">Disponibilités de '+esc(nom)+' · semaine du '+esc(frLun(PL.data.lundi))+'</h3><button class="btn sm" id="xD">Fermer</button></div><div class="mut sm" style="margin:4px 0 8px">'+(x.src==='semaine'?'Saisies pour cette semaine.':x.src==='type'?'Pré-rempli avec la semaine type.':'Aucune disponibilité connue.')+(x.note?' Remarque : '+esc(x.note):'')+'</div><div id="dfx">'+dispoFormHtml(x.p||[])+'</div><button class="go" id="dOk">Enregistrer pour cette semaine</button><button class="btn sm" id="dTy" style="margin-top:8px">Enregistrer comme semaine type</button></div></div>';
   bindDispoForm($('dfx'));$('xD').onclick=function(){$('modal').innerHTML='';};
-  function sv(lun){var p=lireDispoForm($('dfx'));run('saveDispos',KEY,nom,lun,p,'').then(function(){if(lun){PL.data.dispo[nom]={p:p,src:'semaine'};}$('modal').innerHTML='';if(!lun)PL.data=null;vLecons();}).catch(function(e){alert(e.message);});}
+  function sv(lun){var p=lireDispoForm($('dfx')),sl=PL.data.lundi;(lun?run('saveDispos',KEY,nom,lun,p,x.note||''):run('saveDispos',KEY,nom,'',p,'').then(function(){return x.src==='semaine'?run('saveDispos',KEY,nom,sl,p,x.note||''):null;})).then(function(){$('modal').innerHTML='';PL.data=null;vLecons();}).catch(function(e){alert(e.message);});}
   $('dOk').onclick=function(){sv(PL.data.lundi);};$('dTy').onclick=function(){sv('');};
 }
 /* Proposition automatique : chaque tireur jusqu'à son nombre visé, 1 leçon par jour maximum, en respectant
