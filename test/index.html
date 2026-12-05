@@ -12,7 +12,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="PFR Fleuret">
-<script>window.APP_V='pfr-test-v65';window.PFR_TEST=true;</script>
+<script>window.APP_V='pfr-test-v66';window.PFR_TEST=true;</script>
 
 <base target="_top">
 <meta charset="utf-8">
@@ -331,6 +331,10 @@ nav::-webkit-scrollbar{display:none}
 .cpm{font-size:12px;font-weight:700;color:var(--mut);text-transform:capitalize;padding:10px 0 4px}.cpm:first-child{padding-top:0}
 .cpr{display:flex;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--line);cursor:pointer}.cpd{font-size:12.5px;color:var(--mut);width:40px;flex:none}.cpl{flex:1;min-width:0}.cpa{font-weight:700;white-space:nowrap}.cpa.in{color:#17703a}.cpa.out{color:#0f1b3d}
 .selcmp{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 10px;padding:8px 10px;background:#f4f6fa;border-radius:10px}.selcmp .chip.sm{font-size:12px;padding:4px 10px;min-height:0}.selcmp .chip.on .mut{color:#c9d2ea}.selsep{width:1px;height:20px;background:#d5dae3;margin:0 4px}
+.pcol{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 8px;padding:6px 8px;background:#f4f6fa;border-radius:10px}.pcol.vide{color:var(--mut);font-size:11.5px;font-style:italic}
+.pcs{display:inline-flex;align-items:center;gap:5px;background:#fff;border:1px solid #e3e7ee;border-radius:8px;padding:3px 8px;font-size:12px;white-space:nowrap}.pcs b{font-size:12px;color:#0f1b3d}.pcs .tag{font-size:10.5px;padding:1px 6px;margin:0}.pcl{color:var(--mut);font-size:11px}
+.pcs.pce{background:var(--comp,#0f1b3d);color:#fff;border-color:transparent;font-weight:600}.pcs.pce .ic{background:#fff}
+@media (max-width:700px){.pcol{padding:6px;position:sticky;left:0;max-width:calc(100vw - 44px);box-sizing:border-box}.pcs{white-space:normal}}
 .gmenu{position:relative}.gmenu>summary{list-style:none;cursor:pointer}.gmenu>summary::-webkit-details-marker{display:none}.gmenu>summary:after{content:' ▾';font-size:10px}
 .gmenu[open]>.gmenu-l{position:absolute;left:0;top:calc(100% + 6px);z-index:15;display:flex;flex-direction:column;align-items:stretch;gap:6px;background:#fff;border:1px solid var(--line,#e3e6ee);border-radius:12px;padding:8px;box-shadow:0 10px 28px rgba(15,27,61,.16);min-width:250px}
 .gmenu-l .btn{justify-content:flex-start;text-align:left}
@@ -1091,10 +1095,10 @@ function navPlus(){var u=D&&D.user||{},ini=String(u.nom||'?').split(/\s+/).map(f
   $('npx').onclick=fermer;$('npm').onclick=function(e){if(e.target.id==='npm')fermer();};
   [].forEach.call($('npm').querySelectorAll('[data-go]'),function(b){b.onclick=function(){var v=b.dataset.go;fermer();if(GRP[v])v=SUBV[v]||GRP[v][0][0];VIEW=v;render();};});
   [].forEach.call($('npm').querySelectorAll('[data-act]'),function(b){b.onclick=function(){fermer();$(b.dataset.act).click();};});}
-var GRP={gcal:[['semaine','Semaine'],['calendrier','Mois'],['annuel','Année'],['priorites','Compétitions'],['lecons','Programmation'],['dispos','Dispos'],['suivi','Suivi leçons'],['smr','Médical']],gtir:[['tireurs','Fiches'],['saison','Bilan'],['wellness','Wellness'],['charge','Charge'],['muscu','Muscu'],['saisie','Saisie']],
+var GRP={gcal:[['semaine','Semaine'],['calendrier','Mois'],['annuel','Année'],['priorites','Compétitions'],['lecons','Leçons'],['dispos','Dispos'],['suivi','Suivi leçons'],['smr','Médical']],gtir:[['tireurs','Fiches'],['saison','Bilan'],['wellness','Wellness'],['charge','Charge'],['muscu','Muscu'],['saisie','Saisie']],
   ggest:[['budget','Budget'],['compte','Compte du pôle'],['materiel','Matériel'],['imprimables','Imprimables']],gadm:[['connexions','Suivi appli'],['droits','Accès et droits']],gsai:[['wellnessT','Wellness du matin'],['rpe','RPE de séance']]},SUBV={};
 /* Familles : plusieurs vues regroupées sous un seul onglet, avec une 2e rangée d'onglets (décision de Guy, 04/12) */
-var FAMS={cal:{l:'Calendrier',v:[['semaine','Semaine'],['calendrier','Mois'],['annuel','Année'],['priorites','Compétitions']]},lec:{l:'Leçons',v:[['lecons','Programmation'],['dispos','Dispos'],['suivi','Suivi']]}},FAMV={};
+var FAMS={cal:{l:'Calendrier',v:[['semaine','Semaine'],['calendrier','Mois'],['annuel','Année'],['priorites','Compétitions']]},lec:{l:'Leçons',v:[['lecons','Leçons'],['dispos','Dispos'],['suivi','Suivi']]}},FAMV={};
 function famDe(v){for(var f in FAMS){if(FAMS[f].v.some(function(x){return x[0]===v;}))return f;}return null;}
 function grpDe(v){for(var g in GRP){if(GRP[g].some(function(x){return x[0]===v;})&&document.querySelector('#nav [data-v="'+g+'"]'))return g;}return null;}
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-sv]');if(b){VIEW=b.dataset.sv;render();}});
@@ -1174,6 +1178,10 @@ function vDispos(){
 }
 /* --- planification (staff) --- */
 var PL={off:1,dur:{},sel:[],mode:'lec',data:null};
+/* Récap des séances collectives du jour, au-dessus de la grille des leçons (demande de Guy, 05/12) */
+function plColl(J){var C=J?(J.creneaux||[]).slice().sort(function(a,b){return hnum(a.h)-hnum(b.h);}):[];
+  if(!C.length&&!(J&&J.evt))return '<div class="pcol vide">Pas de séance collective ce jour-là</div>';
+  return '<div class="pcol">'+(J.evt?'<div class="pcs pce"><i class="ic ic-cal"></i>'+esc(J.evt)+'</div>':'')+C.map(function(c){return '<div class="pcs"'+(c.note?' title="'+esc(c.note)+'"':'')+'><b>'+esc(c.h)+'</b>'+tags(c.quoi)+(c.lieu?'<span class="pcl">'+esc(c.lieu)+'</span>':'')+'</div>';}).join('')+'</div>';}
 function plDay(i){return cIso(cAdd(cDate(PL.data.lundi),i));}
 function plInt(nom,i){var x=(PL.data.dispo[nom]||{}).p;x=x&&x[i];if(!x)return [];var o=[];[[x[0],x[1]],[x[2],x[3]]].forEach(function(q){var a=tmin(q[0]),b=tmin(q[1]);if(a!=null&&b!=null&&b>a)o.push([a,b]);});return o;}
 function plLess(f){return PL.data.lecons.filter(f);}
@@ -1233,7 +1241,7 @@ function vLecons(){
   PL.vue='semaine';h+='<div class="pdw">';
   for(var i=0;i<6;i++){if(PL.vue==='jour'&&i!==PL.jour)continue;if(PL.vue!=='jour'&&i===5&&!D.lecons.some(function(l){return l.date===plDay(5);}))continue;var co=plCoachesDay(i);if(MOB&&PL.mc){var co0=co.length;co=co.filter(function(c){return c.nom===PL.mc;});if(co0&&!co.length){h+='<div class="pd pdv"><b>'+esc(JD[i])+' '+cDate(plDay(i)).getDate()+'</b> <span class="mut sm">· '+esc(PL.mc)+' ne donne pas de leçon ce jour-là</span></div>';continue;}}if(!co.length){if(PL.vue==='jour')h+='<div class="card empty">Aucun maître d\'armes disponible ce jour-là.</div>';continue;}var d=plDay(i),sl=plSlots(i),J=(D.jours||[]).filter(function(j){return j.date===d;})[0];
     var skip={},vus={};
-    h+='<div class="pd'+(PL.vue==='jour'?' big':'')+'"><div class="pdh"><b>'+esc(JD[i])+' '+cDate(d).getDate()+'</b><span class="pdd">matin <select data-du="'+i+'m">'+[45,30].map(function(x){return '<option'+(plDur(i,0)===x?' selected':'')+'>'+x+'</option>';}).join('')+'</select> · a-m <select data-du="'+i+'p">'+[30,45].map(function(x){return '<option'+(plDur(i,1)===x?' selected':'')+'>'+x+'</option>';}).join('')+'</select></span>'+(J&&J.creneaux.length?'<div class="pdc">'+J.creneaux.map(function(c){return esc(c.h)+' '+esc(c.quoi);}).join(' · ')+'</div>':'')+'</div>';
+    h+='<div class="pd'+(PL.vue==='jour'?' big':'')+'"><div class="pdh"><b>'+esc(JD[i])+' '+cDate(d).getDate()+'</b><span class="pdd">matin <select data-du="'+i+'m">'+[45,30].map(function(x){return '<option'+(plDur(i,0)===x?' selected':'')+'>'+x+'</option>';}).join('')+'</select> · a-m <select data-du="'+i+'p">'+[30,45].map(function(x){return '<option'+(plDur(i,1)===x?' selected':'')+'>'+x+'</option>';}).join('')+'</select></span>'+'</div>'+plColl(J);
     var RV=plRdvJour(i),rvVus={};
     h+='<table class="pgt"><thead><tr><th></th>'+co.map(function(c){return '<th style="background:'+coachCol(c.nom)+'">'+esc(c.nom)+'</th>';}).join('')+'<th class="rdvh" title="Entretiens, rendez-vous médecin, kiné, diète, psy">Rendez-vous</th></tr></thead><tbody>';
     sl.forEach(function(z,zi){if(zi&&sl[zi-1].pm!==z.pm)h+='<tr class="pgb"><td colspan="'+(co.length+2)+'"></td></tr>';
