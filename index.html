@@ -12,7 +12,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="PFR Fleuret">
-<script>window.APP_V='pfr-v72';</script>
+<script>window.APP_V='pfr-v73';</script>
 
 <base target="_top">
 <meta charset="utf-8">
@@ -520,7 +520,7 @@ nav button{display:inline-flex;align-items:center;gap:8px}
 .pgt td.rdvc .rdvp{color:#fff;font-weight:700;border-radius:999px;cursor:pointer}.rdvp.smr-diet:not(.prop){background:#2e7d32}.rdvp.smr-psy:not(.prop){background:#6a1b9a}.rdvp.smr-med:not(.prop){background:#b71c1c}
 .pgt td.rdvc .pl2.en small{opacity:.75;font-weight:500}.pgt td.pc2.pent{background:#efedf8;text-align:center;font-size:12px}
 #majb{position:fixed;left:12px;right:12px;top:calc(10px + env(safe-area-inset-top,0px));z-index:80;display:flex;align-items:center;justify-content:space-between;gap:10px;background:#0b1a3f;color:#fff;border-radius:16px;padding:10px 12px 10px 16px;box-shadow:0 10px 30px rgba(8,16,40,.3);font-size:14px;cursor:pointer;animation:mnuIn .3s ease}
-#majb button{border:0;background:#fff;color:#0b1a3f;font:inherit;font-weight:700;border-radius:999px;padding:7px 14px;cursor:pointer}
+#majb .majx{font-style:normal;font-size:20px;line-height:1;opacity:.7;padding:0 2px 0 4px}#majb button{border:0;background:#fff;color:#0b1a3f;font:inherit;font-weight:700;border-radius:999px;padding:7px 14px;cursor:pointer}
 .nfab{display:none}
 @media (max-width:700px){
   body nav#nav>button.nfab,body.th-piste nav#nav>button.nfab,body.th-sport nav#nav>button.nfab{display:flex;flex:0 0 64px;align-self:center;justify-content:center;align-items:center;width:60px;height:60px;margin:-30px 2px 0;border-radius:50%;border:4px solid var(--bg,#FAFBFC);background:#142a66;color:#fff;box-shadow:0 8px 20px rgba(20,42,102,.35);padding:0;cursor:pointer}
@@ -905,11 +905,18 @@ var API_URL='https://script.google.com/macros/s/AKfycbxm3C8aW7kjv6PQCQ151w3swN17
 var EN_APP=!(window.google&&google.script&&google.script.run);
 /* ---- Nouvelle version : le service worker se met à jour tout seul ; on propose de recharger au lieu d'attendre que l'appli soit fermée ---- */
 (function(){if(!('serviceWorker' in navigator)||!window.APP_V||window.PFR_TEST&&false)return;var avait=!!navigator.serviceWorker.controller,vu=false;
-  function verif(){navigator.serviceWorker.getRegistration().then(function(r){if(r)r.update();}).catch(function(){});}
-  navigator.serviceWorker.addEventListener('controllerchange',function(){if(!avait||vu)return;vu=true;majBandeau();});
+  function verif(){navigator.serviceWorker.getRegistration().then(function(r){if(r)r.update();}).catch(function(){});if(avait)setTimeout(majVerifier,4000);}
+  navigator.serviceWorker.addEventListener('controllerchange',function(){if(!avait||vu)return;vu=true;majVerifier();});
   document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')verif();});
   setInterval(verif,20*60*1000);setTimeout(verif,8000);})();
-function majBandeau(){if(document.getElementById('majb'))return;var b=document.createElement('div');b.id='majb';b.innerHTML='<span><i class="ic ic-auto"></i><b>Nouvelle version de l\'appli</b> · touchez pour en profiter</span><button>Mettre à jour</button>';b.onclick=function(){location.reload();};document.body.appendChild(b);}
+/* le bandeau n'apparaît que si la version en ligne est vraiment plus récente que la page affichée */
+function majVersionEnLigne(){return fetch('sw.js',{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){var m=t.match(/V='([^']+)'/);return m?m[1]:'';});}
+function majVerifier(){majVersionEnLigne().then(function(v){if(v&&v!==window.APP_V)majBandeau();}).catch(function(){});}
+function majBandeau(){if(document.getElementById('majb'))return;var b=document.createElement('div');b.id='majb';b.innerHTML='<span><i class="ic ic-auto"></i><b>Nouvelle version de l\'appli</b> · touchez pour en profiter</span><button>Mettre à jour</button><i class="majx" title="Plus tard">×</i>';
+  b.onclick=function(e){if(e.target.classList.contains('majx')){b.remove();return;}b.querySelector('button').textContent='Chargement…';
+    /* on force le téléphone à reprendre la page sur le serveur (et pas dans sa mémoire) avant de recharger */
+    Promise.all(['./','index.html'].map(function(u){return fetch(u,{cache:'reload'}).then(function(r){if(!r.ok)return;var c=r.clone();return caches.keys().then(function(K){return Promise.all(K.filter(function(k){return /^pfr-/.test(k);}).map(function(k){return caches.open(k).then(function(x){return x.put(u,c.clone());});}));});}).catch(function(){});})).then(function(){location.reload();});};
+  document.body.appendChild(b);}
 /* ---- Journal automatique des erreurs : chaque erreur est notée (au plus une fois par heure et par message) et envoyée au serveur, sans clé personnelle ---- */
 var APP_V=window.APP_V||'web',ERR={q:[],vus:{},n:0,t:null};
 function errPropre(t){t=String(t==null?'':t).replace(/([?&#]k=)[A-Za-z0-9_\-]+/g,'$1…');if(KEY&&KEY.length>=8)t=t.split(KEY).join('…');return t;}
