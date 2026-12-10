@@ -60,7 +60,7 @@ button.go{margin-top:14px;background:var(--ink);color:#fff;border:0;padding:11px
 /* wellness : 1 = rouge … 5 = vert */
 .scale.w5 button{border-bottom-width:4px}.scale.w5 [data-n="1"]{--wc:#D7263D}.scale.w5 [data-n="2"]{--wc:#EE7B30}.scale.w5 [data-n="3"]{--wc:#E8B820}.scale.w5 [data-n="4"]{--wc:#7DBB45}.scale.w5 [data-n="5"]{--wc:#17A05D}
 .vact td,.vact th{padding:6px 8px;vertical-align:top}.vact td.num{white-space:nowrap}.vcard{cursor:pointer;margin-bottom:8px}.vgr{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0}.vgr span{display:block;font-size:11px;color:var(--mut)}.vgr b{font-size:13px;white-space:nowrap}.vvl{font-size:11px;color:var(--mut);display:block!important;margin:2px 0 0!important}.vact .vtot td{font-weight:700;border-top:2px solid var(--line)}.vneg{color:#b42318}.vst .pill{margin:0 2px 2px 0;white-space:nowrap}
-.vacw td,.vacw th{padding:6px;text-align:center;vertical-align:top}.vcell input.vl,.vcell input.vc{width:52px;padding:5px 4px;text-align:center;margin:0 2px}.vcell label{display:inline-block;vertical-align:middle;margin-left:4px}.vcell.vok{background:#e9f7ef}.vmo{font-size:12px;padding:2px 4px;margin-top:4px}
+.vacw td,.vacw th{padding:6px;text-align:center;vertical-align:top}.vcell input.vl,.vcell input.vc{width:52px;padding:5px 4px;text-align:center;margin:0 2px}.vcell label{display:inline-block;vertical-align:middle;margin-left:4px}.vcell.vok{background:#e9f7ef}.vdec{font-size:11px;color:#1F3F94;font-weight:600}.vmo{font-size:12px;padding:2px 4px;margin-top:4px}
 .rpev{display:inline-block;min-width:24px;padding:2px 6px;border-radius:6px;color:#fff;text-align:center}.rpej td,.rpej th{padding:4px 8px}
 .scale.w5 button{border-bottom-color:var(--wc)}.scale.w5 button.on{background:var(--wc);border-color:var(--wc);color:#fff;font-weight:700}
 .msg{margin-top:10px;font-size:13px}.err{color:var(--bad)}.okm{color:var(--ok)}
@@ -1029,13 +1029,13 @@ function boot(d){
     $('load').classList.add('hide'); D=d;
     if(d.erreur){if(KEYMEM){try{localStorage.removeItem('pfr_k');}catch(e){}KEY='';KEYMEM=false;showLogin('Votre session a expiré, reconnectez-vous.');return;}$('app').innerHTML='<div class="card">'+esc(d.erreur)+'</div>';return;}
     $('compte').classList.remove('hide');if(KEYMEM)$('logout').classList.remove('hide');
-    var tabs=tabsDe(d.user);if(d.user.role==='Staff'&&!d.user.admin){GRP.gadm=GRP.gadm.filter(function(x){return x[0]==='imprimables';});GRP.ggest=GRP.ggest.filter(function(x){return x[0]!=='vacations';});}
+    var tabs=tabsDe(d.user);if(d.user.role==='Staff'&&!d.user.admin){GRP.gadm=GRP.gadm.filter(function(x){return x[0]==='imprimables';});GRP.ggest=GRP.ggest.map(function(x){return x[0]==='vacations'?(vacMoi()?['mesvac','Mes vacations']:null):x;}).filter(Boolean);}
     if(d.user.role==='Staff'){$('maj').textContent='Données du '+d.maj;$('refresh').classList.remove('hide');}
     else if(d.user.role==='Tireur'){VIEW=location.hash==='#wellness'&&WELLNESS_T?'wellnessT':location.hash==='#dispos'?'dispos':location.hash==='#rpe'?'rpe':location.hash==='#semaine'?'semaine':'moi';$('sub').textContent=d.user.nom;}
     else if(d.user.role==='Coach'){VIEW=location.hash==='#dispos'?'dispos':location.hash==='#suivi'?'suivi':'semaine';$('sub').textContent=d.user.nom;}
     else if(d.user.role==='Sélectionneur'){VIEW='resultats';if(d.user.selCats.length){RES.cat=d.user.selCats[0];RES.vue='Sélection';}$('sub').textContent='Résultats & sélection · '+d.user.nom;}
     else {VIEW='resultats';$('sub').textContent='Accès résultats · '+d.user.nom;}
-    if(d.user.role==='Staff'){VIEW=location.hash==='#droits'&&d.user.admin?'droits':location.hash==='#wellness'?'saisie':location.hash==='#semaine'?'semaine':location.hash==='#dispos'?'dispos':'jour';}
+    if(d.user.role==='Staff'){VIEW=location.hash==='#vacations'&&d.user.admin?'vacations':location.hash==='#mesvac'&&vacMoi()?'mesvac':location.hash==='#droits'&&d.user.admin?'droits':location.hash==='#wellness'?'saisie':location.hash==='#semaine'?'semaine':location.hash==='#dispos'?'dispos':'jour';}
     majCloche();pushSynchro();setTimeout(ncNonLuesMaj,1500);
     vcBandeau(d);
     navConstruire(tabs);
@@ -1132,7 +1132,7 @@ function render(){
   var fm=g?famDe(VIEW):null;if(fm)FAMV[fm]=VIEW;
   $('stabs').innerHTML=g?'<div class="chips stabs">'+(function(){var vu={},o='';GRP[g].forEach(function(x){var f=famDe(x[0]);if(f){if(vu[f])return;vu[f]=1;o+='<button class="chip'+(f===fm?' on':'')+'" data-sv="'+(FAMV[f]||FAMS[f].v[0][0])+'">'+FAMS[f].l+'</button>';return;}o+='<button class="chip'+(x[0]===VIEW?' on':'')+'" data-sv="'+x[0]+'">'+x[1]+'</button>';});return o;})()+'</div>'+(fm?'<div class="ftabs">'+FAMS[fm].v.map(function(x){return '<button class="'+(x[0]===VIEW?'on':'')+'" data-sv="'+x[0]+'">'+x[1]+'</button>';}).join('')+'</div>':''):'';
   var sOn=document.querySelector('#stabs .chip.on');if(sOn&&sOn.parentNode.scrollWidth>sOn.parentNode.clientWidth)sOn.parentNode.scrollLeft=Math.max(0,sOn.offsetLeft-sOn.parentNode.offsetLeft-40);
-  try{({saison:vSaison,suivi:vSuivi,connexions:vConnexions,charge:vCharge,compets:vMesCompets,muscu:vMuscu,rpe:vRPE,jour:vJour,semaine:vSemaine,calendrier:vCalMois,priorites:vPriorites,annuel:vAnnuel,seances:vSeances,tireurs:vTireurs,resultats:vResultats,wellness:vWellness,budget:vBudget,compte:vCompte,vacations:vVacations,materiel:vMateriel,saisie:vSaisie,droits:vDroits,smr:vSmr,moi:vMoi,wellnessT:vWellnessT,dispos:vDispos,lecons:vLecons,imprimables:vImprimables})[VIEW]();}catch(e){errNoter('vue',e.message,e.stack);$('app').innerHTML='<div class="card err">Cette page n\'a pas pu s\'afficher. Le problème a été signalé automatiquement à Guy. <button class="btn sm" onclick="render()">Réessayer</button></div>';}
+  try{({saison:vSaison,suivi:vSuivi,connexions:vConnexions,charge:vCharge,compets:vMesCompets,muscu:vMuscu,rpe:vRPE,jour:vJour,semaine:vSemaine,calendrier:vCalMois,priorites:vPriorites,annuel:vAnnuel,seances:vSeances,tireurs:vTireurs,resultats:vResultats,wellness:vWellness,budget:vBudget,compte:vCompte,vacations:vVacations,mesvac:vMesVac,materiel:vMateriel,saisie:vSaisie,droits:vDroits,smr:vSmr,moi:vMoi,wellnessT:vWellnessT,dispos:vDispos,lecons:vLecons,imprimables:vImprimables})[VIEW]();}catch(e){errNoter('vue',e.message,e.stack);$('app').innerHTML='<div class="card err">Cette page n\'a pas pu s\'afficher. Le problème a été signalé automatiquement à Guy. <button class="btn sm" onclick="render()">Réessayer</button></div>';}
   majNonLues();
   window.scrollTo(0,0);
 }
@@ -4063,7 +4063,7 @@ function routeHash(){var h0=location.hash;if(/^#go:/.test(h0)){history.replaceSt
   if(h==='#notifs'){history.replaceState(null,'',location.pathname+location.search);ncOuvrir();return;}
   if(r==='Tireur')v=h==='#competitions'?'compets':h==='#wellness'&&WELLNESS_T?'wellnessT':h==='#dispos'?'dispos':h==='#rpe'?'rpe':h==='#semaine'?'semaine':h==='#resultats'?'resultats':null;
   else if(r==='Coach')v=h==='#dispos'?'dispos':h==='#suivi'?'suivi':h==='#semaine'?'semaine':null;
-  else v=h==='#jour'?'jour':h==='#charge'?'charge':h==='#suivi-appli'?'connexions':h==='#droits'&&D.user.admin?'droits':h==='#wellness'?'saisie':h==='#semaine'?'semaine':h==='#dispos'?'dispos':h==='#seances'||h==='#appel'?'jour':null;
+  else v=h==='#jour'?'jour':h==='#charge'?'charge':h==='#vacations'&&D.user.admin?'vacations':h==='#mesvac'&&vacMoi()?'mesvac':h==='#suivi-appli'?'connexions':h==='#droits'&&D.user.admin?'droits':h==='#wellness'?'saisie':h==='#semaine'?'semaine':h==='#dispos'?'dispos':h==='#seances'||h==='#appel'?'jour':null;
   if(v&&v!==VIEW){VIEW=v;[].forEach.call(document.querySelectorAll('nav button'),function(b){b.classList.toggle('on',b.dataset.v===v);});render();scrollTo(0,0);}}
 window.addEventListener('hashchange',routeHash);if(/^#go:/.test(location.hash))setTimeout(routeHash,300);
 if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',function(e){var m=e.data||{};if(m.type==='ouvrir'){if(m.id)luNL([String(m.id)]);if(m.lien){if(location.hash===m.lien)routeHash();else location.hash=m.lien;}}});
@@ -4159,7 +4159,7 @@ function vacCalc(d){
   var P=d.params,W=[],l=cDate(P.debut),fin=cDate(P.fin);
   while(l<=fin){var li=cIso(l),dim=cIso(cAdd(l,6));W.push({lundi:li,dim:dim,c:{}});l=cAdd(l,7);}
   W.forEach(function(w){P.cadres.forEach(function(c){var k=w.lundi+'|'+c.nom,s=d.sem[k]||{},pl=d.prop[k]||0,pc=d.col[k]||0;
-    var lec=s.lec!=null?s.lec:pl,col=s.col!=null?s.col:pc;w.c[c.nom]={pl:pl,pc:pc,lec:lec,col:col,saisi:s.lec!=null||s.col!=null,valide:!!s.valide,mois:s.mois||w.lundi.slice(0,7),note:s.note||''};});});
+    var lec=s.lec!=null?s.lec:pl,col=s.col!=null?s.col:pc;w.c[c.nom]={pl:pl,pc:pc,lec:lec,col:col,saisi:s.lec!=null||s.col!=null,valide:!!s.valide,decl:s.decl||'',mois:s.mois||w.lundi.slice(0,7),note:s.note||''};});});
   var mois=Object.keys(P.semFfe).sort(),cur=today().slice(0,7),M={},solde={};
   P.cadres.forEach(function(c){solde[c.nom]=0;});
   mois.forEach(function(m){M[m]={};P.cadres.forEach(function(c){
@@ -4189,7 +4189,7 @@ function vVacations(){
   h+='<div class="sec row sp" style="align-items:center"><span>Heures des semaines</span><button class="btn pr sm" id="vacOk">Enregistrer</button></div><div class="card hsc"><table class="sm vacw"><tr><th style="text-align:left">Semaine</th>'+P.cadres.map(function(c){return '<th>'+esc(c.nom.split(' ')[0])+'<div class="mut" style="font-weight:400">leçons · collectif · validé</div></th>';}).join('')+'</tr>';
   Wm.forEach(function(w){var cheval=w.lundi.slice(0,7)!==w.dim.slice(0,7);
     h+='<tr><td style="white-space:nowrap"><b>'+frDate(w.lundi)+' → '+frDate(w.dim)+'</b>'+(cheval?'<div><select class="vmo" data-w="'+w.lundi+'">'+[w.lundi.slice(0,7),w.dim.slice(0,7)].map(function(o){return '<option value="'+o+'"'+(w.c[P.cadres[0].nom].mois===o?' selected':'')+'>facturer en '+vacMoisL(o)+'</option>';}).join('')+'</select></div>':'')+'</td>'
-    +P.cadres.map(function(c){var x=w.c[c.nom],id=w.lundi+'|'+c.nom;return '<td class="vcell'+(x.valide?' vok':'')+'" data-k="'+esc(id)+'"><input class="vl" inputmode="decimal" value="'+vacH(x.lec)+'" title="Leçons (h). Planning : '+vacH(x.pl)+' h"><input class="vc" inputmode="decimal" value="'+vacH(x.col)+'" title="Collectif (h)"><label class="vvl"><input type="checkbox" class="vv"'+(x.valide?' checked':'')+'> validé</label>'+(Math.abs(x.pl-x.lec)>0.01?'<div class="mut">planning '+vacH(x.pl)+' h</div>':'')+'</td>';}).join('')+'</tr>';});
+    +P.cadres.map(function(c){var x=w.c[c.nom],id=w.lundi+'|'+c.nom;return '<td class="vcell'+(x.valide?' vok':'')+'" data-k="'+esc(id)+'"><input class="vl" inputmode="decimal" value="'+vacH(x.lec)+'" title="Leçons (h). Planning : '+vacH(x.pl)+' h"><input class="vc" inputmode="decimal" value="'+vacH(x.col)+'" title="Collectif (h)"><label class="vvl"><input type="checkbox" class="vv"'+(x.valide?' checked':'')+'> validé</label>'+(Math.abs(x.pl-x.lec)>0.01?'<div class="mut">planning '+vacH(x.pl)+' h</div>':'')+(x.decl&&!x.valide?'<div class="vdec">déclaré le '+frDate(x.decl)+'</div>':'')+(x.note?'<div class="mut" title="'+esc(x.note)+'">« '+esc(x.note.slice(0,40))+' »</div>':'')+'</td>';}).join('')+'</tr>';});
   h+='</table><div class="mut sm" style="margin-top:6px">Heures en décimal (1 h 30 = 1,5). Les leçons sont proposées d\'après le planning. Le collectif n\'est compté que le lundi, quand il y a de l\'escrime en salle (jamais à l\'INSEP) : de 16h30 (si la prépa physique de 16h30 a lieu) ou du début de l\'escrime jusqu\'à la fin de l\'entraînement (19h30), pour les maîtres d\'armes qui ont des leçons ce lundi-là. Corrigez si besoin, puis cochez « validé ». Seules les heures validées sont facturées. Une semaine à cheval sur deux mois est facturée en entier sur le mois choisi.</div><div class="msg" id="vacMsg"></div></div>';
   /* saison */
   var ffeH=0,lifeH=0,ffeE=0,lifeE=0;C.mois.forEach(function(x){P.cadres.forEach(function(c){var y=C.M[x][c.nom];ffeE+=y.ffe;ffeH+=y.ffe/P.tarif;if(y.passe){lifeE+=y.ret;lifeH+=y.ret/P.tarif;}});});
@@ -4206,6 +4206,30 @@ function vVacations(){
     var msg=$('vacMsg');if(!L.length){msg.className='msg';msg.textContent='Rien à enregistrer.';return;}
     msg.className='msg';msg.textContent='Enregistrement…';
     run('saveVacations',KEY,L).then(function(r){VACS.data=r;vVacations();var mm=$('vacMsg');if(mm){mm.className='msg okm';mm.textContent='Enregistré.';}}).catch(function(e){msg.className='msg err';msg.textContent=e.message;});};
+}
+var VAC_NOMS=['tom voltz','sebastien geng','anthony aurey'];
+function vacMoi(){return !!(D&&D.user&&D.user.role==='Staff'&&VAC_NOMS.indexOf(norm(D.user.nom).toLowerCase().replace(/[^a-z ]/g,'').trim())>=0);}
+var MVAC={data:null,mois:null};
+function vMesVac(){
+  if(!MVAC.data){$('app').innerHTML=loading('Lecture de vos vacations…');run('getMesVacations',KEY).then(function(d){MVAC.data=d;if(VIEW==='mesvac')vMesVac();}).catch(function(e){$('app').innerHTML='<div class="card err">'+esc(e.message)+'</div>';});return;}
+  var d=MVAC.data,P=d.params,c=P.cadres[0],C=vacCalc(d),td=today();
+  if(!MVAC.mois){MVAC.mois=td.slice(0,7);if(C.mois.indexOf(MVAC.mois)<0)MVAC.mois=C.mois[C.mois.length-1];}
+  var m=MVAC.mois,x=C.M[m][c.nom],i0=C.mois.indexOf(m);
+  var h='<div class="row" style="gap:6px;margin-bottom:10px"><button class="btn sm" data-mm="'+(C.mois[i0-1]||m)+'"'+(i0?'':' disabled')+'>‹</button><select id="mvM" style="width:auto;margin:0">'+C.mois.map(function(o){return '<option value="'+o+'"'+(o===m?' selected':'')+'>'+vacMoisL(o)+'</option>';}).join('')+'</select><button class="btn sm" data-mm="'+(C.mois[i0+1]||m)+'"'+(i0<C.mois.length-1?'':' disabled')+'>›</button></div>';
+  h+='<div class="card"><div class="row sp"><b>'+esc(c.nom)+' · '+vacMoisL(m)+'</b><span class="mut sm">'+vacH(x.reel)+' h validées'+(x.av?' · '+vacH(x.av)+' h en attente':'')+'</span></div><div class="vgr"><div><span>Heures payées</span><b>'+vacH(x.heq)+' h</b></div><div><span>FFE (forfait)</span><b>'+eur2(x.ffe)+'</b></div><div><span>LIFE à facturer</span><b>'+eur2(x.ret)+'</b></div><div><span>Report</span><b class="'+(x.solde<-0.5?'vneg':'')+'">'+(x.solde==null?'–':eur2(x.solde))+'</b></div></div><div class="vst"><span class="pill '+vacPill(x.sFfe)+'">FFE · '+esc(x.sFfe)+'</span> <span class="pill '+vacPill(x.sLife)+'">LIFE · '+esc(x.sLife)+'</span></div><div class="mut sm" style="margin-top:6px">FFE : '+vacH(c.ffe)+' h par semaine × '+(P.semFfe[m]||0)+' semaines × '+P.tarif+' €. LIFE : ce qui vous est dû (heures validées'+(c.coef!==1?' × '+String(c.coef).replace('.',','):'')+' × '+P.tarif+' €) moins la FFE, plus le report des mois précédents. Seules les heures validées par Guy comptent.</div></div>';
+  var Wm=C.W.filter(function(w){return w.c[c.nom].mois===m&&w.lundi<=td;}).reverse();
+  h+='<div class="sec">Vos semaines</div>';
+  if(!Wm.length)h+='<div class="card mut">Aucune semaine à déclarer pour ce mois.</div>';
+  Wm.forEach(function(w){var y=w.c[c.nom],L=(d.det[w.lundi]||[]).slice().sort(function(a,b){return (a.d+tfmt(tmin(a.h)||0)).localeCompare(b.d+tfmt(tmin(b.h)||0));}),st=y.valide?'<span class="pill p-ok">Validée par Guy</span>':y.decl?'<span class="pill p-warn">Déclarée le '+frDate(y.decl)+' · en attente de Guy</span>':'<span class="pill p-bad">À déclarer</span>';
+    h+='<div class="card mvw" data-l="'+w.lundi+'"><div class="row sp wrap" style="gap:6px"><b>Semaine du '+frDate(w.lundi)+' au '+frDate(w.dim)+'</b>'+st+'</div>';
+    h+='<details style="margin:6px 0"><summary class="sm">'+L.length+' leçon'+(L.length>1?'s':'')+' au planning · '+vacH(y.pl)+' h'+(y.pc?' · collectif du lundi '+vacH(y.pc)+' h':'')+'</summary><div class="sm" style="margin-top:4px">'+(L.length?L.map(function(z){var dd=cDate(z.d);return '<div>'+JD[(dd.getDay()+6)%7].slice(0,3)+' '+frDate(z.d)+' · '+esc(z.h)+' · '+esc(z.tireur)+(z.vs?' ⚔ '+esc(z.vs):'')+' <span class="mut">'+z.duree+' min</span></div>';}).join(''):'<span class="mut">Aucune leçon au planning.</span>')+'</div></details>';
+    h+='<div class="row wrap" style="gap:10px;align-items:flex-end"><div><span class="lab">Leçons (h)</span><input class="ml" inputmode="decimal" style="width:80px" value="'+vacH(y.lec)+'"'+(y.valide?' disabled':'')+'></div><div><span class="lab">Collectif (h)</span><input class="mc" inputmode="decimal" style="width:80px" value="'+vacH(y.col)+'"'+(y.valide?' disabled':'')+'></div><div style="flex:1;min-width:160px"><span class="lab">Remarque (leçon en plus, en moins…)</span><input class="mn" maxlength="200" value="'+esc(y.note)+'"'+(y.valide?' disabled':'')+'></div>'+(y.valide?'':'<button class="btn pr mok">'+(y.decl?'Redéclarer':'Déclarer')+'</button>')+'</div><div class="msg"></div></div>';});
+  h+='<div class="mut sm">Les heures proposées viennent du planning des leçons et du collectif du lundi en salle (de 16h30, ou du début de l\'escrime, jusqu\'à la fin de l\'entraînement ; rien à l\'INSEP). Corrigez si besoin, puis déclarez : Guy est prévenu et valide. Heures en décimal (1 h 30 = 1,5). Rappel chaque dimanche à 18 h.</div>';
+  $('app').innerHTML=h;
+  [].forEach.call(document.querySelectorAll('[data-mm]'),function(b){b.onclick=function(){MVAC.mois=b.dataset.mm;vMesVac();};});
+  $('mvM').onchange=function(){MVAC.mois=this.value;vMesVac();};
+  [].forEach.call(document.querySelectorAll('.mvw .mok'),function(b){b.onclick=function(){var cd=b.closest('.mvw'),msg=cd.querySelector('.msg');msg.className='msg';msg.textContent='Envoi…';b.disabled=true;
+    run('declarerVacations',KEY,[{lundi:cd.dataset.l,lec:vacNum(cd.querySelector('.ml').value),col:vacNum(cd.querySelector('.mc').value),note:cd.querySelector('.mn').value}]).then(function(r){MVAC.data=r;vMesVac();}).catch(function(e){b.disabled=false;msg.className='msg err';msg.textContent=e.message;});};});
 }
 function vacPill(s){return /pay/i.test(s)?'p-ok':/rectif/i.test(s)?'p-bad':/envoy/i.test(s)?'p-warn':'';}
 function vacFacture(m,cadre,x){
