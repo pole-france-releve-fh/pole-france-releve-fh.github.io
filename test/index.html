@@ -12,7 +12,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="PFR Fleuret">
-<script>window.APP_V='pfr-test-v74';window.PFR_TEST=true;</script>
+<script>window.APP_V='pfr-test-v75';window.PFR_TEST=true;</script>
 
 <base target="_top">
 <meta charset="utf-8">
@@ -2859,7 +2859,7 @@ function ncReglages(){$('ncb').innerHTML=loading();
     var perm=('Notification' in window)?Notification.permission:'indispo';
     var h='<div class="ncr"><div class="ncdev">'+(pushPossible()?(perm==='granted'?'<span>📱 Notifications activées sur cet appareil ✓</span><button class="btn ghost sm" id="nctest">Tester</button>':'<span>📱 Notifications désactivées sur cet appareil</span><button class="btn sm" id="ncact">Activer</button>'):'<span class="mut">📱 Pour recevoir les notifications, installez l\'appli sur l\'écran d\'accueil puis activez-les ici.</span>')+'</div>';
     h+='<p class="mut sm" style="margin:12px 0 6px">Pour chaque type de message, choisissez quand le recevoir sur votre téléphone. Tout reste toujours visible dans l\'historique.</p>';
-    r.cats.forEach(function(c){h+='<div class="ncrow"><div><b>'+esc(c.l)+'</b><div class="mut sm">'+esc(c.d)+'</div></div><div class="seg" data-c="'+c.k+'">'+[['i','Tout de suite'],['r','Résumé 12h/21h'],['n','Jamais']].map(function(o){return '<button data-m="'+o[0]+'"'+(c.mode===o[0]?' class="on"':'')+'>'+o[1]+'</button>';}).join('')+'</div></div>';});
+    r.cats.forEach(function(c){h+='<div class="ncrow"><div><b>'+esc(c.l)+'</b><div class="mut sm">'+esc(c.d)+'</div></div><div class="seg" data-c="'+c.k+'">'+(c.k==='wellness'||c.k==='rpe'?[['i','Un par un'],['l','Par lot'],['r','12h/21h'],['n','Jamais']]:[['i','Tout de suite'],['r','Résumé 12h/21h'],['n','Jamais']]).map(function(o){return '<button data-m="'+o[0]+'"'+(c.mode===o[0]?' class="on"':'')+'>'+o[1]+'</button>';}).join('')+'</div></div>';});
     var s=r.silence;h+='<div class="ncrow"><div><b>Heures de silence</b><div class="mut sm">Pendant ces heures, les messages attendent et arrivent ensuite d\'un coup</div></div><div class="ncsil"><label><input type="checkbox" id="ncsOn"'+(s?' checked':'')+'> Activer</label> de <input type="time" id="ncsDe" value="'+(s?s.de:'22:00')+'"> à <input type="time" id="ncsA" value="'+(s?s.a:'07:00')+'"></div></div>';
     h+='<div class="row" style="justify-content:flex-end;margin-top:14px"><span class="mut sm" id="ncok"></span><button class="btn" id="ncsave">Enregistrer</button></div></div>';
     $('ncb').innerHTML=h;
