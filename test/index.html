@@ -62,7 +62,7 @@ button.go{margin-top:14px;background:var(--ink);color:#fff;border:0;padding:11px
 .vact td,.vact th{padding:6px 8px;vertical-align:top}.vact td.num{white-space:nowrap}.vcard{cursor:pointer;margin-bottom:8px}.vgr{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0}.vgr span{display:block;font-size:11px;color:var(--mut)}.vgr b{font-size:13px;white-space:nowrap}.vvl{font-size:11px;color:var(--mut);display:block!important;margin:2px 0 0!important}.vact .vtot td{font-weight:700;border-top:2px solid var(--line)}.vneg{color:#b42318}.vst .pill{margin:0 2px 2px 0;white-space:nowrap}
 .vacw td,.vacw th{padding:6px;text-align:center;vertical-align:top}.vcell input.vl,.vcell input.vc{width:52px;padding:5px 4px;text-align:center;margin:0 2px}.vcell label{display:inline-block;vertical-align:middle;margin-left:4px}.vcell.vok{background:#e9f7ef}.vdec{font-size:11px;color:#1F3F94;font-weight:600}.vmo{font-size:12px;padding:2px 4px;margin-top:4px}
 .fsrc{margin-bottom:10px}.fiet th,.fiet td{padding:4px 6px;white-space:nowrap}.fiet th.fc{font-weight:600;font-size:11px;text-align:center;line-height:1.15}.fiet th.fc span{display:block;max-width:74px;overflow:hidden;text-overflow:ellipsis}.fiet th.fc small{color:var(--mut);font-weight:400}
-.fiet td.fcel{text-align:center;line-height:1.1}.fiet td.fcel small{display:block;color:var(--mut);font-size:10px}.fiet .fout{opacity:.45}.fiet tr.ffra td{background:#eef2fb}.fiet tbody tr:hover td{background:#f4f6fa}
+.fiet td.fcel{text-align:center;line-height:1.1}.fiet td.fcel small{display:block;color:var(--mut);font-size:10px}.fiet .fout,.rt td.fout{opacity:.45}.fiet tr.ffra td{background:#eef2fb}.fiet tbody tr:hover td{background:#f4f6fa}
 .fpc{border-top:1px solid var(--line);padding:8px 0}.fpc.fout{opacity:.6}.fpc .btn{margin-top:4px}.fpt{font-weight:700;margin:8px 0 4px;font-size:13px}.fpb{font-size:13px;margin:2px 0}
 .rpev{display:inline-block;min-width:24px;padding:2px 6px;border-radius:6px;color:#fff;text-align:center}.rpej td,.rpej th{padding:4px 8px}
 .scale.w5 button{border-bottom-color:var(--wc)}.scale.w5 button.on{background:var(--wc);border-color:var(--wc);color:#fff;font-weight:700}
@@ -117,7 +117,7 @@ details.ppd>summary{cursor:pointer;list-style:none}details.ppd>summary::-webkit-
 .rt th{position:sticky;top:0;background:#fff;z-index:2;cursor:pointer;white-space:pre-line;vertical-align:bottom;min-width:44px;text-align:center;border-bottom:2px solid var(--ink)}
 .rt th.g{top:0}.rt td{text-align:center;white-space:nowrap;padding:5px 6px}
 .rt td.id,.rt th.id{text-align:left;position:sticky;left:0;background:#fff;z-index:1}.rt th.id{z-index:3}
-.rt tr.pole td.id{font-weight:700}
+.rt tr.pole td.id{font-weight:700}.rt td.fnm{cursor:pointer}.rt td.fnm:hover{text-decoration:underline}
 .rt td.yr,.rt th.yr{position:sticky;left:var(--idw,160px);background:#fff;z-index:1;box-shadow:2px 0 0 var(--line)}.rt th.yr{z-index:3}
 .c1{background:#f6d365!important;font-weight:800}.c2{background:#dfe6ee!important;font-weight:700}.c3{background:#f0c9a5!important;font-weight:700}.c8{background:#d7f0e0!important}.c16{background:#eaf6ee!important}.c32{background:#eef2fb!important}
 .up{color:var(--ok);font-weight:700}.dn{color:var(--bad);font-weight:700}
@@ -3847,20 +3847,49 @@ function vFie(){
   fieDraw();
 }
 function fieDraw(){
-  var d=FIE.data[fieCombo()],MOB=window.matchMedia&&matchMedia('(max-width:700px)').matches,eq=FIE.ty==='E';
+  var d=FIE.data[fieCombo()],eq=FIE.ty==='E';
   var C=d.comps.slice().sort(function(a,b){return a.d<b.d?-1:1;}),q=norm(FIE.q),L=d.f.filter(function(f){return (!FIE.fra||f[3]==='FRA')&&(!q||norm(f[2]+' '+f[3]).indexOf(q)>=0);});
-  var h='<div class="row wrap" style="gap:8px;margin:4px 0 8px;align-items:center"><input id="fQ" placeholder="Chercher un '+(eq?'pays':'tireur ou un pays')+'…" value="'+esc(FIE.q)+'" style="max-width:260px;margin:0"><label class="sm" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="fFra" style="width:auto;margin:0"'+(FIE.fra?' checked':'')+'> France seulement</label><span class="mut sm">'+L.length+' '+(eq?'équipes':'tireurs')+' · FIE, classement du '+esc(d.maj)+'</span></div>';
+  var h='<div class="rsrch"><input id="fQ" type="search" placeholder="🔍 '+(eq?'Pays':'Nom, pays')+'…" value="'+esc(FIE.q)+'"><label class="rpole'+(FIE.fra?' on':'')+'"><input type="checkbox" id="fFra"'+(FIE.fra?' checked':'')+'>France seulement</label></div>';
   var nb=Math.min(L.length,FIE.lim);
-  h+='<div class="card hsc" style="padding:4px"><table class="sm fiet"><thead><tr><th class="num">Rg</th><th style="text-align:left">'+(eq?'Équipe':'Tireur')+'</th>'+(eq?'':'<th>Nat.</th>')+'<th class="num">Points</th>'+(MOB?'':C.map(function(c){return '<th class="fc" title="'+esc(c.nom+' · '+c.lieu+' · '+frDate(c.d)+'/'+c.d.slice(2,4))+'"><span>'+esc(c.lieu)+'</span><small>'+fieCatL(c.cat)+' · '+c.d.slice(5,7)+'/'+c.d.slice(2,4)+'</small></th>';}).join(''))+'</tr></thead><tbody>';
-  L.slice(0,nb).forEach(function(f){h+='<tr class="'+(f[3]==='FRA'?'ffra':'')+'" data-fid="'+f[1]+'" style="cursor:pointer"><td class="num">'+f[0]+'</td><td><b>'+esc(f[2])+'</b></td>'+(eq?'':'<td>'+esc(f[3])+'</td>')+'<td class="num"><b>'+String(f[4]).replace('.',',')+'</b></td>'
-    +(MOB?'':C.map(function(c){var r=f[5][c.k];if(!r)return '<td></td>';return '<td class="fcel'+(r[2]?'':' fout')+'"><b>'+(r[1]||'?')+'</b><small>'+String(r[0]).replace('.',',')+'</small></td>';}).join(''))+'</tr>';});
-  h+='</tbody></table>'+(L.length>nb?'<button class="btn sm" id="fMore" style="margin:8px">Afficher la suite ('+(L.length-nb)+')</button>':'')+'</div>';
-  h+='<div class="mut sm" style="margin-top:6px">Classement roulant de la FIE : championnats de zone et du monde de la saison passée, puis épreuves de la saison en cours. '+(MOB?'Touchez une ligne pour le parcours épreuve par épreuve.':'Dans chaque case : place (en gras) et points. En gris : résultat qui ne compte plus dans le total. Touchez une ligne pour le parcours et les matchs.')+'</div>';
+  h+='<div class="rt" id="frt"><table><thead><tr><th>Rg</th><th class="id">'+(eq?'Équipe':'Tireur')+'</th>'+(eq?'':'<th class="yr">Nat.</th>')+'<th>Points</th>'+C.map(function(c){return '<th title="'+esc(c.nom+' · '+c.lieu+' · '+frDate(c.d)+'/'+c.d.slice(0,4))+'">'+esc(c.lieu)+'\n'+fieCatL(c.cat)+' '+c.d.slice(5,7)+'/'+c.d.slice(2,4)+'</th>';}).join('')+'</tr></thead><tbody>';
+  L.slice(0,nb).forEach(function(f){h+='<tr class="'+(f[3]==='FRA'?'pole':'')+'" data-fid="'+f[1]+'"><td>'+f[0]+'</td><td class="id fnm">'+esc(f[2])+'</td>'+(eq?'':'<td class="yr">'+esc(f[3])+'</td>')+'<td><b>'+String(f[4]).replace('.',',')+'</b></td>'
+    +C.map(function(c){var r=f[5][c.k];if(!r)return '<td></td>';return '<td class="'+cellCls('',r[1])+' hasp'+(r[2]?'':' fout')+'" data-c="'+esc(c.k)+'">'+(r[1]||'?')+'</td>';}).join('')+'</tr>';});
+  h+='</tbody></table>'+(L.length>nb?'<div style="padding:10px"><button class="btn sm" id="fMore">Afficher la suite ('+(L.length-nb)+')</button></div>':'')+'</div>';
+  h+='<div class="mut sm" style="margin-top:6px">'+L.length+' '+(eq?'équipes':'tireurs')+' · classement roulant FIE du '+esc(d.maj)+' (championnats de zone et du monde de la saison passée, puis épreuves de la saison en cours). Chaque case donne la place ; survolez-la (ou touchez-la) pour voir le parcours. En pâle : résultat qui ne compte plus dans le total. Touchez un nom pour toute sa saison.</div>';
   $('fv').innerHTML=h;
-  var t=null;$('fQ').oninput=function(){var v=this.value;clearTimeout(t);t=setTimeout(function(){FIE.q=v;FIE.lim=150;fieDraw();var i=$('fQ');i.focus();i.setSelectionRange(v.length,v.length);},250);};
+  var t=$('frt').querySelector('th.id');if(t)$('frt').style.setProperty('--idw',t.offsetWidth+'px');
+  var tm=null;$('fQ').oninput=function(){var v=this.value;clearTimeout(tm);tm=setTimeout(function(){FIE.q=v;FIE.lim=150;fieDraw();var i=$('fQ');i.focus();i.setSelectionRange(v.length,v.length);},250);};
   $('fFra').onchange=function(){FIE.fra=this.checked;FIE.lim=150;fieDraw();};
   if($('fMore'))$('fMore').onclick=function(){FIE.lim+=300;fieDraw();};
-  [].forEach.call(document.querySelectorAll('.fiet [data-fid]'),function(r){r.onclick=function(){fieParcours(d,Number(r.dataset.fid));};});
+  var HOV=null,R=$('frt');
+  R.onmouseover=function(e){var td=e.target.closest&&e.target.closest('td.hasp');clearTimeout(HOV);if(td){var ev={clientX:e.clientX,clientY:e.clientY};HOV=setTimeout(function(){fieTip(d,td,ev);},250);}};
+  R.onmouseout=function(e){var td=e.target.closest&&e.target.closest('td.hasp');if(td&&!(e.relatedTarget&&td.contains(e.relatedTarget)))tipHide(400);};
+  R.onclick=function(e){var td=e.target.closest&&e.target.closest('td.hasp');if(td){fieTip(d,td,e);e.stopPropagation();return;}var n=e.target.closest&&e.target.closest('td.fnm');if(n)fieParcours(d,Number(n.parentNode.dataset.fid));};
+}
+/* parcours d'une épreuve FIE dans la même bulle que les autres résultats */
+var FIEM={};
+function fieTip(d,td,e){
+  clearTimeout(TIPT);
+  var fid=Number(td.parentNode.dataset.fid),ck=td.dataset.c,f=d.f.filter(function(x){return x[1]===fid;})[0],c=d.comps.filter(function(x){return x.k===ck;})[0];if(!f||!c)return;
+  var r=f[5][ck],t=$('tip');
+  if(!t){t=document.createElement('div');t.id='tip';t.className='tip';document.body.appendChild(t);t.onmouseenter=function(){clearTimeout(TIPT);};t.onmouseleave=function(){tipHide(200);};document.addEventListener('click',function(ev){if(!t.contains(ev.target))tipHide(0);});}
+  t.style.display='block';t.style.left=Math.max(8,Math.min(e.clientX+4,innerWidth-396))+'px';t.style.top=Math.max(8,e.clientY+4)+'px';
+  function fit(){var hh=t.offsetHeight;if(e.clientY+4+hh>innerHeight-8)t.style.top=Math.max(8,innerHeight-8-hh)+'px';}
+  var cur=fid+'|'+ck;t.dataset.cur=cur;
+  var n=Number(r[1])||99,tete='<div class="b" style="margin-bottom:4px;padding-right:26px">'+esc(f[2])+' <span class="mut">'+esc(f[3])+'</span></div>';
+  function carte(corps){return tete+'<details class="pc" open><summary><div><div class="b">'+esc(c.nom)+'</div><div class="mut sm">'+esc(c.lieu)+' · '+frDate(c.d)+'/'+c.d.slice(0,4)+'</div></div><div class="pl"><span class="pill '+placeCls(n)+'" style="font-size:15px;padding:5px 12px">'+(r[1]||'?')+'</span> <small>'+(c.n?'/ '+c.n:'')+'</small></div></summary><div class="in">'+corps+'<div class="foot">'+String(r[0]).replace('.',',')+' points FIE'+(r[2]?'':' · ne compte plus dans le total')+' · Source : fie.org</div></div></details>';}
+  function draw(m){if(t.dataset.cur!==cur)return;tipSet(t,carte(fieMatchsM(m)));t.scrollTop=0;fit();}
+  var k=c.s+'|'+c.id+'|'+fid;
+  if(FIEM[k])draw(FIEM[k]);
+  else{tipSet(t,carte('<div class="mut sm"><span class="spin"></span>Lecture des matchs sur fie.org…</div>'));fit();
+    run('getFieMatchs',KEY,Number(c.s),Number(c.id),fid).then(function(m){FIEM[k]=m;draw(m);}).catch(function(er){if(t.dataset.cur===cur)tipSet(t,tete+'<div class="err sm">'+esc(er.message)+'</div>');});}
+}
+function fieMatchsM(m){
+  function o(n,nat,rk){return '<span class="o"><b>'+esc(String(n).trim())+'</b><span>'+esc(nat||'')+(rk?' · FIE '+rk:'')+'</span></span>';}
+  var h='';
+  (m.poules||[]).forEach(function(p){var v=p.b.filter(function(x){return x[0]==='V';}).length;h+='<div class="blk">Poule '+p.no+'</div><div class="mut sm" style="margin-bottom:4px">'+v+' V, '+(p.b.length-v)+' D</div>'+p.b.map(function(x){return '<div class="m"><span class="r">Poule</span><span class="sc '+x[0]+'">'+x[0]+' '+x[1]+'-'+x[2]+'</span>'+o(x[3],x[4],x[5])+'</div>';}).join('');});
+  if((m.tab||[]).length)h+='<div class="blk">Tableau d\'élimination directe</div>'+m.tab.map(function(x){return '<div class="m"><span class="r">'+esc(x[0])+'</span><span class="sc '+x[1]+'">'+x[1]+' '+x[2]+'-'+x[3]+'</span>'+o(x[4],x[5],x[6])+'</div>';}).join('');
+  return h||'<div class="mut sm">Pas de détail des matchs publié par la FIE pour cette épreuve.</div>';
 }
 function fieParcours(d,fid){
   var f=d.f.filter(function(x){return x[1]===fid;})[0];if(!f)return;
@@ -3871,14 +3900,7 @@ function fieParcours(d,fid){
   $('modal').innerHTML=h+'</div></div>';
   $('fpX').onclick=function(){$('modal').innerHTML='';};
   [].forEach.call(document.querySelectorAll('[data-fm]'),function(b){b.onclick=function(){var x=b.dataset.fm.split('|'),box=b.nextElementSibling;b.disabled=true;box.innerHTML=loading('Lecture des matchs sur fie.org…');
-    run('getFieMatchs',KEY,Number(x[0]),Number(x[1]),fid).then(function(m){b.style.display='none';box.innerHTML=fieMatchsHtml(m);}).catch(function(e){b.disabled=false;box.innerHTML='<div class="err sm">'+esc(e.message)+'</div>';});};});
-}
-function fieMatchsHtml(m){
-  function adv(n,nat,rk){return esc(String(n).trim())+' <span class="mut">'+esc(nat||'')+(rk?' · FIE '+rk:'')+'</span>';}
-  var h='';
-  (m.poules||[]).forEach(function(p){var v=p.b.filter(function(x){return x[0]==='V';}).length;h+='<div class="fpt">Poule '+p.no+' · '+v+' V / '+(p.b.length-v)+' D</div>'+p.b.map(function(x){return '<div class="fpb"><span class="pill '+(x[0]==='V'?'p-ok':'p-bad')+'">'+x[0]+' '+x[1]+'-'+x[2]+'</span> '+adv(x[3],x[4],x[5])+'</div>';}).join('');});
-  if((m.tab||[]).length)h+='<div class="fpt">Tableau</div>'+m.tab.map(function(x){return '<div class="fpb"><b style="display:inline-block;min-width:64px">'+esc(x[0])+(x[7]?' <span class="mut">('+esc(x[7].replace('SuiteTab_',''))+')</span>':'')+'</b><span class="pill '+(x[1]==='V'?'p-ok':'p-bad')+'">'+x[1]+' '+x[2]+'-'+x[3]+'</span> '+adv(x[4],x[5],x[6])+'</div>';}).join('');
-  return h||'<div class="mut sm">Pas de détail des matchs publié par la FIE pour cette épreuve.</div>';
+    run('getFieMatchs',KEY,Number(x[0]),Number(x[1]),fid).then(function(m){b.style.display='none';box.innerHTML='<div class="pc" style="border:0;margin:0"><div class="in">'+fieMatchsM(m)+'</div></div>';}).catch(function(e){b.disabled=false;box.innerHTML='<div class="err sm">'+esc(e.message)+'</div>';});};});
 }
 /* Tireurs du pôle ET partenaires : seuls eux sont en gras, dans toutes les vues (aucune couleur de fond) */
 function poleMap(d){var f=rpPole(d||{}),m={};(d&&d.lignes||[]).forEach(function(r){if(f(r))m[norm(r[2]+' '+r[3])]=1;});return m;}
