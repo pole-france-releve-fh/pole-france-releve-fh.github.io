@@ -12,7 +12,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="PFR Fleuret">
-<script>window.APP_V='pfr-v75';</script>
+<script>window.APP_V='pfr-v76';</script>
 
 <base target="_top">
 <meta charset="utf-8">
@@ -1732,7 +1732,7 @@ function semBarre(s){
   var st=s.gere?'<span class="gst ok">✓ Gérée dans l\'application</span><span class="mut sm">'+(s.onglet?'recopiée automatiquement dans l\'onglet '+esc(s.onglet)+' du fichier maître':'')+'</span>'
     :s.provisoire?'<span class="gst prov">Semaine type (provisoire)</span><span class="mut sm">rien n\'est encore enregistré pour cette semaine</span>'
     :'<span class="gst old">Lue dans le fichier maître</span><span class="mut sm">passe dans l\'application dès la première modification</span>';
-  return '<div class="gbar"><div class="row wrap" style="gap:8px">'+st+'</div><details class="gmenu"><summary class="btn sm">Semaine type…</summary><div class="gmenu-l"><button class="btn sm" id="gVoir">Voir la semaine type</button><button class="btn sm" id="gType">⟲ Appliquer la semaine type</button><button class="btn sm" id="gPrec">⧉ Copier la semaine précédente</button><button class="btn sm" id="gSave">★ En faire la semaine type</button></div></details></div>'
+  return '<div class="gbar"><div class="row wrap" style="gap:8px">'+st+'</div><details class="gmenu"><summary class="btn sm">Semaine type…</summary><div class="gmenu-l"><button class="btn sm" id="gVoir">Voir la semaine type</button><button class="btn sm" id="gType">⟲ Appliquer la semaine type</button><button class="btn sm" id="gPrec">⧉ Copier la semaine précédente</button><button class="btn sm" id="gSave">★ En faire la semaine type</button><button class="btn sm" id="gVide">✕ Vider la semaine</button></div></details></div>'
    +'<div class="mut sm" style="margin:-2px 0 8px">Touchez un créneau pour le modifier, ou « + créneau » pour en ajouter un.</div>';
 }
 function semBarreBind(s){
@@ -1741,6 +1741,7 @@ function semBarreBind(s){
   function go(b,src,q){if(!confirm(q))return;b.disabled=true;b.textContent='…';run('copierCreneaux',KEY,s.lundi,src).then(maj).catch(function(e){alert(e.message);b.disabled=false;});}
   if($('gType'))$('gType').onclick=function(){go(this,'type','Remplacer toutes les séances collectives de cette semaine par la semaine type ? (les leçons ne changent pas)');};
   if($('gPrec'))$('gPrec').onclick=function(){go(this,prec(),'Remplacer toutes les séances collectives de cette semaine par celles de la semaine précédente ? (les leçons ne changent pas)');};
+  if($('gVide'))$('gVide').onclick=function(){go(this,'vide','Supprimer toutes les séances collectives de cette semaine (du lundi au samedi) ? Les leçons, rendez-vous et compétitions ne changent pas. Pour revenir en arrière : « Appliquer la semaine type ».');};
   if($('gSave'))$('gSave').onclick=function(){var b=this;if(!confirm('Utiliser les séances collectives de cette semaine comme nouvelle semaine type ?'))return;b.disabled=true;run('enregistrerSemaineType',KEY,s.lundi).then(function(t){b.disabled=false;b.textContent='✓ Semaine type enregistrée ('+t.length+' créneaux)';}).catch(function(e){alert(e.message);b.disabled=false;});};
   if($('gVoir'))$('gVoir').onclick=function(){$('modal').innerHTML='<div class="modal"><div class="card" style="max-width:900px">'+loading()+'</div></div>';run('getSemaineType',KEY).then(function(t){
     var JN=['Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi'],fake={jours:JN.map(function(n,j){return {jour:n.toUpperCase(),date:'t'+j,evt:'',lecons:[],creneaux:t.filter(function(c){return c.j===j;}).sort(function(a,b){return hnum(a.h)-hnum(b.h);})};})};
