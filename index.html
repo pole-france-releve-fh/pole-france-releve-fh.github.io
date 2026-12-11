@@ -12,7 +12,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="PFR Fleuret">
-<script>window.APP_V='pfr-v76';</script>
+<script>window.APP_V='pfr-v77';</script>
 
 <base target="_top">
 <meta charset="utf-8">
@@ -61,6 +61,9 @@ button.go{margin-top:14px;background:var(--ink);color:#fff;border:0;padding:11px
 .scale.w5 button{border-bottom-width:4px}.scale.w5 [data-n="1"]{--wc:#D7263D}.scale.w5 [data-n="2"]{--wc:#EE7B30}.scale.w5 [data-n="3"]{--wc:#E8B820}.scale.w5 [data-n="4"]{--wc:#7DBB45}.scale.w5 [data-n="5"]{--wc:#17A05D}
 .vact td,.vact th{padding:6px 8px;vertical-align:top}.vact td.num{white-space:nowrap}.vcard{cursor:pointer;margin-bottom:8px}.vgr{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0}.vgr span{display:block;font-size:11px;color:var(--mut)}.vgr b{font-size:13px;white-space:nowrap}.vvl{font-size:11px;color:var(--mut);display:block!important;margin:2px 0 0!important}.vact .vtot td{font-weight:700;border-top:2px solid var(--line)}.vneg{color:#b42318}.vst .pill{margin:0 2px 2px 0;white-space:nowrap}
 .vacw td,.vacw th{padding:6px;text-align:center;vertical-align:top}.vcell input.vl,.vcell input.vc{width:52px;padding:5px 4px;text-align:center;margin:0 2px}.vcell label{display:inline-block;vertical-align:middle;margin-left:4px}.vcell.vok{background:#e9f7ef}.vdec{font-size:11px;color:#1F3F94;font-weight:600}.vmo{font-size:12px;padding:2px 4px;margin-top:4px}
+.fsrc{margin-bottom:10px}.fiet th,.fiet td{padding:4px 6px;white-space:nowrap}.fiet th.fc{font-weight:600;font-size:11px;text-align:center;line-height:1.15}.fiet th.fc span{display:block;max-width:74px;overflow:hidden;text-overflow:ellipsis}.fiet th.fc small{color:var(--mut);font-weight:400}
+.fiet td.fcel{text-align:center;line-height:1.1}.fiet td.fcel small{display:block;color:var(--mut);font-size:10px}.fiet .fout,.rt td.fout{opacity:.45}.fiet tr.ffra td{background:#eef2fb}.fiet tbody tr:hover td{background:#f4f6fa}
+.fpc{border-top:1px solid var(--line);padding:8px 0}.fpc.fout{opacity:.6}.fpc .btn{margin-top:4px}.fpt{font-weight:700;margin:8px 0 4px;font-size:13px}.fpb{font-size:13px;margin:2px 0}
 .rpev{display:inline-block;min-width:24px;padding:2px 6px;border-radius:6px;color:#fff;text-align:center}.rpej td,.rpej th{padding:4px 8px}
 .scale.w5 button{border-bottom-color:var(--wc)}.scale.w5 button.on{background:var(--wc);border-color:var(--wc);color:#fff;font-weight:700}
 .msg{margin-top:10px;font-size:13px}.err{color:var(--bad)}.okm{color:var(--ok)}
@@ -114,7 +117,7 @@ details.ppd>summary{cursor:pointer;list-style:none}details.ppd>summary::-webkit-
 .rt th{position:sticky;top:0;background:#fff;z-index:2;cursor:pointer;white-space:pre-line;vertical-align:bottom;min-width:44px;text-align:center;border-bottom:2px solid var(--ink)}
 .rt th.g{top:0}.rt td{text-align:center;white-space:nowrap;padding:5px 6px}
 .rt td.id,.rt th.id{text-align:left;position:sticky;left:0;background:#fff;z-index:1}.rt th.id{z-index:3}
-.rt tr.pole td.id{font-weight:700}
+.rt tr.pole td.id{font-weight:700}.rt td.fnm{cursor:pointer}.rt td.fnm:hover{text-decoration:underline}
 .rt td.yr,.rt th.yr{position:sticky;left:var(--idw,160px);background:#fff;z-index:1;box-shadow:2px 0 0 var(--line)}.rt th.yr{z-index:3}
 .c1{background:#f6d365!important;font-weight:800}.c2{background:#dfe6ee!important;font-weight:700}.c3{background:#f0c9a5!important;font-weight:700}.c8{background:#d7f0e0!important}.c16{background:#eaf6ee!important}.c32{background:#eef2fb!important}
 .up{color:var(--ok);font-weight:700}.dn{color:var(--bad);font-weight:700}
@@ -936,14 +939,17 @@ window.addEventListener('error',function(e){errNoter('js',e.message,(e.filename|
 window.addEventListener('unhandledrejection',function(e){var r=e.reason;errNoter('promesse',r&&r.message||r,r&&r.stack||'');});
 /* ---- Cache « instantané » des lectures : on affiche tout de suite la dernière réponse connue, puis on la met à jour en arrière-plan ---- */
 var RC={m:{},t:{},v:1};
-var RC_NO={getModule:1,getParticipants:1,getSaison:1,getVapid:1,getEntrainementsSaison:1,getSemaineType:1,getData:1,mesNonLues:1};
+var RC_NO={getModule:1,getParticipants:1,getVapid:1,getEntrainementsSaison:1,getSemaineType:1,getData:1,mesNonLues:1};
 var RC_GARDE={getResultats:1,getImpr:1,getSelection:1,getParcoursTireur:1,getCalendrier:1};
 function rcLecture(fn){return /^get/.test(fn)&&!RC_NO[fn];}
 function rcCle(fn,a){return fn+'|'+JSON.stringify(a.slice(1))+(VC?'|vc:'+VC.nom:'');}
 function rcDisque(k,v){if(VC)return;try{var s=JSON.stringify({t:Date.now(),v:v});if(s.length<400000)localStorage.setItem('pfr_rc|'+(KEY||'')+'|'+k,s);}catch(e){}}
 function rcLire(k){if(RC.m[k]!==undefined)return RC.m[k];try{var o=JSON.parse(localStorage.getItem('pfr_rc|'+(KEY||'')+'|'+k)||'null');if(o){RC.m[k]=o.v;RC.t[k]=0;return o.v;}}catch(e){}return undefined;}
-function rcVider(tout){Object.keys(RC.m).forEach(function(k){if(tout||!RC_GARDE[k.split('|')[0]]){delete RC.m[k];delete RC.t[k];}});
-  try{for(var i=localStorage.length-1;i>=0;i--){var k=localStorage.key(i);if(k&&k.indexOf('pfr_rc|')===0&&(tout||!RC_GARDE[k.split('|')[2]]))localStorage.removeItem(k);}}catch(e){}}
+/* après une écriture, on ne jette plus les données : on les marque « à relire ». La vue qu'on vient de modifier relit le serveur (8 s), les autres s'affichent tout de suite puis se mettent à jour. */
+var RC_JETER={getFiche:1,getMuscu:1};
+function rcVider(tout){RC.ecrit=Date.now();Object.keys(RC.m).forEach(function(k){var f=k.split('|')[0];if(tout||RC_JETER[f]){delete RC.m[k];delete RC.t[k];}else if(!RC_GARDE[f])RC.t[k]=0;});
+  try{for(var i=localStorage.length-1;i>=0;i--){var k=localStorage.key(i);if(k&&k.indexOf('pfr_rc|')===0&&(tout||RC_JETER[k.split('|')[2]]))localStorage.removeItem(k);}}catch(e){}
+  if(!tout){clearTimeout(RC.rechauffe);RC.rechauffe=setTimeout(function(){RC.chaud=0;rcPrechauffe();},20000);}}
 function rcOccupe(){return ($('modal')&&$('modal').innerHTML)||(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))||PL.move||RC.pause;}
 /* une donnée plus récente est arrivée : on oublie l'état de la vue concernée et on la redessine (sans perdre le défilement) */
 function rcNeuf(fn,a,v){
@@ -951,6 +957,13 @@ function rcNeuf(fn,a,v){
   else if(fn==='getCalendrier')CAL.data=v;
   else if(fn==='getSemaine'){if(window.SEM&&SEM.data&&SEM.data.off===a[1]){v.off=a[1];SEM.data=v;}if(JOUR.c&&JOUR.c[a[1]])JOUR.c[a[1]]={r:v,t:Date.now()};}
   else if(fn==='getResultats'&&window.RES&&RES.data)RES.data[a[1]]=v;
+  else if(fn==='getSaison'){if(SAI.data)SAI.data=v;}
+  else if(fn==='getCompte'){if(CPT.data)CPT.data=v;}
+  else if(fn==='getVacations'){if(VACS.data)VACS.data=v;}
+  else if(fn==='getMesVacations'){if(MVAC.data)MVAC.data=v;}
+  else if(fn==='getDroits'){if(DR.data)DR.data=v;}
+  else if(fn==='getSmr'){if(SMR.data&&SMR.data.saison===v.saison)SMR.data=v;}
+  else if(fn==='getFieClassement'){if(FIE.data[a[1]])FIE.data[a[1]]=v;}
   else if(fn==='getFiche'||fn==='getMuscu'||fn==='getParcoursTireur'||fn==='getImpr'||fn==='getSelection')return;
   if(rcOccupe()){RC.attente=true;return;}
   var y=window.scrollY,w=document.querySelector('.pdw'),x=w?w.scrollLeft:0;
@@ -962,15 +975,21 @@ function run(fn){var a=[].slice.call(arguments,1);
   if(!rcLecture(fn))return runReseau(fn,a).then(function(r){if(!/^(get|mes|pushTest|connexion)/.test(fn))rcVider(false);return r;});
   var k=rcCle(fn,a),c=rcLire(k),vu=RC.t[k]||0;
   function frais(){RC.t[k]=Date.now();return runReseau(fn,a).then(function(v){var avant=JSON.stringify(RC.m[k]);RC.m[k]=v;rcDisque(k,v);return {v:v,change:avant!==JSON.stringify(v)};});}
-  if(c===undefined)return frais().then(function(r){return JSON.parse(JSON.stringify(r.v));});
+  if(c===undefined||(!vu&&RC.ecrit&&Date.now()-RC.ecrit<8000))return frais().then(function(r){return JSON.parse(JSON.stringify(r.v));});
   if(Date.now()-vu>15000)frais().then(function(r){if(r.change)setTimeout(function(){rcNeuf(fn,a,JSON.parse(JSON.stringify(r.v)));},0);}).catch(function(){});
   return Promise.resolve(JSON.parse(JSON.stringify(c)));}
 /* au repos, on prépare les vues les plus utilisées pour qu'elles s'ouvrent sans attendre */
-function rcPrechauffe(){if(!D||!D.user||D.user.role!=='Staff'||RC.chaud)return;RC.chaud=1;
+function rcPrechauffe(){if(!D||!D.user||RC.chaud||VC)return;RC.chaud=1;
   var lun=function(n){var d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7)+7*n);return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);};
-  var L=[['getPlanif',KEY,lun(0)],['getPlanif',KEY,lun(1)],['getSemaine',KEY,1],['getCalendrier',KEY],['getDisposEquipe',KEY,lun(1)],['getSuiviLecons',KEY]];
+  var u=D.user,L;
+  if(u.role==='Staff'){L=[['getSemaine',KEY,0],['getPlanif',KEY,lun(0)],['getPlanif',KEY,lun(1)],['getSemaine',KEY,1],['getCalendrier',KEY],['getDisposEquipe',KEY,lun(1)],['getSuiviLecons',KEY],['getSmr',KEY,smrSaisonDe(today())],['getResultats',KEY,RES.cat],['getSaison',KEY,false],['getMuscuEquipe',KEY],['getFieClassement',KEY,'J|M|I']];
+    if(u.admin)L.push(['getCompte',KEY],['getVacations',KEY],['getDroits',KEY],['getUtilisation',KEY],['getConnexions',KEY]);else if(vacMoi())L.push(['getMesVacations',KEY]);
+    L.push(['getResultats',KEY,'Senior FH'],['getFieClassement',KEY,'S|M|I']);}
+  else if(u.role==='Tireur')L=[['getSemaine',KEY,0],['getSemaine',KEY,1],['getMesSeances',KEY],['getMesDispos',KEY,lun(0)],['getMesDispos',KEY,lun(1)],['getCalendrier',KEY],['getResultats',KEY,RES.cat],['getMesCompets',KEY]];
+  else if(u.role==='Coach')L=[['getSemaine',KEY,0],['getSemaine',KEY,1],['getPlanif',KEY,lun(0)],['getCalendrier',KEY]];
+  else L=[['getResultats',KEY,RES.cat],['getCalendrier',KEY]];
   (function suite(){var x=L.shift();if(!x)return;var k=rcCle(x[0],x.slice(1));if(rcLire(k)!==undefined&&Date.now()-(RC.t[k]||0)<600000){suite();return;}
-    RC.t[k]=Date.now();runReseau(x[0],x.slice(1)).then(function(v){RC.m[k]=v;rcDisque(k,v);}).catch(function(){}).then(function(){setTimeout(suite,300);});})();}
+    RC.t[k]=Date.now();runReseau(x[0],x.slice(1)).then(function(v){var avant=RC.m[k]!==undefined?JSON.stringify(RC.m[k]):null;RC.m[k]=v;rcDisque(k,v);if(avant!==null&&avant!==JSON.stringify(v))rcNeuf(x[0],x.slice(1),JSON.parse(JSON.stringify(v)));}).catch(function(){}).then(function(){setTimeout(suite,300);});})();}
 document.addEventListener('focusout',function(){if(RC.attente&&!rcOccupe()){RC.attente=false;setTimeout(function(){if(!rcOccupe())render();},50);}});
 function kpi(l,v,s,bad){return '<div class="card kpi"><div class="l">'+l+'</div><div class="v"'+(bad?' style="color:var(--bad)"':'')+'>'+v+'</div><div class="s">'+(s||'')+'</div></div>';}
 function loading(t){return '<div id="load"><span class="spin"></span>'+(t||'Chargement…')+'</div>';}
@@ -1014,8 +1033,8 @@ function load(){
   run('getData',KEY).then(function(d){
     if(BOOT&&!d.erreur){D=d;cacheD(d);if(d.user.admin&&!document.querySelector('#nav [data-v=gadm]'))navConstruire(tabsDe(d.user));SEM.data=null;$('maj').textContent=d.user.role==='Staff'?'Données du '+d.maj:'';
       var busy=$('modal')&&$('modal').innerHTML||(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName));
-      if(VIEW===v0&&!busy)render();setTimeout(rcPrechauffe,5000);return;}
-    cacheD(d);boot(d);setTimeout(rcPrechauffe,5000);
+      if(VIEW===v0&&!busy)render();setTimeout(rcPrechauffe,2500);return;}
+    cacheD(d);boot(d);setTimeout(rcPrechauffe,2500);
   }).catch(function(e){if(!BOOT)$('load').textContent='Erreur : '+e.message;});
 }
 function tabsDe(u){var r=u.role;
@@ -3740,14 +3759,15 @@ function ficheCompte(f){
 
 /* ---------------- RÉSULTATS ---------------- */
 function vResultats(){
+  if(RES.src==='fie'){vFie();return;}
   var cats=D.cats||['M17 FH','M20 FH','M23 FH','Senior FH'];
   /* filtres : arme (segmenté), catégorie (segmenté), puis vues en onglets soulignés */
   var sx=/ FD$/.test(RES.cat)?' FD':' FH',ages=cats.filter(function(c){return c.slice(-3)===sx;}),aFD=cats.some(function(c){return / FD$/.test(c);});
-  var h='<div class="rfil"><div class="rfil1">'+(aFD?'<div class="seg" id="rsx">'+[[' FH','Hommes'],[' FD','Dames']].map(function(x){return '<button data-sx="'+x[0]+'"'+(sx===x[0]?' class="on"':'')+'>'+x[1]+'</button>';}).join('')+'</div>':'<b class="rarme">Fleuret hommes</b>')
+  var h=fieSrcSeg()+'<div class="rfil"><div class="rfil1">'+(aFD?'<div class="seg" id="rsx">'+[[' FH','Hommes'],[' FD','Dames']].map(function(x){return '<button data-sx="'+x[0]+'"'+(sx===x[0]?' class="on"':'')+'>'+x[1]+'</button>';}).join('')+'</div>':'<b class="rarme">Fleuret hommes</b>')
     +'<div class="ract">'+(isStaff()?'<button class="ric" id="rUp" title="Recalculer depuis V6">↻</button>':'')+'<button class="ric" id="rPrM" title="Imprimer">🖨</button></div></div>'
     +'<div class="seg" id="rc">'+ages.map(function(c){return '<button data-c="'+c+'"'+(RES.cat===c?' class="on"':'')+'>'+c.slice(0,-3)+'</button>';}).join('')+'</div>'
     +'<div class="rpm hide" id="rpm"><button id="rPr">Imprimer cette catégorie</button><button id="rPr2">Imprimer toutes les catégories</button><button id="rPr3">Imprimer le tableau affiché</button></div></div><div id="rv"></div>';
-  $('app').innerHTML=h;
+  $('app').innerHTML=h;fieSrcBind();
   $('rc').onclick=function(e){if(e.target.dataset.c){RES.cat=e.target.dataset.c;RES.vue=null;RES.sort=null;vResultats();}};
   if($('rsx'))$('rsx').onclick=function(e){var x=e.target.dataset.sx;if(!x||x===sx)return;var age=RES.cat.slice(0,-3),c=cats.indexOf(age+x)>=0?age+x:cats.filter(function(k){return k.slice(-3)===x;})[0];if(c){RES.cat=c;RES.vue=null;RES.sort=null;vResultats();}};
   $('rPrM').onclick=function(){$('rpm').classList.toggle('hide');};
@@ -3808,6 +3828,79 @@ function drawImpr(){
   if(!t){$('rt').innerHTML=loading('Lecture du tableau…');var rc0=RES.cat;run('getImpr',KEY,rc0).then(function(r){IMP[rc0]=r||{groupes:[],heads:[],rows:[]};if(RES.cat===rc0&&RES.vue===IMPV&&$('rt'))drawImpr();}).catch(function(e){$('rt').textContent=e.message;});return;}
   if(!t.rows.length){$('rt').innerHTML='<div class="empty">Pas de tableau imprimable pour cette catégorie dans le fichier résultats.</div>';return;}
   $('rt').innerHTML='<div class="mut sm" style="margin:0 0 8px;max-width:820px">Tout sur une seule page, comme sur le document imprimé : à gauche l\'identité du tireur, puis le <b>classement sélectif</b> (points pris sur les épreuves qui comptent pour la sélection) et, à droite, la place obtenue à <b>chaque épreuve nationale</b> de la saison. Les couleurs indiquent le niveau de la place (1er, 2e, 3e, top 8, 16, 32).</div>'+imprHtml(t,false);
+}
+/* ---------------- CLASSEMENTS FIE (toutes nations) : M20 / Senior, hommes / dames, individuel / équipes ---------------- */
+var FIE={cat:'J',sx:'M',ty:'I',q:'',fra:false,data:{},lim:150};
+function fieSrcSeg(){return '<div class="seg fsrc" id="rsrc"><button data-src=""'+(RES.src!=='fie'?' class="on"':'')+'>Résultats France</button><button data-src="fie"'+(RES.src==='fie'?' class="on"':'')+'>Classements FIE</button></div>';}
+function fieSrcBind(){$('rsrc').onclick=function(e){var x=e.target.dataset.src;if(x==null||x===(RES.src||''))return;RES.src=x;vResultats();};}
+function fieCatL(c){return {A:'CdM',GP:'GP',CHZ:'Zone',CHM:'Monde',SA:'Sat.',JO:'JO'}[c]||c;}
+function fieCombo(){return FIE.cat+'|'+FIE.sx+'|'+FIE.ty;}
+function vFie(){
+  var seg=function(id,v,L){return '<div class="seg" id="'+id+'">'+L.map(function(x){return '<button data-v="'+x[0]+'"'+(v===x[0]?' class="on"':'')+'>'+x[1]+'</button>';}).join('')+'</div>';};
+  var h=fieSrcSeg()+'<div class="rfil"><div class="rfil1">'+seg('fSx',FIE.sx,[['M','Hommes'],['F','Dames']])+(isStaff()?'<div class="ract"><button class="ric" id="fUp" title="Relire la FIE">↻</button></div>':'')+'</div>'
+    +'<div class="row wrap" style="gap:8px">'+seg('fCat',FIE.cat,[['J','M20'],['S','Senior']])+seg('fTy',FIE.ty,[['I','Individuel'],['E','Équipes']])+'</div></div><div id="fv"></div>';
+  $('app').innerHTML=h;fieSrcBind();
+  [['fSx','sx'],['fCat','cat'],['fTy','ty']].forEach(function(x){$(x[0]).onclick=function(e){var v=e.target.dataset.v;if(!v||v===FIE[x[1]])return;FIE[x[1]]=v;FIE.lim=150;vFie();};});
+  if($('fUp'))$('fUp').onclick=function(){var b=this;b.disabled=true;b.textContent='…';run('actualiserFie',KEY).then(function(){FIE.data={};vFie();}).catch(function(e){alert(e.message);b.disabled=false;b.textContent='↻';});};
+  var k=fieCombo(),d=FIE.data[k];
+  if(!d){$('fv').innerHTML=loading('Lecture du classement FIE…');run('getFieClassement',KEY,k).then(function(r){FIE.data[k]=r;if(RES.src==='fie'&&fieCombo()===k&&$('fv'))fieDraw();}).catch(function(e){$('fv').innerHTML='<div class="card err">'+esc(e.message)+'</div>';});return;}
+  fieDraw();
+}
+function fieDraw(){
+  var d=FIE.data[fieCombo()],eq=FIE.ty==='E';
+  var C=d.comps.slice().sort(function(a,b){return a.d<b.d?-1:1;}),q=norm(FIE.q),L=d.f.filter(function(f){return (!FIE.fra||f[3]==='FRA')&&(!q||norm(f[2]+' '+f[3]).indexOf(q)>=0);});
+  var h='<div class="rsrch"><input id="fQ" type="search" placeholder="🔍 '+(eq?'Pays':'Nom, pays')+'…" value="'+esc(FIE.q)+'"><label class="rpole'+(FIE.fra?' on':'')+'"><input type="checkbox" id="fFra"'+(FIE.fra?' checked':'')+'>France seulement</label></div>';
+  var nb=Math.min(L.length,FIE.lim);
+  h+='<div class="rt" id="frt"><table><thead><tr><th>Rg</th><th class="id">'+(eq?'Équipe':'Tireur')+'</th>'+(eq?'':'<th class="yr">Nat.</th>')+'<th>Points</th>'+C.map(function(c){return '<th title="'+esc(c.nom+' · '+c.lieu+' · '+frDate(c.d)+'/'+c.d.slice(0,4))+'">'+esc(c.lieu)+'\n'+fieCatL(c.cat)+' '+c.d.slice(5,7)+'/'+c.d.slice(2,4)+'</th>';}).join('')+'</tr></thead><tbody>';
+  L.slice(0,nb).forEach(function(f){h+='<tr class="'+(f[3]==='FRA'?'pole':'')+'" data-fid="'+f[1]+'"><td>'+f[0]+'</td><td class="id fnm">'+esc(f[2])+'</td>'+(eq?'':'<td class="yr">'+esc(f[3])+'</td>')+'<td><b>'+String(f[4]).replace('.',',')+'</b></td>'
+    +C.map(function(c){var r=f[5][c.k];if(!r)return '<td></td>';return '<td class="'+cellCls('',r[1])+' hasp'+(r[2]?'':' fout')+'" data-c="'+esc(c.k)+'">'+(r[1]||'?')+'</td>';}).join('')+'</tr>';});
+  h+='</tbody></table>'+(L.length>nb?'<div style="padding:10px"><button class="btn sm" id="fMore">Afficher la suite ('+(L.length-nb)+')</button></div>':'')+'</div>';
+  h+='<div class="mut sm" style="margin-top:6px">'+L.length+' '+(eq?'équipes':'tireurs')+' · classement roulant FIE du '+esc(d.maj)+' (championnats de zone et du monde de la saison passée, puis épreuves de la saison en cours). Chaque case donne la place ; survolez-la (ou touchez-la) pour voir le parcours. En pâle : résultat qui ne compte plus dans le total. Touchez un nom pour toute sa saison.</div>';
+  $('fv').innerHTML=h;
+  var t=$('frt').querySelector('th.id');if(t)$('frt').style.setProperty('--idw',t.offsetWidth+'px');
+  var tm=null;$('fQ').oninput=function(){var v=this.value;clearTimeout(tm);tm=setTimeout(function(){FIE.q=v;FIE.lim=150;fieDraw();var i=$('fQ');i.focus();i.setSelectionRange(v.length,v.length);},250);};
+  $('fFra').onchange=function(){FIE.fra=this.checked;FIE.lim=150;fieDraw();};
+  if($('fMore'))$('fMore').onclick=function(){FIE.lim+=300;fieDraw();};
+  var HOV=null,R=$('frt');
+  R.onmouseover=function(e){var td=e.target.closest&&e.target.closest('td.hasp');clearTimeout(HOV);if(td){var ev={clientX:e.clientX,clientY:e.clientY};HOV=setTimeout(function(){fieTip(d,td,ev);},250);}};
+  R.onmouseout=function(e){var td=e.target.closest&&e.target.closest('td.hasp');if(td&&!(e.relatedTarget&&td.contains(e.relatedTarget)))tipHide(400);};
+  R.onclick=function(e){var td=e.target.closest&&e.target.closest('td.hasp');if(td){fieTip(d,td,e);e.stopPropagation();return;}var n=e.target.closest&&e.target.closest('td.fnm');if(n)fieParcours(d,Number(n.parentNode.dataset.fid));};
+}
+/* parcours d'une épreuve FIE dans la même bulle que les autres résultats */
+var FIEM={};
+function fieTip(d,td,e){
+  clearTimeout(TIPT);
+  var fid=Number(td.parentNode.dataset.fid),ck=td.dataset.c,f=d.f.filter(function(x){return x[1]===fid;})[0],c=d.comps.filter(function(x){return x.k===ck;})[0];if(!f||!c)return;
+  var r=f[5][ck],t=$('tip');
+  if(!t){t=document.createElement('div');t.id='tip';t.className='tip';document.body.appendChild(t);t.onmouseenter=function(){clearTimeout(TIPT);};t.onmouseleave=function(){tipHide(200);};document.addEventListener('click',function(ev){if(!t.contains(ev.target))tipHide(0);});}
+  t.style.display='block';t.style.left=Math.max(8,Math.min(e.clientX+4,innerWidth-396))+'px';t.style.top=Math.max(8,e.clientY+4)+'px';
+  function fit(){var hh=t.offsetHeight;if(e.clientY+4+hh>innerHeight-8)t.style.top=Math.max(8,innerHeight-8-hh)+'px';}
+  var cur=fid+'|'+ck;t.dataset.cur=cur;
+  var n=Number(r[1])||99,tete='<div class="b" style="margin-bottom:4px;padding-right:26px">'+esc(f[2])+' <span class="mut">'+esc(f[3])+'</span></div>';
+  function carte(corps){return tete+'<details class="pc" open><summary><div><div class="b">'+esc(c.nom)+'</div><div class="mut sm">'+esc(c.lieu)+' · '+frDate(c.d)+'/'+c.d.slice(0,4)+'</div></div><div class="pl"><span class="pill '+placeCls(n)+'" style="font-size:15px;padding:5px 12px">'+(r[1]||'?')+'</span> <small>'+(c.n?'/ '+c.n:'')+'</small></div></summary><div class="in">'+corps+'<div class="foot">'+String(r[0]).replace('.',',')+' points FIE'+(r[2]?'':' · ne compte plus dans le total')+' · Source : fie.org</div></div></details>';}
+  function draw(m){if(t.dataset.cur!==cur)return;tipSet(t,carte(fieMatchsM(m)));t.scrollTop=0;fit();}
+  var k=c.s+'|'+c.id+'|'+fid;
+  if(FIEM[k])draw(FIEM[k]);
+  else{tipSet(t,carte('<div class="mut sm"><span class="spin"></span>Lecture des matchs sur fie.org…</div>'));fit();
+    run('getFieMatchs',KEY,Number(c.s),Number(c.id),fid).then(function(m){FIEM[k]=m;draw(m);}).catch(function(er){if(t.dataset.cur===cur)tipSet(t,tete+'<div class="err sm">'+esc(er.message)+'</div>');});}
+}
+function fieMatchsM(m){
+  function o(n,nat,rk){return '<span class="o"><b>'+esc(String(n).trim())+'</b><span>'+esc(nat||'')+(rk?' · FIE '+rk:'')+'</span></span>';}
+  var h='';
+  (m.poules||[]).forEach(function(p){var v=p.b.filter(function(x){return x[0]==='V';}).length;h+='<div class="blk">Poule '+p.no+'</div><div class="mut sm" style="margin-bottom:4px">'+v+' V, '+(p.b.length-v)+' D</div>'+p.b.map(function(x){return '<div class="m"><span class="r">Poule</span><span class="sc '+x[0]+'">'+x[0]+' '+x[1]+'-'+x[2]+'</span>'+o(x[3],x[4],x[5])+'</div>';}).join('');});
+  if((m.tab||[]).length)h+='<div class="blk">Tableau d\'élimination directe</div>'+m.tab.map(function(x){return '<div class="m"><span class="r">'+esc(x[0])+'</span><span class="sc '+x[1]+'">'+x[1]+' '+x[2]+'-'+x[3]+'</span>'+o(x[4],x[5],x[6])+'</div>';}).join('');
+  return h||'<div class="mut sm">Pas de détail des matchs publié par la FIE pour cette épreuve.</div>';
+}
+function fieParcours(d,fid){
+  var f=d.f.filter(function(x){return x[1]===fid;})[0];if(!f)return;
+  var C=d.comps.filter(function(c){return f[5][c.k];}).sort(function(a,b){return a.d<b.d?1:-1;});
+  var h='<div class="modal"><div class="card" style="max-width:760px"><div class="row sp"><h3 style="margin:0">'+esc(f[2])+' <span class="mut">'+esc(f[3])+'</span></h3><button class="btn sm" id="fpX">Fermer</button></div>'
+   +'<div class="mut sm" style="margin:4px 0 10px">'+(FIE.cat==='J'?'M20':'Senior')+' '+(FIE.sx==='M'?'hommes':'dames')+(FIE.ty==='E'?' · équipes':'')+' · '+f[0]+'e au classement FIE avec '+String(f[4]).replace('.',',')+' points</div>';
+  h+=C.map(function(c){var r=f[5][c.k];return '<div class="fpc'+(r[2]?'':' fout')+'"><div class="row sp" style="gap:8px"><div><b>'+esc(c.lieu)+'</b> <span class="mut sm">'+esc(c.nom)+' · '+frDate(c.d)+'/'+c.d.slice(0,4)+'</span></div><div style="white-space:nowrap"><b>'+(r[1]?r[1]+'<sup>e</sup>':'?')+'</b>'+(c.n?' <span class="mut sm">/ '+c.n+'</span>':'')+' · '+String(r[0]).replace('.',',')+' pts'+(r[2]?'':' <span class="mut sm">(ne compte plus)</span>')+'</div></div><button class="btn sm" data-fm="'+c.s+'|'+c.id+'">Voir les matchs ›</button><div class="fpm"></div></div>';}).join('');
+  $('modal').innerHTML=h+'</div></div>';
+  $('fpX').onclick=function(){$('modal').innerHTML='';};
+  [].forEach.call(document.querySelectorAll('[data-fm]'),function(b){b.onclick=function(){var x=b.dataset.fm.split('|'),box=b.nextElementSibling;b.disabled=true;box.innerHTML=loading('Lecture des matchs sur fie.org…');
+    run('getFieMatchs',KEY,Number(x[0]),Number(x[1]),fid).then(function(m){b.style.display='none';box.innerHTML='<div class="pc" style="border:0;margin:0"><div class="in">'+fieMatchsM(m)+'</div></div>';}).catch(function(e){b.disabled=false;box.innerHTML='<div class="err sm">'+esc(e.message)+'</div>';});};});
 }
 /* Tireurs du pôle ET partenaires : seuls eux sont en gras, dans toutes les vues (aucune couleur de fond) */
 function poleMap(d){var f=rpPole(d||{}),m={};(d&&d.lignes||[]).forEach(function(r){if(f(r))m[norm(r[2]+' '+r[3])]=1;});return m;}
