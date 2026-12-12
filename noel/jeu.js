@@ -337,7 +337,7 @@ function jeuCage(libre){return '<div class="jcage'+(libre?' libre':'')+'"><div c
 async function jeuIntro(){
   var o=document.createElement('div');o.className='jcine';document.body.appendChild(o);var stop=false,fin;
   var attendu=new Promise(function(ok){fin=ok;});
-  o.innerHTML='<div class="jcsc"><div class="jcrays"></div><div class="jci-coc">'+jeuCocote()+'</div><div class="jci-fou">'+jeuFouettard()+'</div><div class="jcbul c" id="jcbc"></div><div class="jcbul f" id="jcbf"></div><div class="jcsfx" id="jcsfx"></div><div class="jcti" id="jcti"><h1>Sauvez Cocote !</h1><p>Grimpez jusqu\'en haut du sapin pour la délivrer.</p><button class="go" id="jciGo">Écouter les règles ›</button></div></div><button class="btn sm jcskip" id="jciX">Passer l\'intro</button>';
+  o.innerHTML='<div class="jcsc"><div class="jcrays"></div><div class="jci-coc">'+jeuCocote()+'</div><div class="jci-fou">'+jeuFouettard()+'</div><div class="jcbul c" id="jcbc"></div><div class="jcbul f" id="jcbf"></div><div class="jcsfx" id="jcsfx"></div><div class="jcvw"><video class="jcvf" id="jcvf" src="cocote/cachot.mp4" muted playsinline loop preload="auto" aria-hidden="true"></video><video class="jcv" id="jcvid" src="cocote/cachot.mp4" poster="cocote/cachot.jpg" muted playsinline loop preload="auto" aria-hidden="true"></video><div class="jcbul c v" id="jcbv"></div></div><div class="jcti" id="jcti"><h1>Sauvez Cocote !</h1><p>Grimpez jusqu\'en haut du sapin pour la délivrer.</p><button class="go" id="jciGo">Écouter les règles ›</button></div></div><button class="btn sm jcskip" id="jciX">Passer l\'intro</button>';
   function fini(){if(stop)return;stop=true;if(window.speechSynthesis)speechSynthesis.cancel();o.remove();fin();}
   $('jciX').onclick=fini;$('jciGo').onclick=fini;
   async function bulle(id,txt,qui){if(stop)return;var b=$(id);b.innerHTML=txt;b.classList.add('on');await jDire(txt,qui);if(!stop)await jAttendre(500);b.classList.remove('on');}
@@ -351,7 +351,9 @@ async function jeuIntro(){
     jeuIntroPose('larmes');await bulle('jcbc','Au secours !','coc');if(stop)return;
     o.classList.add('enleve');jSon('descend');sfx('ZWOOOSH !');await jAttendre(1600);if(stop)return;
     await bulle('jcbf','Je l\'enferme tout en haut du sapin, case '+jeuE().cfg.cases+'. Personne ne pourra jamais la délivrer !','fou');if(stop)return;
-    o.classList.add('titre');jSon('fanfare');jDire('Sauvez Cocote ! Grimpez jusqu\'en haut du sapin pour la délivrer.');
+    o.classList.add('cachot');var v=$('jcvid');if(v){v.currentTime=0;v.play().catch(function(){});}if($('jcvf')){$('jcvf').currentTime=0;$('jcvf').play().catch(function(){});}await jAttendre(1400);if(stop)return;
+    await bulle('jcbv','Il fait si froid ici… Venez me délivrer, vite !','coc');if(stop)return;await jAttendre(600);if(stop)return;
+    o.classList.remove('cachot');o.classList.add('titre');jSon('fanfare');jDire('Sauvez Cocote ! Grimpez jusqu\'en haut du sapin pour la délivrer.');
   })();
   return attendu;}
 function jeuIntroPose(n){var c=document.querySelector('.jci-coc');if(c)c.innerHTML=jeuPose(n,'pop');}
