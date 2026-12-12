@@ -9,7 +9,9 @@ var JEU_AV=['🎅','🤶','🧝','🧝‍♀️','⛄','🦌','🐻‍❄️','�
 var JEU_EQ=[['Rennes Riposteurs','#c4122f','🦌'],['Lutins de la Flèche','#1f8a4c','🧝'],['Bonshommes en Garde','#1f6fd1','⛄'],['Étoiles du Contre','#d99a00','⭐'],['Pères Noël Parade','#7a3fc4','🎅'],['Sapins Fendeurs','#0f766e','🎄'],['Ours Polaires','#475569','🐻‍❄️'],['Pingouins Patineurs','#ea580c','🐧']];
 var JEU_CASES={n:{i:'',l:'Case'},chance:{i:'🎁',l:'Carte chance',c:'#fde68a'},piste:{i:'⚡',l:'Carte piste',c:'#bfdbfe'},echelle:{i:'🪜',l:'Échelle',c:'#bbf7d0'},tobog:{i:'🛷',l:'Toboggan',c:'#c7d2fe'},jaune:{i:'🟨',l:'Carton jaune',c:'#fef08a'},rouge:{i:'🟥',l:'Carton rouge',c:'#fecaca'},noir:{i:'⬛',l:'Carton noir',c:'#a1a1aa'},pass:{i:'❓',l:'Passerelle cachée',c:'#e9d5ff'},vest:{i:'🧊',l:'Vestiaire',c:'#cffafe'},kine:{i:'🩹',l:'Pause kiné',c:'#fbcfe8'},pere:{i:'🎅',l:'Père Noël',c:'#fee2e2'},dep:{i:'🏁',l:'Départ',c:'#e2e8f0'},arr:{i:'⭐',l:'Arrivée',c:'#fde68a'}};
 var JEU_PEN={jaune:3,rouge:8,noir:15};
-var JEU_COACH_RE=/^(GUY|GUY DE LAMBALLERIE|SEBASTIEN GENG|ANTHONY AUREY|MATHIEU LUIS|MATHIEU LOUIS)$/,JEU_SPE_RE=/^MATHIEU (LUIS|LOUIS)$/;
+/* équipe des coachs : toujours ensemble. n = nom dans l'onglet Accès (pour saisir son score sur son téléphone), l = nom affiché.
+   Règle spéciale (départ 3-0, non valable adverse = −1 pour l'adversaire) : Mathieu Luis seulement. */
+var JEU_COACHS=[{n:'Guy',l:'Guy de Lamballerie',re:/^GUY( DE LAMBALLERIE)?$/},{n:'Mathieu Luis',l:'Mathieu Luis',re:/^MATHIEU (LUIS|LOUIS)$/,spe:1},{n:'Sébastien Geng',l:'Sébastien Geng',re:/^SEBASTIEN GENG$/},{n:'Anthony Aurey',l:'Anthony Aurey',re:/^ANTHONY AUREY$/},{n:'Tom Voltz',l:'Tom Voltz',re:/^TOM VOLTZ$/}];
 var JEU_CHANCE=[
   {t:'Flèche de Noël ! Avancez de 5 cases.',av:5},
   {t:'Vidéo-arbitrage en votre faveur : avancez de 8 cases.',av:8},
@@ -40,7 +42,18 @@ function jeuMJ(){return !!(JEU.s&&JEU.s.staff)&&!JEU.joueur;}
 function jeuRnd(n){var a=new Uint32Array(1);(window.crypto||window.msCrypto).getRandomValues(a);return a[0]%n;}
 function jeuMele(L){L=L.slice();for(var i=L.length-1;i>0;i--){var j=jeuRnd(i+1),t=L[i];L[i]=L[j];L[j]=t;}return L;}
 function jeuJ(nom){var e=jeuE();return (e&&e.joueurs||[]).filter(function(j){return j.nom===nom;})[0]||(JEU.s&&JEU.s.inscrits||[]).filter(function(j){return j.nom===nom;})[0]||{nom:nom,av:'🤺'};}
-function jeuCourt(nom){var j=jeuJ(nom);if(j.surnom)return j.surnom;var p=String(nom).split(' ');return p.length>1?p.slice(1).join(' ')+' '+p[0].charAt(0)+'.':nom;}
+/* noms : NOM en capitales (même composé : « GAVEN MARY », « LISBOA DE SOUSA »), prénom en minuscules, dans n'importe quel ordre */
+function jeuNP(nom){var t=String(nom||'').trim().split(/\s+/),N=[],P=[];t.forEach(function(x){(x.length>1&&x===x.toUpperCase()&&/[A-Za-zÀ-ÿ]/.test(x)?N:P).push(x);});if(!N.length&&P.length>1){N=P.slice(1);P=P.slice(0,1);}return {nom:N.join(' '),prenom:P.join(' ')};}
+function jeuCle(x){return norm(x).replace(/ /g,'');}
+function jeuLev(a,b){var d=[],i,j;for(i=0;i<=a.length;i++)d[i]=[i];for(j=0;j<=b.length;j++)d[0][j]=j;for(i=1;i<=a.length;i++)for(j=1;j<=b.length;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[a.length][b.length];}
+function jeuMeme(a,b){if(a===b)return true;var x=jeuNP(a),y=jeuNP(b),xn=jeuCle(x.nom),yn=jeuCle(y.nom),xp=jeuCle(x.prenom),yp=jeuCle(y.prenom);if(!xn||xn!==yn)return false;return xp===yp||(!!xp&&!!yp&&jeuLev(xp,yp)<=2);}
+function jeuCoachDe(nom){var k=norm(nom);return JEU_COACHS.filter(function(c){return c.re.test(k);})[0]||null;}
+function jeuTitre(x){return String(x).toLowerCase().replace(/(^|[\s\-'])([a-zà-ÿ])/g,function(m,a,b){return a+b.toUpperCase();});}
+/* « Thibaut GAVEN MARY » */
+function jeuLong(nom){var c=jeuCoachDe(nom);if(c)return c.l;var p=jeuNP(nom);return (p.prenom?p.prenom+' ':'')+p.nom||String(nom);}
+/* nom court sur les pistes et le plateau : « Thibaut G. », complet si deux personnes ont le même (« Maxime Despois » / « Maxime Dubreuil ») */
+function jeuCourtBrut(nom){var c=jeuCoachDe(nom);if(c)return c.l.split(' ')[0];var p=jeuNP(nom);if(!p.prenom)return jeuTitre(p.nom);return p.prenom+(p.nom?' '+p.nom.charAt(0)+'.':'');}
+function jeuCourt(nom){var j=jeuJ(nom);if(j.surnom)return j.surnom;var b=jeuCourtBrut(nom),T=(JEU.s&&JEU.s.inscrits)||[];if(T.some(function(x){return x.nom!==nom&&!x.surnom&&jeuCourtBrut(x.nom)===b;})){var p=jeuNP(nom);return p.prenom+' '+jeuTitre(p.nom);}return b;}
 function jeuEqDe(nom){var e=jeuE();if(!e||!e.equipes)return -1;for(var i=0;i<e.equipes.length;i++)if(e.equipes[i].m.indexOf(nom)>=0)return i;return -1;}
 function jeuAvH(nom,cl,coul){var j=jeuJ(nom),i=jeuEqDe(nom),c=coul||(i>=0?jeuE().equipes[i].coul:'#94a3b8');return '<span class="jav '+(cl||'')+'" style="--c:'+c+'">'+esc(j.av||'🤺')+'</span>';}
 /* enregistrements en file : jamais deux envois en même temps (sinon conflit de version), on envoie toujours l'état le plus récent */
@@ -59,9 +72,10 @@ function jSon(type){if(!JEU.son)return;try{var A=JSND=JSND||new (window.AudioCon
   else if(type==='mal'){bip(300,.25,'square',.12);bip(200,.4,'square',.12,null,.25);}
   else if(type==='cloche'){[1568,1318,1568,1318,1047].forEach(function(f,i){bip(f,.5,'sine',.15,null,i*.16);});}
   else if(type==='fanfare'){[[523,0],[659,.15],[784,.3],[1047,.45],[784,.7],[1047,.85]].forEach(function(x){bip(x[0],.35,'triangle',.2,null,x[1]);});}
+  else if(type==='blip')bip(980,.035,'square',.035);
   else if(type==='jingle'){var n=[659,659,659,0,659,659,659,0,659,784,523,587,659];n.forEach(function(f,i){if(f)bip(f,.2,'triangle',.16,null,i*.16);});}
 }catch(e){}}
-function jParle(on){[].forEach.call(document.querySelectorAll('.jlutin'),function(x){x.classList.toggle('parle',on);});}
+function jParle(on){[].forEach.call(document.querySelectorAll('.jpoule'),function(x){x.classList.toggle('parle',on);});}
 function jDire(txt){if(!JEU.son||!window.speechSynthesis)return;try{var u=new SpeechSynthesisUtterance(String(txt).replace(/[^\wÀ-ÿ'’,.!?:;\- ]/g,' '));u.lang='fr-FR';u.rate=1.02;u.onstart=function(){jParle(true);};u.onend=u.onerror=function(){jParle(false);};var v=speechSynthesis.getVoices().filter(function(x){return /^fr/i.test(x.lang);})[0];if(v)u.voice=v;speechSynthesis.cancel();speechSynthesis.speak(u);}catch(e){}}
 function jAttendre(ms){return new Promise(function(ok){setTimeout(ok,ms);});}
 
@@ -127,13 +141,13 @@ function jeuCorrigePos(){var e=jeuE();
 function jeuCfgDefaut(n){return {tours:12,pistes:10,minutes:10};}
 /* nombre d'équipes tirées au sort : choisi par le maître du jeu, sinon environ 5 tireurs par équipe (coachs à part) */
 function jeuNbEq(c){var n=((JEU.s&&JEU.s.inscrits)||[]).length;return c.nbEq||Math.max(2,Math.min(8,Math.round(((n||25)-jeuCoachs().length)/5)));}
-function jeuCoachs(){var e=jeuE(),c=e&&e.cfg||{},I=(JEU.s&&JEU.s.inscrits)||[];if(c.coachs)return c.coachs.filter(function(n){return I.some(function(j){return j.nom===n;});});return I.filter(function(j){return JEU_COACH_RE.test(norm(j.nom));}).map(function(j){return j.nom;});}
-function jeuSpecial(){var e=jeuE(),c=e&&e.cfg||{},I=(JEU.s&&JEU.s.inscrits)||[];if(c.special!=null)return c.special;var x=I.filter(function(j){return JEU_SPE_RE.test(norm(j.nom));})[0];return x?x.nom:'';}
+function jeuCoachs(){var I=(JEU.s&&JEU.s.inscrits)||[];return I.filter(function(j){return jeuCoachDe(j.nom);}).map(function(j){return j.nom;});}
+function jeuSpecial(){var I=(JEU.s&&JEU.s.inscrits)||[];var x=I.filter(function(j){var c=jeuCoachDe(j.nom);return c&&c.spe;})[0];return x?x.nom:'';}
 function jeuCasesPour(cfg,nbJ){var nc=jeuCoachs().length,T=jeuNbEq(cfg)+(nc?1:0),size=Math.floor(((nbJ||25)-nc)/jeuNbEq(cfg))||1;if(nc)size=Math.min(size,nc);var b=Math.min(size,Math.floor(2*cfg.pistes/T));if(T*b%2)b--;b=Math.max(1,b);return Math.max(40,Math.round(cfg.tours*(b*3.9+3.5)*0.88/10)*10);}
 function jeuInscriptionMJ(){
   var s=JEU.s,e=s.etat||(s.etat={phase:'inscription'}),I=s.inscrits||[];e.cfg=e.cfg||jeuCfgDefaut(I.length);var c=e.cfg;
   var h='<div class="jpan"><div class="jh2">Inscriptions <span class="jcnt">'+I.length+'</span></div><div class="mut">Chacun ouvre l\'appli › 🎄 Jeu de Noël, choisit son avatar et son surnom. La liste se met à jour toute seule.</div><div class="jins">'
-    +I.map(function(j){return '<div class="jin">'+jeuAvH(j.nom,'',  '#1f3f94')+'<div><b>'+esc(j.surnom||jeuCourt(j.nom))+'</b><small>'+esc(j.nom)+'</small></div><button class="jx" data-x="'+esc(j.nom)+'" title="Retirer">×</button></div>';}).join('')+'</div>'
+    +I.map(function(j){return '<div class="jin">'+jeuAvH(j.nom,'',  '#1f3f94')+'<div><b>'+esc(jeuLong(j.nom))+'</b><small>'+esc(j.surnom||'')+'</small></div><button class="jx" data-x="'+esc(j.nom)+'" title="Retirer">×</button></div>';}).join('')+'</div>'
     +'<button class="btn sm" id="jAdd">+ Inscrire quelqu\'un</button></div>';
   h+='<div class="jpan"><div class="jh2">Réglages</div><div class="jcfg">'
     +'<label>Équipes<select id="cEq">'+[2,3,4,5,6,7,8].map(function(n){return '<option'+(n===jeuNbEq(c)?' selected':'')+'>'+n+'</option>';}).join('')+'</select></label>'
@@ -142,28 +156,28 @@ function jeuInscriptionMJ(){
     +'<label>Minutes par tour<input id="cMi" type="number" min="1" max="30" value="'+c.minutes+'"></label></div>'
     +'<div class="mut sm">'+I.length+' inscrits : '+jeuNbEq(c)+' équipes tirées au sort d\'environ '+Math.floor((I.length-jeuCoachs().length)/jeuNbEq(c))+' tireurs'+(jeuCoachs().length?' + l\'équipe des coachs':'')+'. Plateau de '+jeuCasesPour(c,I.length)+' cases (calculé pour finir vers le '+(c.tours-1)+'<sup>e</sup> tour).</div>'
     +'<button class="go" id="jForm"'+(I.length<jeuNbEq(c)*2?' disabled':'')+'>Former les équipes par chapeaux ›</button></div>';
-  var CO=jeuCoachs(),SP=jeuSpecial();
-  h+='<div class="jpan"><div class="jh2">🎓 Équipe des coachs</div><div class="mut sm">Toujours ensemble, en plus des '+jeuNbEq(c)+' équipes tirées au sort.</div><div class="jmbs" style="justify-content:flex-start;margin:8px 0">'+(CO.length?CO.map(function(n){return '<span class="jtag">'+jeuAvH(n,'sm','#b8860b')+' '+esc(jeuCourt(n))+'</span>';}).join(''):'<span class="mut sm">personne pour l\'instant</span>')+'</div>'
-    +'<div class="mut sm">⭐ Règle spéciale pour <b>'+esc(SP?jeuCourt(SP):'personne')+'</b> : il part à 3-0 dans tous ses matchs, et chaque touche non valable de son adversaire retire 1 touche à l\'adversaire.</div><button class="btn sm" id="jCo" style="margin-top:8px">Modifier</button></div>';
+  var CO=jeuCoachs();
+  h+='<div class="jpan"><div class="jh2">🎓 Équipe des coachs</div><div class="mut sm">Toujours ensemble, en plus des '+jeuNbEq(c)+' équipes tirées au sort. Cochez ceux qui sont là.</div><div class="jcoa">'
+    +JEU_COACHS.map(function(k,i){var n=CO.filter(function(x){return jeuCoachDe(x)===k;})[0];return '<label class="jcoal'+(n?' on':'')+'"><input type="checkbox" data-co="'+i+'"'+(n?' checked':'')+'>'+(n?jeuAvH(n,'sm','#b8860b'):'<span class="jav sm" style="--c:#475569">·</span>')+'<span>'+esc(k.l)+(k.spe?' <b class="jstar">⭐ règle spéciale</b>':'')+'</span></label>';}).join('')+'</div>'
+    +'<div class="mut sm">⭐ Mathieu Luis part à 3-0 dans tous ses matchs, et chaque touche non valable de son adversaire compte −1 pour l\'adversaire.</div></div>';
   $('jcorps').innerHTML='<div class="jcol2">'+h+'</div>';
   function cfgLire(){c.nbEq=+$('cEq').value;c.tours=Math.max(1,+$('cTo').value||12);c.pistes=Math.max(1,+$('cPi').value||10);c.minutes=Math.max(1,+$('cMi').value||10);jeuSauver();jeuInscriptionMJ();}
   ['cEq','cTo','cPi','cMi'].forEach(function(id){$(id).onchange=cfgLire;});
   [].forEach.call(document.querySelectorAll('[data-x]'),function(b){b.onclick=function(){if(!confirm('Retirer '+b.dataset.x+' du jeu ?'))return;runReseau('jeuInscrire',[KEY,null,'',b.dataset.x]).then(function(){s.inscrits=s.inscrits.filter(function(j){return j.nom!==b.dataset.x;});jeuInscriptionMJ();});};});
-  $('jAdd').onclick=jeuAjoutMJ;$('jCo').onclick=jeuCoachsMJ;
+  $('jAdd').onclick=jeuAjoutMJ;
+  [].forEach.call(document.querySelectorAll('[data-co]'),function(x){x.onchange=function(){var k=JEU_COACHS[+x.dataset.co],n=jeuCoachs().filter(function(y){return jeuCoachDe(y)===k;})[0];x.disabled=true;
+    if(x.checked&&!n){var av=JEU_AV[jeuRnd(JEU_AV.length)];runReseau('jeuInscrire',[KEY,av,'',k.n]).then(function(){s.inscrits.push({nom:k.n,av:av,surnom:''});jeuInscriptionMJ();}).catch(function(e){alert(e.message);jeuInscriptionMJ();});}
+    else if(!x.checked&&n){runReseau('jeuInscrire',[KEY,null,'',n]).then(function(){s.inscrits=s.inscrits.filter(function(j){return j.nom!==n;});jeuInscriptionMJ();}).catch(function(e){alert(e.message);jeuInscriptionMJ();});}
+    else jeuInscriptionMJ();};});
   $('jForm').onclick=function(){jeuFormer();};
 }
-function jeuCoachsMJ(){var e=jeuE(),I=JEU.s.inscrits||[],CO=jeuCoachs(),SP=jeuSpecial();
-  $('modal').innerHTML='<div class="modal"><div class="card" style="max-width:460px"><div class="row sp"><h3 style="margin:0">Équipe des coachs</h3><button class="btn sm" id="jcX">Fermer</button></div>'+I.map(function(j){return '<label class="row" style="gap:8px;margin:4px 0"><input type="checkbox" style="width:auto" data-n="'+esc(j.nom)+'"'+(CO.indexOf(j.nom)>=0?' checked':'')+'>'+jeuAvH(j.nom,'sm','#b8860b')+' '+esc(j.nom)+'</label>';}).join('')
-   +'<span class="lab">⭐ Règle spéciale (départ 3-0, non valable adverse −1) pour</span><select id="jcS">'+opts(I.map(function(j){return j.nom;}),'personne',SP)+'</select><button class="go" id="jcOk" style="margin-top:10px">Enregistrer</button></div></div>';
-  $('jcX').onclick=function(){$('modal').innerHTML='';};
-  $('jcOk').onclick=function(){e.cfg.coachs=[].filter.call($('modal').querySelectorAll('input[data-n]'),function(x){return x.checked;}).map(function(x){return x.dataset.n;});e.cfg.special=$('jcS').value;$('modal').innerHTML='';jeuSauver();jeuInscriptionMJ();};}
 function jeuAjoutMJ(){
   if(!D.tireurs){$('modal').innerHTML='<div class="modal"><div class="card">'+loading('Lecture de la liste des tireurs…')+'</div></div>';runReseau('getData',[KEY]).then(function(d){D.tireurs=d.tireurs||[];jeuAjoutMJ();}).catch(function(e){$('modal').innerHTML='';alert(e.message);});return;}
   var s=JEU.s,deja={};(s.inscrits||[]).forEach(function(j){deja[j.nom]=1;});
-  var L=(D.tireurs||[]).map(function(t){return t.nom+' '+t.prenom;}).filter(function(n){return !deja[n];});
+  var I=s.inscrits||[],L=(D.tireurs||[]).map(function(t){return (t.nom+' '+(t.prenom||'')).trim();}).filter(function(n){return !I.some(function(j){return jeuMeme(j.nom,n);});});
   $('modal').innerHTML='<div class="modal"><div class="card" style="max-width:480px"><div class="row sp"><h3 style="margin:0">Inscrire</h3><button class="btn sm" id="jiX">Fermer</button></div><div class="mut sm" style="margin:6px 0">Pour ceux qui n\'ont pas leur téléphone : un avatar est tiré au hasard (ils pourront le changer).</div>'
-   +L.map(function(n){return '<label class="row" style="gap:8px;margin:4px 0"><input type="checkbox" style="width:auto" data-n="'+esc(n)+'">'+esc(n)+'</label>';}).join('')
-   +'<span class="lab">Autre personne (nom et prénom)</span><input id="jiA" placeholder="ex. VOLTZ Tom"><button class="go" id="jiOk">Inscrire</button></div></div>';
+   +L.map(function(n){return '<label class="row" style="gap:8px;margin:4px 0"><input type="checkbox" style="width:auto" data-n="'+esc(n)+'">'+esc(jeuLong(n))+'</label>';}).join('')
+   +'<span class="lab">Autre personne (nom et prénom)</span><input id="jiA" placeholder="NOM Prénom (nom en capitales)"><button class="go" id="jiOk">Inscrire</button></div></div>';
   $('jiX').onclick=function(){$('modal').innerHTML='';};
   $('jiOk').onclick=function(){var N=[].filter.call($('modal').querySelectorAll('input[data-n]'),function(c){return c.checked;}).map(function(c){return c.dataset.n;});var a=$('jiA').value.trim();if(a)N.push(a);if(!N.length)return;this.disabled=true;this.textContent='Inscription…';
     var pr=Promise.resolve();N.forEach(function(n){pr=pr.then(function(){var av=JEU_AV[jeuRnd(JEU_AV.length)];return runReseau('jeuInscrire',[KEY,av,'',n]).then(function(){s.inscrits.push({nom:n,av:av,surnom:''});});});});
@@ -171,27 +185,45 @@ function jeuAjoutMJ(){
 }
 
 /* ---------- 2. équipes par chapeaux (classement national senior) ---------- */
+/* classement national senior (fichier résultats du pôle, onglet Senior FH, colonne « Clt Senior 26/27 ») :
+   on retrouve chaque inscrit par son NOM (même composé) puis son prénom (accents et 1-2 lettres de différence tolérés) */
+function jeuRangTrouve(idx,nom){var p=jeuNP(nom),C=idx[jeuCle(p.nom)]||[],pr=jeuCle(p.prenom);if(!C.length)return null;if(!pr)return C.length===1?C[0]:null;
+  var x=C.filter(function(c){return c.p===pr;});if(x.length===1)return x[0];x=C.filter(function(c){return jeuLev(c.p,pr)<=2;});return x.length===1?x[0]:null;}
 function jeuFormer(){
-  var s=JEU.s,e=s.etat,c=e.cfg;$('jcorps').innerHTML=loading('Lecture du classement national senior…');
+  var s=JEU.s,e=s.etat,c=e.cfg;$('modal').innerHTML='<div class="modal"><div class="card">'+loading('Lecture du classement national senior…')+'</div></div>';
   run('getResultats',KEY,'Senior FH').then(function(r){
-    var rk={};(r.lignes||[]).forEach(function(l){var v=parseInt(l[7],10);if(v>0)rk[norm(l[2]+' '+l[3])]=v;});
-    var CO=jeuCoachs(),SP=jeuSpecial(),TOUS=s.inscrits.map(function(j){return {nom:j.nom,av:j.av,surnom:j.surnom,rang:rk[norm(j.nom)]||null};});
-    var J=jeuMele(TOUS.filter(function(j){return CO.indexOf(j.nom)<0;})).sort(function(a,b){return (a.rang||9999)-(b.rang||9999);});
-    c.nbEq=jeuNbEq(c);var T=c.nbEq,ch=[];for(var i=0;i<J.length;i+=T)ch.push(J.slice(i,i+T));
-    var eqs=JEU_EQ.slice(0,T).map(function(x){return {nom:x[0],coul:x[1],emb:x[2],m:[],pos:0,mods:[],joker:0};});
-    var tirage=[];ch.forEach(function(pot,k){var ordre=jeuMele(eqs.map(function(_,i){return i;}));
-      /* le dernier chapeau incomplet va d'abord aux équipes les moins nombreuses */
-      if(pot.length<T)ordre.sort(function(a,b){return eqs[a].m.length-eqs[b].m.length;});
-      jeuMele(pot).forEach(function(j,i){eqs[ordre[i]].m.push(j.nom);tirage.push({ch:k,nom:j.nom,eq:ordre[i]});});});
-    if(CO.length)eqs.push({nom:'Maîtres d\'armes',coul:'#b8860b',emb:'🎓',m:CO.slice(),pos:0,mods:[],joker:0,fixe:1});
-    e.special=SP||'';
-    e.joueurs=TOUS;e.equipes=eqs;e.chapeaux=ch.map(function(p){return p.map(function(j){return j.nom;});});e.tirage=tirage;e.phase='equipes';e.anime=1;
-    c.cases=jeuCasesPour(c,TOUS.length);
-    jeuSauver().then(function(){vNoel();});
-  }).catch(function(x){alert(x.message);jeuInscriptionMJ();});
+    var idx={};(r.lignes||[]).forEach(function(l){var v=parseInt(l[7],10);if(!(v>0))return;var k=jeuCle(l[2]);(idx[k]=idx[k]||[]).push({p:jeuCle(l[3]),r:v,lib:(l[3]+' '+l[2]).trim(),club:l[6]});});
+    var CO=jeuCoachs(),R=c.rangs||{};
+    var L=s.inscrits.filter(function(j){return CO.indexOf(j.nom)<0;}).map(function(j){var m=jeuRangTrouve(idx,j.nom);return {nom:j.nom,m:m,r:R[j.nom]!=null?R[j.nom]:(m?m.r:'')};})
+      .sort(function(a,b){return (+a.r||9999)-(+b.r||9999)||jeuLong(a.nom).localeCompare(jeuLong(b.nom));});
+    var nt=L.filter(function(x){return !x.m;}).length;
+    $('modal').innerHTML='<div class="modal"><div class="card" style="max-width:640px"><div class="row sp"><h3 style="margin:0">Classement national senior</h3><button class="btn sm" id="jkX">Annuler</button></div>'
+      +'<div class="mut sm" style="margin:6px 0 10px">Rangs « Clt Senior 26/27 » du fichier résultats du pôle (mis à jour le '+esc(r.maj||'?')+'). Vérifiez, corrigez si besoin, puis lancez le tirage. '+(nt?'<b style="color:#b45309">'+nt+' non trouvé'+(nt>1?'s':'')+'</b> : ils iront dans le dernier chapeau si vous ne mettez pas de rang.':'Tout le monde a été retrouvé.')+'</div>'
+      +'<table class="jrk"><tr><th>Inscrit</th><th>Trouvé dans le classement</th><th>Rang</th></tr>'+L.map(function(x,i){return '<tr'+(x.m?'':' class="nt"')+'><td><b>'+esc(jeuLong(x.nom))+'</b></td><td class="sm">'+(x.m?esc(x.m.lib)+' · n°'+x.m.r:'⚠ non trouvé')+'</td><td><input type="number" min="1" data-r="'+i+'" value="'+esc(x.r)+'"></td></tr>';}).join('')+'</table>'
+      +'<button class="go" id="jkOk" style="margin-top:12px">Valider et tirer au sort les équipes ›</button></div></div>';
+    $('jkX').onclick=function(){$('modal').innerHTML='';};
+    $('jkOk').onclick=function(){var rg={},ov={};[].forEach.call($('modal').querySelectorAll('input[data-r]'),function(x){var y=L[+x.dataset.r],v=parseInt(x.value,10)||null;rg[y.nom]=v;if(v!==(y.m?y.m.r:null))ov[y.nom]=v;});c.rangs=ov;$('modal').innerHTML='';jeuTirer(rg);};
+  }).catch(function(x){$('modal').innerHTML='';alert(x.message);jeuInscriptionMJ();});
+}
+function jeuTirer(rg){
+  var s=JEU.s,e=s.etat,c=e.cfg;
+  var CO=jeuCoachs(),SP=jeuSpecial(),TOUS=s.inscrits.map(function(j){return {nom:j.nom,av:j.av,surnom:j.surnom,rang:rg[j.nom]||null};});
+  /* tri par rang ; les non classés sont mélangés à la fin */
+  var J=jeuMele(TOUS.filter(function(j){return CO.indexOf(j.nom)<0;})).sort(function(a,b){return (a.rang||9999)-(b.rang||9999);});
+  c.nbEq=jeuNbEq(c);var T=c.nbEq,ch=[];for(var i=0;i<J.length;i+=T)ch.push(J.slice(i,i+T));
+  var eqs=JEU_EQ.slice(0,T).map(function(x){return {nom:x[0],coul:x[1],emb:x[2],m:[],pos:0,mods:[],joker:0};});
+  var tirage=[];ch.forEach(function(pot,k){var ordre=jeuMele(eqs.map(function(_,i){return i;}));
+    /* le dernier chapeau incomplet va d'abord aux équipes les moins nombreuses */
+    if(pot.length<T)ordre.sort(function(a,b){return eqs[a].m.length-eqs[b].m.length;});
+    jeuMele(pot).forEach(function(j,i){eqs[ordre[i]].m.push(j.nom);tirage.push({ch:k,nom:j.nom,eq:ordre[i]});});});
+  if(CO.length)eqs.push({nom:'Maîtres d\'armes',coul:'#b8860b',emb:'🎓',m:CO.slice(),pos:0,mods:[],joker:0,fixe:1});
+  e.special=SP||'';
+  e.joueurs=TOUS;e.equipes=eqs;e.chapeaux=ch.map(function(p){return p.map(function(j){return j.nom;});});e.tirage=tirage;e.phase='equipes';e.anime=1;
+  c.cases=jeuCasesPour(c,TOUS.length);
+  jeuSauver().then(function(){vNoel();});
 }
 function jeuEquipesHtml(vides){var e=jeuE();return '<div class="jeqs">'+e.equipes.map(function(q,i){return '<div class="jeq" style="--c:'+q.coul+'"><div class="jeqh"><span class="jemb">'+q.emb+'</span><b>'+esc(q.nom)+'</b></div><div class="jeqm" id="jq'+i+'">'+(vides?'':q.m.map(function(n){return jeuMembre(n);}).join(''))+'</div></div>';}).join('')+'</div>';}
-function jeuMembre(n){var j=jeuJ(n);return '<div class="jmb">'+jeuAvH(n)+'<span>'+esc(j.surnom||jeuCourt(n))+(j.rang?' <small>n°'+j.rang+'</small>':'')+'</span></div>';}
+function jeuMembre(n){var j=jeuJ(n);return '<div class="jmb">'+jeuAvH(n)+'<span>'+esc(jeuLong(n))+(j.rang||j.surnom?' <small>'+(j.rang?'n°'+j.rang:'')+(j.surnom?(j.rang?' · ':'')+'« '+esc(j.surnom)+' »':'')+'</small>':'')+'</span></div>';}
 function jeuEquipesMJ(){
   var e=jeuE();
   var h='<div class="jh2">Les équipes <span class="mut" style="font-size:.6em">tirage par chapeaux d\'après le classement national senior</span></div><div id="jpots" class="jpots"></div>'+jeuEquipesHtml(e.anime)
@@ -204,7 +236,7 @@ function jeuEquipesMJ(){
 }
 async function jeuTirageAnim(){
   var e=jeuE(),T=e.tirage,P=$('jpots');JEU.anim=true;var vite=false;
-  P.innerHTML=e.chapeaux.map(function(p,k){return '<div class="jpot" id="jpo'+k+'"><div class="jpoh">Chapeau '+(k+1)+'</div>'+p.map(function(n){return '<div class="jpn" data-n="'+esc(n)+'">'+jeuAvH(n,'','#64748b')+' '+esc(jeuCourt(n))+'</div>';}).join('')+'</div>';}).join('')+'<button class="btn sm" id="jVite">Passer l\'animation</button>';
+  P.innerHTML=e.chapeaux.map(function(p,k){return '<div class="jpot" id="jpo'+k+'"><div class="jpoh">Chapeau '+(k+1)+'</div>'+p.map(function(n){var j=jeuJ(n);return '<div class="jpn" data-n="'+esc(n)+'">'+jeuAvH(n,'','#64748b')+' '+esc(jeuLong(n))+(j.rang?' <small>n°'+j.rang+'</small>':'')+'</div>';}).join('')+'</div>';}).join('')+'<button class="btn sm" id="jVite">Passer l\'animation</button>';
   $('jVite').onclick=function(){vite=true;};
   jSon('jingle');jDire('Tirage au sort des équipes, par chapeaux.');await jAttendre(1800);
   for(var i=0;i<T.length;i++){if(VIEW!=='noel')break;var t=T[i],pot=$('jpo'+t.ch);[].forEach.call(document.querySelectorAll('.jpot'),function(x){x.classList.toggle('on',x===pot);});
@@ -224,7 +256,7 @@ function jeuNomsEq(){var e=jeuE();
 
 /* ---------- 3. règles (diapositives lues à voix haute) ---------- */
 function jeuSlides(){var e=jeuE(),c=e.cfg,T=e.equipes.length,b=jeuBouts(e),co=e.equipes.filter(function(q){return q.fixe;})[0],S=[
-    ['🎄','Bienvenue au grand jeu de l\'oie de Noël !','Je suis Riposte, le lutin arbitre ! '+T+' équipes, '+c.tours+' tours, et un sapin de '+c.cases+' cases à grimper. La première équipe qui atteint l\'étoile ⭐ tout en haut gagne. Sinon, après le '+c.tours+'<sup>e</sup> tour, c\'est l\'équipe la plus haute.'],
+    ['🎄','Bienvenue au grand jeu de l\'oie de Noël !','Cot cot ! Je suis Cocotte, la poule de Noël — oui, une poule, comme en compétition ! '+T+' équipes, '+c.tours+' tours, et un sapin de '+c.cases+' cases à grimper. La première équipe qui atteint l\'étoile ⭐ tout en haut gagne. Sinon, après le '+c.tours+'<sup>e</sup> tour, c\'est l\'équipe la plus haute.'],
     ['🤺','Chaque tour : des matchs en 5 touches','Sur les '+c.pistes+' pistes en même temps, environ '+c.minutes+' minutes. Chaque équipe tire '+b+' matchs, contre des équipes différentes. Votre piste et votre adversaire s\'affichent ici et sur votre téléphone. Le repos tourne à chaque tour.'],
     ['➕','Vos touches font monter votre équipe','On additionne toutes les touches mises par les tireurs de l\'équipe pendant le tour. Puis on lance le dé 🎲 : touches + dé = le nombre de cases à monter.'],
     ['📱','Saisissez votre score','À la fin de votre match, entrez le score dans l\'appli. Le maître du jeu contrôle tout à l\'écran avant de faire avancer les pions.'],
@@ -234,37 +266,47 @@ function jeuSlides(){var e=jeuE(),c=e.cfg,T=e.equipes.length,b=jeuBouts(e),co=e.
     ['🎁','Les cartes','🎁 Carte chance : on avance, on recule, on échange sa place, on rejoue… ⚡ Carte piste : une règle spéciale pour vos matchs du tour suivant : départ à 2-0, départ à 0-2, pas de coup lancé, touche pied derrière la ligne de fond comptée double…'],
     ['🧊','Vestiaire, kiné et Père Noël','🧊 Vestiaire : vos touches comptent moitié au tour suivant. 🩹 Pause kiné : pas de dé au tour suivant. 🎅 Père Noël : un dé en cadeau, tout de suite.'],
     ['⚔️','L\'embuscade','Si votre pion s\'arrête sur la case d\'une autre équipe : duel d\'une touche entre les deux capitaines ! Le gagnant monte de 5 cases, le perdant descend de 5.']];
-  if(co)S.push(['🎓','L\'équipe des coachs','Les maîtres d\'armes jouent ensemble : '+co.m.map(function(n){return jeuCourt(n);}).join(', ')+'. Ils tirent contre vous comme une équipe normale. Pas de cadeau !']);
+  if(co)S.push(['🎓','L\'équipe des coachs','Les maîtres d\'armes jouent ensemble : '+co.m.map(function(n){return jeuLong(n);}).join(', ')+'. Ils tirent contre vous comme une équipe normale. Pas de cadeau !']);
   if(e.special)S.push(['⭐','Règles particulières contre '+jeuCourt(e.special),jeuCourt(e.special)+' n\'est pas escrimeur : il part à <b>3-0</b> dans tous ses matchs. Et chaque touche <b>non valable</b> de son adversaire compte <b>−1</b> pour l\'adversaire. Soyez précis !']);
   S.push(['🏆','À vous de jouer !','Fair-play, bonne humeur et joyeux Noël. En garde !']);
   return S;}
+/* Écran des règles façon jeu vidéo rétro : Cocotte, la poule de Noël (dessin original en pixels),
+   fenêtre de dialogue bleue à bord blanc, texte qui s'écrit lettre par lettre, menu des chapitres avec curseur ► */
 function jeuRegles(){
   var S=jeuSlides(),i=Math.max(0,Math.min(S.length-1,JEU.slide)),x=S[i],e=jeuE();
-  $('jcorps').innerHTML='<div class="jsl2"><div class="jsl2l">'+jeuLutin()+'</div><div class="jbulle"><div class="jsli">'+x[0]+'</div><div class="jslt">'+x[1]+'</div><div class="jslx">'+x[2]+'</div><div class="jsld">'+S.map(function(_,k){return '<i'+(k===i?' class="on"':'')+'></i>';}).join('')+'</div>'
-    +'<div class="row" style="gap:10px;justify-content:center;margin-top:18px"><button class="btn" id="jsP"'+(i?'':' disabled')+'>‹ Précédent</button><button class="btn" id="jsL">🔈 Lire</button>'+(i<S.length-1?'<button class="go" id="jsN" style="width:auto">Suivant ›</button>':'<button class="go" id="jsGo" style="width:auto">'+(e.phaseAv==='jeu'?'Reprendre la partie ›':'Commencer la partie ›')+'</button>')+'</div></div></div>';
+  $('jcorps').innerHTML='<div class="jrpgsc"><div class="jrpgtop"><div class="jrpgpou">'+jeuPoule()+'<div class="jrpgsol"></div></div>'
+    +'<div class="jrpgw jrpgmenu"><div class="jrpgmt">RÈGLES</div>'+S.map(function(y,k){return '<div class="jrpgmi'+(k===i?' on':k<i?' vu':'')+'" data-k="'+k+'">'+(k===i?'<i>►</i>':'<i></i>')+esc(y[1].replace(/<[^>]+>/g,''))+'</div>';}).join('')+'</div></div>'
+    +'<div class="jrpgw jrpgdlg"><div class="jrpgnom">COCOTTE</div><div class="jrpgpor">'+jeuPoule('mini')+'</div><div class="jrpgtx"><div class="jrpgti">'+x[0]+' '+x[1]+'</div><div class="jrpgcorps" id="jrTx"></div></div><div class="jrpgsuite" id="jrSu">▼</div></div>'
+    +'<div class="jrpgbt"><button class="jrpgb" id="jsP"'+(i?'':' disabled')+'>◄ Précédent</button><button class="jrpgb" id="jsL">♪ Lire</button>'+(i<S.length-1?'<button class="jrpgb ok" id="jsN">Suivant ►</button>':'<button class="jrpgb ok" id="jsGo">'+(e.phaseAv==='jeu'?'Reprendre la partie ►':'Commencer la partie ►')+'</button>')+'<span class="jrpgaide">Espace / → : suite · ← : retour</span></div></div>';
+  var fini=jeuTape($('jrTx'),x[2],function(){var su=$('jrSu');if(su)su.classList.add('on');});
   function lire(){var y=jeuSlides()[JEU.slide];jDire(y[1]+'. '+y[2].replace(/<[^>]+>/g,''));}
-  $('jsL').onclick=lire;if($('jsP'))$('jsP').onclick=function(){JEU.slide=i-1;jeuRegles();lire();};if($('jsN'))$('jsN').onclick=function(){JEU.slide=i+1;jeuRegles();lire();};
-  if($('jsGo'))$('jsGo').onclick=function(){if(e.phaseAv==='jeu'){e.phase='jeu';delete e.phaseAv;jeuSauver();vNoel();return;}jeuDemarrer();};
+  function aller(k){if(k<0||k>=S.length)return;JEU.slide=k;jeuRegles();lire();}
+  function suite(){if(!fini())return;if(i<S.length-1)aller(i+1);}
+  $('jsL').onclick=lire;$('jsP').onclick=function(){aller(i-1);};if($('jsN'))$('jsN').onclick=function(){aller(i+1);};
+  $('jcorps').querySelector('.jrpgdlg').onclick=suite;
+  [].forEach.call(document.querySelectorAll('.jrpgmi'),function(m){m.onclick=function(){aller(+m.dataset.k);};});
+  if($('jsGo'))$('jsGo').onclick=function(){document.onkeydown=null;if(e.phaseAv==='jeu'){e.phase='jeu';delete e.phaseAv;jeuSauver();vNoel();return;}jeuDemarrer();};
+  document.onkeydown=function(ev){if(jeuE().phase!=='regles'||$('modal').innerHTML){return;}if(ev.key===' '||ev.key==='Enter'||ev.key==='ArrowRight'){ev.preventDefault();suite();}else if(ev.key==='ArrowLeft'){ev.preventDefault();aller(i-1);}};
   if(i===0&&!JEU.lu){JEU.lu=1;setTimeout(lire,300);}
 }
-/* Riposte, le lutin arbitre (dessin original) : bouche animée pendant qu'il parle */
-function jeuLutin(cl){return '<svg class="jlutin '+(cl||'')+'" viewBox="0 0 220 300" aria-hidden="true">'
-  +'<path d="M58 300 Q60 212 110 206 Q160 212 162 300 Z" fill="#1f8a4c"/><path d="M58 300 Q60 212 110 206 Q160 212 162 300" fill="none" stroke="#14532d" stroke-width="3"/>'
-  +'<path d="M72 216 L86 236 L98 216 L110 236 L122 216 L134 236 L148 216 Q110 198 72 216 Z" fill="#c4122f"/>'
-  +'<rect x="62" y="262" width="96" height="13" fill="#3f2a14"/><rect x="99" y="259" width="22" height="19" rx="3" fill="#fde68a" stroke="#ca8a04" stroke-width="2"/>'
-  +'<g class="jbras"><path d="M150 228 Q184 214 192 184" stroke="#1f8a4c" stroke-width="16" fill="none" stroke-linecap="round"/><circle cx="193" cy="178" r="11" fill="#f9d6b8"/></g>'
-  +'<path d="M70 230 Q52 250 58 276" stroke="#1f8a4c" stroke-width="16" fill="none" stroke-linecap="round"/><circle cx="59" cy="280" r="10" fill="#f9d6b8"/>'
-  +'<path d="M54 130 L14 102 L58 156 Z" fill="#f6c7a1"/><path d="M166 130 L206 102 L162 156 Z" fill="#f6c7a1"/>'
-  +'<circle cx="110" cy="142" r="60" fill="#f9d6b8"/>'
-  +'<circle cx="78" cy="160" r="11" fill="#f9a8b8" opacity=".75"/><circle cx="142" cy="160" r="11" fill="#f9a8b8" opacity=".75"/>'
-  +'<g class="jyeux"><ellipse cx="88" cy="137" rx="7" ry="9" fill="#1e293b"/><ellipse cx="132" cy="137" rx="7" ry="9" fill="#1e293b"/><circle cx="90" cy="134" r="2.6" fill="#fff"/><circle cx="134" cy="134" r="2.6" fill="#fff"/></g>'
-  +'<path d="M77 121 Q88 114 98 120" stroke="#92400e" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M122 120 Q132 114 143 121" stroke="#92400e" stroke-width="3.5" fill="none" stroke-linecap="round"/>'
-  +'<ellipse cx="110" cy="152" rx="8" ry="6.5" fill="#f0a07f"/>'
-  +'<path class="jbf" d="M93 170 Q110 185 127 170" stroke="#7f1d1d" stroke-width="4.5" fill="none" stroke-linecap="round"/><ellipse class="jbo" cx="110" cy="174" rx="12" ry="9" fill="#7f1d1d"/>'
-  +'<path d="M50 104 Q62 34 118 22 Q172 14 200 62 Q166 46 146 70 Q156 88 172 102 Z" fill="#1f8a4c"/><path d="M84 62 Q118 44 150 50" stroke="#c4122f" stroke-width="7" fill="none" stroke-linecap="round"/>'
-  +'<circle cx="201" cy="66" r="11" fill="#fde047" stroke="#ca8a04" stroke-width="2.5"/>'
-  +'<rect x="42" y="94" width="136" height="22" rx="11" fill="#fff" stroke="#e2e8f0" stroke-width="2"/>'
-  +'</svg>';}
+/* machine à écrire : le texte (avec ses balises) apparaît lettre par lettre ; renvoie une fonction « fini ? » qui termine d'un coup au premier appui */
+function jeuTape(el,html,quand,vit){if(!el)return function(){return true;};el.innerHTML=html;var L=[],w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT),n,T=[];while((n=w.nextNode()))T.push(n);
+  T.forEach(function(t){var f=document.createDocumentFragment();t.nodeValue.split('').forEach(function(ch){var sp=document.createElement('span');sp.className='jtc';sp.textContent=ch;f.appendChild(sp);L.push(sp);});t.parentNode.replaceChild(f,t);});
+  var k=0,id=null,ok=false;function fin(){clearInterval(id);L.forEach(function(sp){sp.className='';});ok=true;if(quand)quand();}
+  var voix=JEU.son&&window.speechSynthesis;
+  id=setInterval(function(){for(var z=0;z<2&&k<L.length;z++){L[k].className='';if(!voix&&k%3===0&&/\S/.test(L[k].textContent))jSon('blip');k++;}if(k>=L.length)fin();},vit||28);
+  return function(){if(ok)return true;fin();return false;};}
+/* Cocotte, la poule de Noël : pixel art original (bonnet, écharpe), bec qui s'ouvre quand elle parle, yeux qui clignent */
+var JEU_POULE={pal:{K:'#1b1530',W:'#ffffff',w:'#cfd6e6',R:'#e0253f',r:'#9b1328',H:'#f4f1ea',Y:'#ffc21a',y:'#e8890c',E:'#1b1530',G:'#1f9a52',g:'#12632f',O:'#f49b1a',P:'#ffb3c1',x:'#7f1d1d'},
+  base:['...........HHH..................','..........HHHHH.................','..........HHHHHKKK..............','...........HHHKRRRKK............','.............KRRRRRRKK..........','............KRRRRRRRRRK.........','...........KRRRRrRRRRRRK........','..........KRRRRRRRRRRRRRK.......','.........KHHHHHHHHHHHHHHHK......','.........KHHHHHHHHHHHHHHHK......','..........KWWWWWWWWWWWWWK.......','.........KWWWWWWWWWWWWWWWK......','.........KWWWWWWWWWW..WWWWK.....','.........KWWWWWWWWWW..WWWW......','.........KWWWWWWWWWWWWWWWW......','.........KWWWWWWWWWPPWWWWW......','.........KWWWWWWWWWWWWWWWRK.....','..KK.....KWWWWWWWWWWWWWWWRRK....','.KWWK...KGGGGGGGGGGGGGGGGGK.....','.KWWWK.KGgGGgGGgGGgGGgGGgGK.....','.KWwWWKWWWWWWGGGWWWWWWWWWWWK....','..KWwWWWWWWWWGGGWWWWWWWWWWWWK...','..KWWwWWWWWWWgGgWwwwwwWWWWWWK...','...KWWWWWWWWWWWWwwwwwwwWWWWWK...','...KWWWWWWWWWWWWWwwwwwwWWWWWK...','....KWWWWWWWWWWWWWWWWWWWWWWK....','.....KKWWWWWWWWWWWWWWWWWWKK.....','.......KKKKKKKKKKKKKKKKKK.......','...........OO.....OO............','..........OOOO...OOOO...........'],
+  ferme:[[26,13,'K'],[27,13,'K'],[28,13,'K'],[26,14,'Y'],[27,14,'Y'],[28,14,'Y'],[29,14,'Y'],[30,14,'K'],[26,15,'y'],[27,15,'y'],[28,15,'K'],[29,15,'K']],
+  ouvert:[[27,12,'K'],[28,12,'K'],[26,13,'Y'],[27,13,'Y'],[28,13,'Y'],[29,13,'K'],[26,14,'x'],[27,14,'x'],[28,14,'K'],[26,15,'y'],[27,15,'y'],[28,15,'y'],[29,15,'K']],
+  yeux:[[20,12,'E'],[21,12,'E'],[20,13,'E'],[21,13,'E']]};
+function jeuPoule(cl){var P=JEU_POULE,h='';
+  function px(L){var o='';L.forEach(function(p){o+='<rect x="'+p[0]+'" y="'+p[1]+'" width="1" height="1" fill="'+P.pal[p[2]]+'"/>';});return o;}
+  P.base.forEach(function(r,y){var x=0;while(x<r.length){var c=r[x],n=1;while(x+n<r.length&&r[x+n]===c)n++;if(c!=='.')h+='<rect x="'+x+'" y="'+y+'" width="'+n+'" height="1" fill="'+P.pal[c]+'"/>';x+=n;}});
+  return '<svg class="jpoule '+(cl||'')+'" viewBox="0 0 32 30" shape-rendering="crispEdges" aria-hidden="true">'+h
+    +'<g class="jyeux">'+px(P.yeux)+'<rect x="20" y="12" width=".5" height=".5" fill="#fff"/></g><g class="jbf">'+px(P.ferme)+'</g><g class="jbo">'+px(P.ouvert)+'</g></svg>';}
 /* ---------- 4. la partie ---------- */
 function jeuBouts(e){var T=e.equipes.length,A=e.absents||[],min=Math.min.apply(null,e.equipes.map(function(q){return q.m.filter(function(n){return A.indexOf(n)<0;}).length;}));var b=Math.min(min,Math.floor(2*e.cfg.pistes/T));if(T*b%2)b--;return Math.max(1,b);}
 function jeuPlateau(N){
@@ -412,7 +454,7 @@ async function jeuLanceDe(lib){var v=jeuRnd(6)+1;jOv('<div class="jovt">'+lib+'<
   await jAttendre(1900);var x=$('jdv');if(x)x.textContent=v;return v;}
 function jeuCarte(type,qi){var e=jeuE(),pi=e.pioche[type];if(!pi.length)pi=e.pioche[type]=jeuMele((type==='chance'?JEU_CHANCE:JEU_PISTE).map(function(_,i){return i;}));return (type==='chance'?JEU_CHANCE:JEU_PISTE)[pi.shift()];}
 async function jeuMontreCarte(type,c,q){jSon('carte');jOv('<div class="jcarte '+type+'"><div class="jcin"><div class="jcd">'+(type==='chance'?'🎁':'⚡')+'</div><div class="jcf"><div class="jck">'+(type==='chance'?'Carte chance':'Carte piste')+'</div><div class="jctx">'+esc(c.t).replace(/(\d)-(\d)/g,'$1&#8209;$2')+'</div><div class="jcq" style="color:'+q.coul+'">'+q.emb+' '+esc(q.nom)+'</div></div></div></div>');await jAttendre(60);var x=document.querySelector('.jcarte');if(x)x.classList.add('tourne');jDire(c.t);await jAttendre(3600);}
-async function jeuAnnonce(html,ms,dire){jOv('<div class="jann">'+jeuLutin('pt')+'<div class="jbul2">'+html+'</div></div>');if(dire)jDire(dire);await jAttendre(ms||2200);}
+async function jeuAnnonce(html,ms,dire){jOv('<div class="jann"><div class="jrpgpor">'+jeuPoule('mini')+'</div><div class="jbul2"><div class="jrpgnom">COCOTTE</div>'+html+'</div></div>','rpg');if(dire)jDire(dire);await jAttendre(ms||2200);}
 function jeuPen(q){if(q.joker){q.joker=0;return true;}return false;}
 async function jeuDeplacements(){
   if(JEU.anim)return;var e=jeuE(),t=e.tour,N=e.cfg.cases,P=e.plateau,R=jeuTotaux(e);JEU.anim=true;

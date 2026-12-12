@@ -207,6 +207,52 @@ body.jecran #app{max-width:none;padding:10px 16px}
 .jspe{grid-column:1/-1;font-size:12px;font-weight:700;color:#92400e;background:#fef3c7;border-radius:8px;padding:4px 8px}
 .jmod2.spe{background:#fef3c7;color:#92400e}
 @media(max-width:700px){.jsl2{grid-template-columns:1fr;gap:0}.jsl2l{width:150px;margin:0 auto -10px}.jbulle{margin-bottom:0}.jbulle:before{left:50%;top:-28px;bottom:auto;border:16px solid transparent;border-bottom:28px solid #fff;border-top:0;margin-left:-16px}.jann .jlutin{width:80px}}
+
+/* ===== v3 : écran rétro « jeu vidéo » avec Cocotte, la poule de Noël ===== */
+@font-face{font-family:'PS2P';src:url(fonts/press-start-2p-latin-400-normal.woff2) format('woff2');font-display:swap}
+@font-face{font-family:'Pixelify';src:url(fonts/pixelify-sans-latin-400-normal.woff2) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'Pixelify';src:url(fonts/pixelify-sans-latin-700-normal.woff2) format('woff2');font-weight:700;font-display:swap}
+.jrpgw{position:relative;background:linear-gradient(180deg,#3a52d8 0%,#1d2a9e 45%,#0c1360 100%);border:4px solid #fff;border-radius:10px;box-shadow:0 0 0 4px #10123a,inset 0 0 0 2px #0c1360,0 18px 40px rgba(0,0,0,.55);color:#fff;font-family:'Pixelify',monospace;text-shadow:2px 2px 0 #050826;image-rendering:pixelated}
+.jrpgsc{max-width:1240px;margin:6px auto 0;display:flex;flex-direction:column;gap:22px}
+.jrpgtop{display:grid;grid-template-columns:1fr minmax(280px,380px);gap:26px;align-items:end}
+.jrpgpou{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;min-height:300px}
+.jpoule{display:block;image-rendering:pixelated}
+.jrpgpou .jpoule{width:min(330px,34vh);height:auto;animation:sautille 1s steps(2) infinite;filter:drop-shadow(6px 6px 0 rgba(0,0,0,.35))}
+@keyframes sautille{50%{transform:translateY(-6px)}}
+.jrpgsol{width:min(300px,30vh);height:16px;margin-top:-4px;background:repeating-linear-gradient(90deg,#fff 0 12px,#dbe7ff 12px 24px);box-shadow:0 4px 0 #9fb4e6,0 8px 0 #10123a;border-radius:2px}
+.jpoule .jbo{display:none}.jpoule.parle .jbo{display:inline;animation:becc .18s steps(1) infinite}.jpoule.parle .jbf{animation:becf .18s steps(1) infinite}
+@keyframes becc{50%{opacity:0}}@keyframes becf{0%{opacity:0}50%{opacity:1}}
+.jpoule .jyeux{animation:cligne2 4s steps(1) infinite}@keyframes cligne2{0%,95%{opacity:1}96%,99%{opacity:0}}
+.jrpgmenu{padding:16px 18px 14px;font-size:19px;line-height:1.25;max-height:46vh;overflow:auto}
+.jrpgmt{font-family:'PS2P',monospace;font-size:13px;color:#ffd84a;margin-bottom:10px;letter-spacing:1px}
+.jrpgmi{display:flex;gap:6px;padding:3px 0;cursor:pointer;color:#c7d2fe}.jrpgmi i{width:18px;flex:0 0 18px;font-style:normal;color:#fff;animation:curs .6s steps(2) infinite}
+.jrpgmi.on{color:#fff}.jrpgmi.vu{color:#8ea2e8}@keyframes curs{50%{transform:translateX(4px)}}
+.jrpgdlg{display:grid;grid-template-columns:auto 1fr;gap:20px;padding:26px 30px 30px;min-height:210px;cursor:pointer}
+.jrpgnom{position:absolute;left:18px;top:-20px;font-family:'PS2P',monospace;font-size:13px;background:#0c1360;border:3px solid #fff;border-radius:6px;padding:6px 10px;color:#ffd84a;letter-spacing:1px}
+.jrpgpor{width:124px;height:124px;border:3px solid #fff;border-radius:6px;background:linear-gradient(#5a7bea,#22309e);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.jrpgpor .jpoule{width:150px;margin:8px 0 0 -14px}
+.jrpgti{font-family:'PS2P',monospace;font-size:20px;line-height:1.5;color:#ffd84a;margin-bottom:14px}
+.jrpgcorps{font-size:28px;line-height:1.45}.jrpgcorps b{color:#ffd84a}
+.jtc{visibility:hidden}
+.jrpgsuite{position:absolute;right:18px;bottom:8px;font-size:22px;opacity:0}.jrpgsuite.on{opacity:1;animation:curs2 .7s steps(2) infinite}@keyframes curs2{50%{transform:translateY(4px)}}
+.jrpgbt{display:flex;gap:12px;justify-content:center;align-items:center;flex-wrap:wrap}
+.jrpgb{font-family:'PS2P',monospace;font-size:12px;color:#fff;background:#1d2a9e;border:3px solid #fff;border-radius:6px;padding:10px 14px;cursor:pointer;box-shadow:0 0 0 3px #10123a;text-shadow:2px 2px 0 #050826}
+.jrpgb.ok{background:#b3122c}.jrpgb:disabled{opacity:.35;cursor:default}.jrpgb:not(:disabled):hover{filter:brightness(1.2)}
+.jrpgaide{font-family:'Pixelify',monospace;color:#94a3b8;font-size:15px}
+/* annonces pendant la partie : même fenêtre rétro */
+.jov.rpg{background:rgba(5,8,38,.45)}
+.jov.rpg .jovc{background:linear-gradient(180deg,#3a52d8 0%,#1d2a9e 45%,#0c1360 100%);border:4px solid #fff;border-radius:10px;box-shadow:0 0 0 4px #10123a,0 24px 60px rgba(0,0,0,.6);color:#fff;font-family:'Pixelify',monospace;text-shadow:2px 2px 0 #050826;max-width:760px;font-size:26px;overflow:visible;animation:pop .25s steps(3)}
+.jov.rpg .jovt{font-family:'PS2P',monospace;font-size:22px;line-height:1.5;color:#ffd84a;font-weight:400}
+.jov.rpg .jbig{font-family:'PS2P',monospace;font-size:30px;font-weight:400;margin-top:10px}
+.jov.rpg .jeqan{border-top-width:8px}.jov.rpg .jeqan b{font-size:30px}
+.jann{display:flex;align-items:center;gap:22px;text-align:left}.jann .jrpgpor{flex:0 0 auto}.jbul2{flex:1;text-align:center;position:relative;padding-top:8px}
+.jann .jrpgnom{position:static;display:inline-block;margin-bottom:10px;font-size:11px}
+/* équipe des coachs, classement */
+.jcoa{display:flex;flex-direction:column;gap:6px;margin:10px 0}
+.jcoal{display:flex;align-items:center;gap:10px;padding:6px 10px;border-radius:10px;background:#f1f5f9;cursor:pointer}.jcoal.on{background:#fdf3d7}
+.jcoal input{width:22px;height:22px;margin:0;accent-color:#b8860b}.jstar{color:#fbbf24;font-size:.85em;margin-left:6px}
+.jrk{width:100%;border-collapse:collapse;font-size:15px}.jrk th{text-align:left;font-size:12px;color:#64748b;padding:4px}.jrk td{padding:4px;border-top:1px solid #e2e8f0}.jrk input{width:80px}.jrk tr.nt td{background:#fff7ed}
+@media(max-width:800px){.jrpgtop{grid-template-columns:1fr}.jrpgmenu{display:none}.jrpgdlg{grid-template-columns:1fr}.jrpgpor{display:none}.jrpgcorps{font-size:20px}.jrpgti{font-size:14px}}
 </style>
 </head>
 <body>
