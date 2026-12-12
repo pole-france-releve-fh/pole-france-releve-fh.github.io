@@ -7,7 +7,11 @@
 var JEU={s:null,poll:null,ecran:false,anim:false,son:true,vue:null,slide:0,chrono:null,saisie:{}};
 var JEU_AV=['🎅','🤶','🧝','🧝‍♀️','⛄','🦌','🐻‍❄️','🐧','🦊','🐺','🦁','🐯','🐼','🐨','🦉','🦅','🐉','🦄','🥷','🦸','🧙','🤖','👽','👻','🦈','🐊','🦖','🐝','🐸','🐵','🦩','🐳','🍪','🎁','🔔','🧦'];
 var JEU_EQ=[['Rennes Riposteurs','#c4122f','🦌'],['Lutins de la Flèche','#1f8a4c','🧝'],['Bonshommes en Garde','#1f6fd1','⛄'],['Étoiles du Contre','#d99a00','⭐'],['Pères Noël Parade','#7a3fc4','🎅'],['Sapins Fendeurs','#0f766e','🎄'],['Ours Polaires','#475569','🐻‍❄️'],['Pingouins Patineurs','#ea580c','🐧']];
-var JEU_CASES={n:{i:'',l:'Case'},chance:{i:'🎁',l:'Carte chance',c:'#fde68a'},piste:{i:'⚡',l:'Carte piste',c:'#bfdbfe'},echelle:{i:'🪜',l:'Échelle',c:'#bbf7d0'},tobog:{i:'🛷',l:'Toboggan',c:'#c7d2fe'},jaune:{i:'🟨',l:'Carton jaune',c:'#fef08a'},rouge:{i:'🟥',l:'Carton rouge',c:'#fecaca'},noir:{i:'⬛',l:'Carton noir',c:'#a1a1aa'},pass:{i:'❓',l:'Passerelle cachée',c:'#e9d5ff'},vest:{i:'🧊',l:'Vestiaire',c:'#cffafe'},kine:{i:'🩹',l:'Pause kiné',c:'#fbcfe8'},pere:{i:'🎅',l:'Père Noël',c:'#fee2e2'},dep:{i:'🏁',l:'Départ',c:'#e2e8f0'},arr:{i:'⭐',l:'Arrivée',c:'#fde68a'}};
+var JEU_CASES={n:{i:'',l:'Case'},chance:{i:'🎁',l:'Cadeau mystère',c:'#ffe08a'},piste:{i:'🌀',l:'Sortilège du Fouettard',c:'#dccbff'},echelle:{i:'🪜',l:'Guirlande-liane',c:'#c4f1d0'},tobog:{i:'🛷',l:'Glissade du Fouettard',c:'#c9d6ff'},jaune:{i:'🪨',l:'Petit sac de charbon',c:'#ece6f0',k:'S'},rouge:{i:'🪨',l:'Sac de charbon',c:'#d2c6dc',k:'M'},noir:{i:'🪨',l:'Énorme sac de charbon',c:'#a596b2',k:'XL'},pass:{i:'🧱',l:'Cheminée secrète',c:'#ffd6c4'},vest:{i:'🧊',l:'Prison de glace',c:'#d2f4ff'},kine:{i:'🩹',l:'Infirmerie des lutins',c:'#ffd9ea'},pere:{i:'🎅',l:'Renfort du Père Noël',c:'#ffe3e3'},dep:{i:'🏁',l:'Départ',c:'#fff'},arr:{i:'',l:'La cage de Cocote',c:'#ffd66b'}};
+/* Cocote (la « poule de Noël ») : illustration découpée en morceaux (corps, bras à l'épée, tête) pour l'animer ; coordonnées dans une image de 750 × 1000 */
+var COC={tete:[277,0,172,164],bras:[127,162,189,838],pt:[393.75,162.5],pb:[287.5,181.25],bo:[395,133.5],ye:[[377,100.5],[415.5,105]]};
+/* le Père Fouettard nargue les équipes après chaque tour ({e} = équipe de tête) */
+var JEU_FOU=['Niark niark ! Les {e} se croient près du sommet ? Mes sacs de charbon les attendent !','Cocote est à moi ! Les {e} peuvent toujours grimper, ha ha !','Encore un tour de perdu… pour vous ! Les {e}, je vous ai à l\'œil.','Grrr… les {e} montent trop vite. Il me faut plus de glissades !','Vous n\'atteindrez jamais ma cage. Jamais ! Même pas vous, les {e}.','Ho ho… non, pas « ho ho ho » : NIARK NIARK ! Courage, les {e}… vous en aurez besoin.'];
 var JEU_PEN={jaune:3,rouge:8,noir:15};
 /* équipe des coachs : toujours ensemble. n = nom dans l'onglet Accès (pour saisir son score sur son téléphone), l = nom affiché.
    Règle spéciale (départ 3-0, non valable adverse = −1 pour l'adversaire) : Mathieu Luis seulement. */
@@ -75,8 +79,12 @@ function jSon(type){if(!JEU.son)return;try{var A=JSND=JSND||new (window.AudioCon
   else if(type==='blip')bip(980,.035,'square',.035);
   else if(type==='jingle'){var n=[659,659,659,0,659,659,659,0,659,784,523,587,659];n.forEach(function(f,i){if(f)bip(f,.2,'triangle',.16,null,i*.16);});}
 }catch(e){}}
-function jParle(on){[].forEach.call(document.querySelectorAll('.jpoule'),function(x){x.classList.toggle('parle',on);});}
-function jDire(txt){if(!JEU.son||!window.speechSynthesis)return;try{var u=new SpeechSynthesisUtterance(String(txt).replace(/[^\wÀ-ÿ'’,.!?:;\- ]/g,' '));u.lang='fr-FR';u.rate=1.02;u.onstart=function(){jParle(true);};u.onend=u.onerror=function(){jParle(false);};var v=speechSynthesis.getVoices().filter(function(x){return /^fr/i.test(x.lang);})[0];if(v)u.voice=v;speechSynthesis.cancel();speechSynthesis.speak(u);}catch(e){}}
+function jParle(on,qui){[].forEach.call(document.querySelectorAll(qui==='fou'?'.jfou':'.jcoc,.jpose'),function(x){x.classList.toggle('parle',on);});if(!on)[].forEach.call(document.querySelectorAll('.jfou,.jcoc,.jpose'),function(x){x.classList.remove('parle');});}
+/* voix : Cocote aiguë, le Fouettard grave ; renvoie une promesse tenue quand la phrase est dite (ou au bout d'un temps estimé) */
+function jDire(txt,qui){qui=String(qui||'').split(':')[0];var T=String(txt).replace(/<[^>]+>/g,''),est=900+T.length*62;
+  return new Promise(function(ok){var fini=false,f=function(){if(fini)return;fini=true;jParle(false,qui);ok();};
+    if(!JEU.son||!window.speechSynthesis){jParle(true,qui);setTimeout(f,Math.min(est,6000));return;}
+    try{var u=new SpeechSynthesisUtterance(T.replace(/[^\wÀ-ÿ'’,.!?:;\- ]/g,' '));u.lang='fr-FR';u.rate=qui==='fou'?.92:1.04;u.pitch=qui==='fou'?.45:qui==='coc'?1.45:1;u.onstart=function(){jParle(true,qui);};u.onend=u.onerror=f;var v=speechSynthesis.getVoices().filter(function(x){return /^fr/i.test(x.lang);})[0];if(v)u.voice=v;speechSynthesis.cancel();speechSynthesis.speak(u);setTimeout(f,est+4000);}catch(e){f();}});}
 function jAttendre(ms){return new Promise(function(ok){setTimeout(ok,ms);});}
 
 /* ---------- vue ---------- */
@@ -86,7 +94,7 @@ function vNoel(){
   var e=jeuE(),ph=e?e.phase:'inscription';
   document.body.classList.toggle('jecran',JEU.ecran);
   var h='<div class="jeu'+(JEU.ecran?' big':'')+'">';
-  h+='<div class="jtop"><div class="jtit">🎄 Le grand jeu de l\'oie de Noël <span>du Pôle France Relève</span></div>';
+  h+='<div class="jtop"><div class="jtit">Sauvez Cocote ! <span>Le jeu de l\'oie de Noël du Pôle France Relève</span></div>';
   if(jeuMJ())h+='<div class="jbt"><button class="btn sm" id="jSon" title="Son">'+(JEU.son?'🔊':'🔇')+'</button><button class="btn sm" id="jEcr">'+(JEU.ecran?'Quitter le grand écran':'⛶ Grand écran')+'</button>'+(ph!=='inscription'?'<button class="btn sm" id="jMenu">⋯</button>':'')+'</div>';
   h+='</div><div id="jcorps"></div></div><div id="jov" class="jov hide"></div>';
   $('app').innerHTML=h;
@@ -115,13 +123,14 @@ function jeuPoll(){
 function jeuMenuMJ(){
   var e=jeuE();
   $('modal').innerHTML='<div class="modal"><div class="card" style="max-width:420px"><div class="row sp"><h3 style="margin:0">Maître du jeu</h3><button class="btn sm" id="jmX">Fermer</button></div><div class="col" style="gap:8px;margin-top:10px">'
-   +(e.phase==='jeu'?'<button class="btn" data-a="regles">Revoir les règles</button><button class="btn" data-a="absent">Absent / blessé…</button><button class="btn" data-a="pos">Corriger la position d\'une équipe…</button><button class="btn" data-a="fin">Terminer la partie maintenant</button>':'')
+   +(e.phase==='jeu'||e.phase==='regles'?'<button class="btn" data-a="intro">Rejouer l\'intro (enlèvement)</button>':'')+(e.phase==='jeu'?'<button class="btn" data-a="regles">Revoir les règles</button><button class="btn" data-a="absent">Absent / blessé…</button><button class="btn" data-a="pos">Corriger la position d\'une équipe…</button><button class="btn" data-a="fin">Terminer la partie maintenant</button>':'')
    +(e.phase==='regles'||e.phase==='jeu'?'<button class="btn" data-a="equipes">Revenir aux équipes</button>':'')
    +(e.phase==='fin'?'<button class="btn" data-a="rejouer">Revenir à la partie</button>':'')
    +'<button class="btn" data-a="raz" style="color:var(--bad)">Tout recommencer (garde les inscriptions)</button></div></div></div>';
   $('jmX').onclick=function(){$('modal').innerHTML='';};
   [].forEach.call($('modal').querySelectorAll('[data-a]'),function(b){b.onclick=function(){var a=b.dataset.a;$('modal').innerHTML='';
-    if(a==='regles'){e.voirRegles=1;JEU.slide=0;e.phaseAv='jeu';e.phase='regles';jeuSauver();vNoel();}
+    if(a==='intro'){jeuIntro();}
+    else if(a==='regles'){e.voirRegles=1;JEU.slide=0;e.phaseAv='jeu';e.phase='regles';jeuSauver();vNoel();}
     else if(a==='equipes'){if(!confirm('Revenir aux équipes ? La partie en cours sera effacée.'))return;e.phase='equipes';delete e.tour;delete e.plateau;e.equipes.forEach(function(q){q.pos=0;q.mods=[];q.joker=0;});e.hist=[];jeuSauver();vNoel();}
     else if(a==='fin'){if(!confirm('Terminer la partie et afficher le podium ?'))return;e.phase='fin';jeuSauver();vNoel();}
     else if(a==='rejouer'){e.phase='jeu';jeuSauver();vNoel();}
@@ -231,7 +240,7 @@ function jeuEquipesMJ(){
   $('jcorps').innerHTML=h;
   $('jRe').onclick=function(){if(confirm('Refaire le tirage au sort des équipes ?'))jeuFormer();};
   $('jEch').onclick=jeuEchange;$('jNoms').onclick=jeuNomsEq;
-  $('jReg').onclick=function(){e.phase='regles';JEU.slide=0;jeuSauver();vNoel();};
+  $('jReg').onclick=function(){jeuIntro().then(function(){e.phase='regles';JEU.slide=0;JEU.lu=0;jeuSauver();vNoel();});};
   if(e.anime)jeuTirageAnim();
 }
 async function jeuTirageAnim(){
@@ -256,57 +265,103 @@ function jeuNomsEq(){var e=jeuE();
 
 /* ---------- 3. règles (diapositives lues à voix haute) ---------- */
 function jeuSlides(){var e=jeuE(),c=e.cfg,T=e.equipes.length,b=jeuBouts(e),co=e.equipes.filter(function(q){return q.fixe;})[0],S=[
-    ['🎄','Bienvenue au grand jeu de l\'oie de Noël !','Cot cot ! Je suis Cocotte, la poule de Noël — oui, une poule, comme en compétition ! '+T+' équipes, '+c.tours+' tours, et un sapin de '+c.cases+' cases à grimper. La première équipe qui atteint l\'étoile ⭐ tout en haut gagne. Sinon, après le '+c.tours+'<sup>e</sup> tour, c\'est l\'équipe la plus haute.'],
-    ['🤺','Chaque tour : des matchs en 5 touches','Sur les '+c.pistes+' pistes en même temps, environ '+c.minutes+' minutes. Chaque équipe tire '+b+' matchs, contre des équipes différentes. Votre piste et votre adversaire s\'affichent ici et sur votre téléphone. Le repos tourne à chaque tour.'],
-    ['➕','Vos touches font monter votre équipe','On additionne toutes les touches mises par les tireurs de l\'équipe pendant le tour. Puis on lance le dé 🎲 : touches + dé = le nombre de cases à monter.'],
-    ['📱','Saisissez votre score','À la fin de votre match, entrez le score dans l\'appli. Le maître du jeu contrôle tout à l\'écran avant de faire avancer les pions.'],
-    ['🪜','Échelles et toboggans','🪜 Une échelle vous fait grimper plus haut. 🛷 Un toboggan vous fait redescendre un peu. Les flèches sur le sapin montrent où ils mènent.'],
-    ['🟨','Les cartons','🟨 Carton jaune : '+JEU_PEN.jaune+' cases en arrière. 🟥 Carton rouge : '+JEU_PEN.rouge+' cases. ⬛ Carton noir : '+JEU_PEN.noir+' cases. Pas de carton dans les premières cases.'],
-    ['❓','Les passerelles cachées','Certaines cases ont l\'air ordinaires… mais cachent une passerelle. Elle se révèle quand une équipe tombe dessus : en avant… ou en arrière !'],
-    ['🎁','Les cartes','🎁 Carte chance : on avance, on recule, on échange sa place, on rejoue… ⚡ Carte piste : une règle spéciale pour vos matchs du tour suivant : départ à 2-0, départ à 0-2, pas de coup lancé, touche pied derrière la ligne de fond comptée double…'],
-    ['🧊','Vestiaire, kiné et Père Noël','🧊 Vestiaire : vos touches comptent moitié au tour suivant. 🩹 Pause kiné : pas de dé au tour suivant. 🎅 Père Noël : un dé en cadeau, tout de suite.'],
-    ['⚔️','L\'embuscade','Si votre pion s\'arrête sur la case d\'une autre équipe : duel d\'une touche entre les deux capitaines ! Le gagnant monte de 5 cases, le perdant descend de 5.']];
-  if(co)S.push(['🎓','L\'équipe des coachs','Les maîtres d\'armes jouent ensemble : '+co.m.map(function(n){return jeuLong(n);}).join(', ')+'. Ils tirent contre vous comme une équipe normale. Pas de cadeau !']);
-  if(e.special)S.push(['⭐','Règles particulières contre '+jeuCourt(e.special),jeuCourt(e.special)+' n\'est pas escrimeur : il part à <b>3-0</b> dans tous ses matchs. Et chaque touche <b>non valable</b> de son adversaire compte <b>−1</b> pour l\'adversaire. Soyez précis !']);
-  S.push(['🏆','À vous de jouer !','Fair-play, bonne humeur et joyeux Noël. En garde !']);
+    ['Au secours !','Le Père Fouettard m\'a enfermée tout en haut du sapin, case '+c.cases+'. '+T+' équipes, '+c.tours+' tours : la première équipe qui arrive jusqu\'à ma cage me délivre et gagne. Sinon, après le '+c.tours+'<sup>e</sup> tour, c\'est l\'équipe la plus haute.','larmes'],
+    ['Des matchs en 5 touches','À chaque tour, tout le monde tire en même temps sur les '+c.pistes+' pistes, environ '+c.minutes+' minutes. Chaque équipe tire '+b+' matchs contre des équipes différentes. Votre piste et votre adversaire s\'affichent ici et sur votre téléphone.'],
+    ['Vos touches vous font grimper','On additionne toutes les touches mises par votre équipe pendant le tour. Puis on lance le dé : touches + dé = le nombre de cases à monter vers moi.'],
+    ['Saisissez votre score','À la fin de votre match, entrez le score dans l\'appli. Le maître du jeu vérifie tout à l\'écran avant de faire avancer les pions.'],
+    ['Guirlandes et glissades','🪜 Une guirlande-liane vous fait grimper d\'un coup. 🛷 Une glissade du Fouettard vous fait redescendre. Les flèches sur le sapin montrent où elles mènent.','surprise'],
+    ['Les sacs de charbon','Le Fouettard a semé ses sacs de charbon : petit sac (S) '+JEU_PEN.jaune+' cases en arrière, sac (M) '+JEU_PEN.rouge+' cases, énorme sac (XL) '+JEU_PEN.noir+' cases. Il n\'y en a pas dans les premières cases.','colere'],
+    ['Les cheminées secrètes','Certaines cases ont l\'air ordinaires… mais cachent une cheminée secrète. On ne la découvre qu\'en tombant dessus : elle peut vous propulser vers le haut, ou vous renvoyer en bas !'],
+    ['Cadeaux et sortilèges','🎁 Cadeau mystère : on avance, on recule, on échange sa place… 🌀 Sortilège du Fouettard : une règle spéciale pour vos matchs du tour suivant (départ à 2-0, à 0-2, pas de coup lancé…).'],
+    ['Prison, infirmerie et renfort','🧊 Prison de glace : vos touches comptent moitié au tour suivant. 🩹 Infirmerie des lutins : pas de dé au tour suivant. 🎅 Renfort du Père Noël : un dé en cadeau, tout de suite.'],
+    ['L\'embuscade','Si votre pion s\'arrête sur la case d\'une autre équipe : duel d\'une touche entre les deux capitaines ! Le gagnant monte de 5 cases, le perdant descend de 5.'],
+    ['Le donjon de glace','Les 20 dernières cases, en bleu glacé, sont le donjon du Fouettard. Il vous y attend… Courage, je suis juste au-dessus !','pleure']];
+  if(co)S.push(['L\'équipe des coachs','Les maîtres d\'armes jouent ensemble : '+co.m.map(function(n){return jeuLong(n);}).join(', ')+'. Ils tirent contre vous comme une équipe normale. Pas de cadeau !','malice']);
+  if(e.special)S.push(['Règles particulières contre '+jeuCourt(e.special),jeuCourt(e.special)+' n\'est pas escrimeur : il part à <b>3-0</b> dans tous ses matchs. Et chaque touche <b>non valable</b> de son adversaire compte <b>−1</b> pour l\'adversaire. Soyez précis !','bisou']);
+  S.push(['En garde !','Fair-play, bonne humeur… et venez vite me chercher ! Joyeux Noël !','joie']);
   return S;}
-/* Écran des règles façon jeu vidéo rétro : Cocotte, la poule de Noël (dessin original en pixels),
-   fenêtre de dialogue bleue à bord blanc, texte qui s'écrit lettre par lettre, menu des chapitres avec curseur ► */
+/* Écran des règles façon manga : Cocote, animée, explique les règles dans une grande bulle ; le texte s'écrit lettre par lettre */
 function jeuRegles(){
   var S=jeuSlides(),i=Math.max(0,Math.min(S.length-1,JEU.slide)),x=S[i],e=jeuE();
-  $('jcorps').innerHTML='<div class="jrpgsc"><div class="jrpgtop"><div class="jrpgpou">'+jeuPoule()+'<div class="jrpgsol"></div></div>'
-    +'<div class="jrpgw jrpgmenu"><div class="jrpgmt">RÈGLES</div>'+S.map(function(y,k){return '<div class="jrpgmi'+(k===i?' on':k<i?' vu':'')+'" data-k="'+k+'">'+(k===i?'<i>►</i>':'<i></i>')+esc(y[1].replace(/<[^>]+>/g,''))+'</div>';}).join('')+'</div></div>'
-    +'<div class="jrpgw jrpgdlg"><div class="jrpgnom">COCOTTE</div><div class="jrpgpor">'+jeuPoule('mini')+'</div><div class="jrpgtx"><div class="jrpgti">'+x[0]+' '+x[1]+'</div><div class="jrpgcorps" id="jrTx"></div></div><div class="jrpgsuite" id="jrSu">▼</div></div>'
-    +'<div class="jrpgbt"><button class="jrpgb" id="jsP"'+(i?'':' disabled')+'>◄ Précédent</button><button class="jrpgb" id="jsL">♪ Lire</button>'+(i<S.length-1?'<button class="jrpgb ok" id="jsN">Suivant ►</button>':'<button class="jrpgb ok" id="jsGo">'+(e.phaseAv==='jeu'?'Reprendre la partie ►':'Commencer la partie ►')+'</button>')+'<span class="jrpgaide">Espace / → : suite · ← : retour</span></div></div>';
-  var fini=jeuTape($('jrTx'),x[2],function(){var su=$('jrSu');if(su)su.classList.add('on');});
-  function lire(){var y=jeuSlides()[JEU.slide];jDire(y[1]+'. '+y[2].replace(/<[^>]+>/g,''));}
+  $('jcorps').innerHTML='<div class="jmsc"><div class="jmcoc'+(x[2]?' pose':'')+'">'+(x[2]?jeuPose(x[2]):jeuCocote())+'</div><div class="jmdr"><div class="jmbul" id="jmBul"><div class="jmnom">Cocote</div><h2 class="jmti">'+x[0]+'</h2><div class="jmtx" id="jrTx"></div><div class="jmsuite" id="jrSu">▼</div></div>'
+    +'<div class="jsld">'+S.map(function(_,k){return '<button class="'+(k===i?'on':'')+'" data-k="'+k+'" aria-label="Règle '+(k+1)+'"></button>';}).join('')+'</div>'
+    +'<div class="jmbt"><button class="btn" id="jsP"'+(i?'':' disabled')+'>‹ Précédent</button><button class="btn" id="jsL">Relire</button>'+(i<S.length-1?'<button class="go" id="jsN">Suivant ›</button>':'<button class="go" id="jsGo">'+(e.phaseAv==='jeu'?'Reprendre la partie ›':'Commencer la partie ›')+'</button>')+'</div><div class="jaide">Espace ou → : suite · ← : retour</div></div></div>';
+  var fini=jeuTape($('jrTx'),x[1],function(){var su=$('jrSu');if(su)su.classList.add('on');});
+  function lire(){var y=jeuSlides()[JEU.slide];jDire(y[0]+'. '+y[1],'coc');}
   function aller(k){if(k<0||k>=S.length)return;JEU.slide=k;jeuRegles();lire();}
   function suite(){if(!fini())return;if(i<S.length-1)aller(i+1);}
   $('jsL').onclick=lire;$('jsP').onclick=function(){aller(i-1);};if($('jsN'))$('jsN').onclick=function(){aller(i+1);};
-  $('jcorps').querySelector('.jrpgdlg').onclick=suite;
-  [].forEach.call(document.querySelectorAll('.jrpgmi'),function(m){m.onclick=function(){aller(+m.dataset.k);};});
+  $('jmBul').onclick=suite;
+  [].forEach.call(document.querySelectorAll('.jsld button'),function(m){m.onclick=function(){aller(+m.dataset.k);};});
   if($('jsGo'))$('jsGo').onclick=function(){document.onkeydown=null;if(e.phaseAv==='jeu'){e.phase='jeu';delete e.phaseAv;jeuSauver();vNoel();return;}jeuDemarrer();};
-  document.onkeydown=function(ev){if(jeuE().phase!=='regles'||$('modal').innerHTML){return;}if(ev.key===' '||ev.key==='Enter'||ev.key==='ArrowRight'){ev.preventDefault();suite();}else if(ev.key==='ArrowLeft'){ev.preventDefault();aller(i-1);}};
+  document.onkeydown=function(ev){var E=jeuE();if(!E||E.phase!=='regles'||$('modal').innerHTML||document.querySelector('.jcine'))return;if(ev.key===' '||ev.key==='Enter'||ev.key==='ArrowRight'){ev.preventDefault();suite();}else if(ev.key==='ArrowLeft'){ev.preventDefault();aller(i-1);}};
   if(i===0&&!JEU.lu){JEU.lu=1;setTimeout(lire,300);}
 }
 /* machine à écrire : le texte (avec ses balises) apparaît lettre par lettre ; renvoie une fonction « fini ? » qui termine d'un coup au premier appui */
 function jeuTape(el,html,quand,vit){if(!el)return function(){return true;};el.innerHTML=html;var L=[],w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT),n,T=[];while((n=w.nextNode()))T.push(n);
   T.forEach(function(t){var f=document.createDocumentFragment();t.nodeValue.split('').forEach(function(ch){var sp=document.createElement('span');sp.className='jtc';sp.textContent=ch;f.appendChild(sp);L.push(sp);});t.parentNode.replaceChild(f,t);});
   var k=0,id=null,ok=false;function fin(){clearInterval(id);L.forEach(function(sp){sp.className='';});ok=true;if(quand)quand();}
-  var voix=JEU.son&&window.speechSynthesis;
-  id=setInterval(function(){for(var z=0;z<2&&k<L.length;z++){L[k].className='';if(!voix&&k%3===0&&/\S/.test(L[k].textContent))jSon('blip');k++;}if(k>=L.length)fin();},vit||28);
+  id=setInterval(function(){for(var z=0;z<2&&k<L.length;z++){L[k].className='';k++;}if(k>=L.length)fin();},vit||26);
   return function(){if(ok)return true;fin();return false;};}
-/* Cocotte, la poule de Noël : pixel art original (bonnet, écharpe), bec qui s'ouvre quand elle parle, yeux qui clignent */
-var JEU_POULE={pal:{K:'#1b1530',W:'#ffffff',w:'#cfd6e6',R:'#e0253f',r:'#9b1328',H:'#f4f1ea',Y:'#ffc21a',y:'#e8890c',E:'#1b1530',G:'#1f9a52',g:'#12632f',O:'#f49b1a',P:'#ffb3c1',x:'#7f1d1d'},
-  base:['...........HHH..................','..........HHHHH.................','..........HHHHHKKK..............','...........HHHKRRRKK............','.............KRRRRRRKK..........','............KRRRRRRRRRK.........','...........KRRRRrRRRRRRK........','..........KRRRRRRRRRRRRRK.......','.........KHHHHHHHHHHHHHHHK......','.........KHHHHHHHHHHHHHHHK......','..........KWWWWWWWWWWWWWK.......','.........KWWWWWWWWWWWWWWWK......','.........KWWWWWWWWWW..WWWWK.....','.........KWWWWWWWWWW..WWWW......','.........KWWWWWWWWWWWWWWWW......','.........KWWWWWWWWWPPWWWWW......','.........KWWWWWWWWWWWWWWWRK.....','..KK.....KWWWWWWWWWWWWWWWRRK....','.KWWK...KGGGGGGGGGGGGGGGGGK.....','.KWWWK.KGgGGgGGgGGgGGgGGgGK.....','.KWwWWKWWWWWWGGGWWWWWWWWWWWK....','..KWwWWWWWWWWGGGWWWWWWWWWWWWK...','..KWWwWWWWWWWgGgWwwwwwWWWWWWK...','...KWWWWWWWWWWWWwwwwwwwWWWWWK...','...KWWWWWWWWWWWWWwwwwwwWWWWWK...','....KWWWWWWWWWWWWWWWWWWWWWWK....','.....KKWWWWWWWWWWWWWWWWWWKK.....','.......KKKKKKKKKKKKKKKKKK.......','...........OO.....OO............','..........OOOO...OOOO...........'],
-  ferme:[[26,13,'K'],[27,13,'K'],[28,13,'K'],[26,14,'Y'],[27,14,'Y'],[28,14,'Y'],[29,14,'Y'],[30,14,'K'],[26,15,'y'],[27,15,'y'],[28,15,'K'],[29,15,'K']],
-  ouvert:[[27,12,'K'],[28,12,'K'],[26,13,'Y'],[27,13,'Y'],[28,13,'Y'],[29,13,'K'],[26,14,'x'],[27,14,'x'],[28,14,'K'],[26,15,'y'],[27,15,'y'],[28,15,'y'],[29,15,'K']],
-  yeux:[[20,12,'E'],[21,12,'E'],[20,13,'E'],[21,13,'E']]};
-function jeuPoule(cl){var P=JEU_POULE,h='';
-  function px(L){var o='';L.forEach(function(p){o+='<rect x="'+p[0]+'" y="'+p[1]+'" width="1" height="1" fill="'+P.pal[p[2]]+'"/>';});return o;}
-  P.base.forEach(function(r,y){var x=0;while(x<r.length){var c=r[x],n=1;while(x+n<r.length&&r[x+n]===c)n++;if(c!=='.')h+='<rect x="'+x+'" y="'+y+'" width="'+n+'" height="1" fill="'+P.pal[c]+'"/>';x+=n;}});
-  return '<svg class="jpoule '+(cl||'')+'" viewBox="0 0 32 30" shape-rendering="crispEdges" aria-hidden="true">'+h
-    +'<g class="jyeux">'+px(P.yeux)+'<rect x="20" y="12" width=".5" height=".5" fill="#fff"/></g><g class="jbf">'+px(P.ferme)+'</g><g class="jbo">'+px(P.ouvert)+'</g></svg>';}
+/* Cocote, la poule de Noël : marionnette (corps, bras, tête articulés ; bouche qui parle, yeux qui clignent) */
+function jeuCocote(cl){var W=750,H=1000,t=COC.tete,b=COC.bras;
+  function box(r){return 'left:'+(r[0]/W*100)+'%;top:'+(r[1]/H*100)+'%;width:'+(r[2]/W*100)+'%;height:'+(r[3]/H*100)+'%';}
+  function org(p,r){return ((p[0]-r[0])/r[2]*100).toFixed(1)+'% '+((p[1]-r[1])/r[3]*100).toFixed(1)+'%';}
+  function rel(p,r){return 'left:'+((p[0]-r[0])/r[2]*100).toFixed(1)+'%;top:'+((p[1]-r[1])/r[3]*100).toFixed(1)+'%';}
+  return '<div class="jcoc '+(cl||'')+'" aria-hidden="true"><div class="jcoc-c">'
+    +'<div class="jcp jcb" style="'+box(b)+';transform-origin:'+org(COC.pb,b)+'"><img src="cocote/bras.webp" alt=""></div>'
+    +'<img class="jcp" src="cocote/corps.webp" alt="" style="left:0;top:0;width:100%;height:100%">'
+    +'<div class="jcp jct" style="'+box(t)+';transform-origin:'+org(COC.pt,t)+'"><img src="cocote/tete.webp" alt="">'
+    +'<i class="jpau" style="'+rel(COC.ye[0],t)+'"></i><i class="jpau" style="'+rel(COC.ye[1],t)+'"></i><i class="jbou" style="'+rel(COC.bo,t)+'"></i></div></div></div>';}
+/* le Père Fouettard (dessin original) : bonnet noir, barbe de suie, yeux rouges, martinet de brindilles */
+function jeuFouettard(cl){var k='#2a1630';return '<svg class="jfou '+(cl||'')+'" viewBox="0 0 240 320" aria-hidden="true">'
+  +'<g class="jfmar"><path d="M196 170 L232 60" stroke="'+k+'" stroke-width="10" stroke-linecap="round"/><path d="M226 74 L214 20 M230 70 L236 14 M222 78 L198 30 M234 66 L240 30" stroke="#6b4a2b" stroke-width="5" stroke-linecap="round"/></g>'
+  +'<path d="M40 320 L62 196 Q120 170 178 196 L200 320 Z" fill="#3b2a3f" stroke="'+k+'" stroke-width="6" stroke-linejoin="round"/>'
+  +'<path d="M70 250 L170 250" stroke="#8c7a52" stroke-width="12"/><rect x="108" y="242" width="24" height="17" fill="#d9b25c" stroke="'+k+'" stroke-width="4"/>'
+  +'<path d="M176 200 Q206 190 202 168" stroke="#3b2a3f" stroke-width="22" fill="none" stroke-linecap="round"/><circle cx="200" cy="166" r="13" fill="#b7a49a" stroke="'+k+'" stroke-width="4"/>'
+  +'<path d="M66 205 Q40 240 52 280" stroke="#3b2a3f" stroke-width="22" fill="none" stroke-linecap="round"/>'
+  +'<circle cx="120" cy="128" r="58" fill="#b7a49a" stroke="'+k+'" stroke-width="6"/>'
+  +'<path d="M64 136 Q60 214 120 226 Q180 214 176 136 Q160 172 120 170 Q80 172 64 136 Z" fill="#2b2230" stroke="'+k+'" stroke-width="5"/>'
+  +'<path d="M78 176 l-8 22 M98 190 l-4 26 M142 190 l4 26 M162 176 l8 22" stroke="#1a1320" stroke-width="5" stroke-linecap="round"/>'
+  +'<g class="jfyx"><path d="M84 112 L112 124 M156 112 L128 124" stroke="'+k+'" stroke-width="8" stroke-linecap="round"/><ellipse cx="100" cy="134" rx="9" ry="7" fill="#ff3d3d"/><ellipse cx="140" cy="134" rx="9" ry="7" fill="#ff3d3d"/><circle cx="102" cy="132" r="2.5" fill="#fff"/><circle cx="142" cy="132" r="2.5" fill="#fff"/></g>'
+  +'<path class="jff" d="M100 166 Q120 176 140 166" stroke="#f4e9e1" stroke-width="6" fill="none" stroke-linecap="round"/>'
+  +'<g class="jfo"><path d="M98 160 Q120 196 142 160 Z" fill="#5b0f1f" stroke="'+k+'" stroke-width="4"/><path d="M104 162 L112 170 L120 162 L128 170 L136 162" stroke="#f4e9e1" stroke-width="4" fill="none"/></g>'
+  +'<path d="M54 98 Q70 20 150 14 Q200 12 214 70 Q190 56 176 78 Q150 64 120 66 Q80 68 54 98 Z" fill="#1d1622" stroke="'+k+'" stroke-width="6" stroke-linejoin="round"/>'
+  +'<path d="M50 102 Q120 66 190 100" stroke="#5a5462" stroke-width="16" fill="none" stroke-linecap="round"/><circle cx="216" cy="76" r="14" fill="#5a5462" stroke="'+k+'" stroke-width="5"/>'
+  +'</svg>';}
+/* Cocote en pose (dessins de Guy) : patine, joie, bisou, timide, malice, surprise, boude, colere, larmes, pleure, baille */
+function jeuPose(n,cl){return '<img class="jpose p-'+n+' '+(cl||'')+'" src="cocote/'+n+'.webp" alt="" aria-hidden="true">';}
+/* la cage de Cocote, en haut du sapin */
+function jeuCage(libre){return '<div class="jcage'+(libre?' libre':'')+'"><div class="jcgi">'+jeuPose(libre?'joie':'pleure')+'</div><div class="jcgb"></div><div class="jcgt"></div></div>';}
+/* intro : l'enlèvement de Cocote */
+async function jeuIntro(){
+  var o=document.createElement('div');o.className='jcine';document.body.appendChild(o);var stop=false,fin;
+  var attendu=new Promise(function(ok){fin=ok;});
+  o.innerHTML='<div class="jcsc"><div class="jcrays"></div><div class="jci-coc">'+jeuCocote()+'</div><div class="jci-fou">'+jeuFouettard()+'</div><div class="jcbul c" id="jcbc"></div><div class="jcbul f" id="jcbf"></div><div class="jcsfx" id="jcsfx"></div><div class="jcti" id="jcti"><h1>Sauvez Cocote !</h1><p>Grimpez jusqu\'en haut du sapin pour la délivrer.</p><button class="go" id="jciGo">Écouter les règles ›</button></div></div><button class="btn sm jcskip" id="jciX">Passer l\'intro</button>';
+  function fini(){if(stop)return;stop=true;if(window.speechSynthesis)speechSynthesis.cancel();o.remove();fin();}
+  $('jciX').onclick=fini;$('jciGo').onclick=fini;
+  async function bulle(id,txt,qui){if(stop)return;var b=$(id);b.innerHTML=txt;b.classList.add('on');await jDire(txt,qui);if(!stop)await jAttendre(500);b.classList.remove('on');}
+  function sfx(t){var x=$('jcsfx');if(!x)return;x.textContent=t;x.classList.remove('on');void x.offsetWidth;x.classList.add('on');}
+  (async function(){
+    jSon('jingle');await jAttendre(900);
+    await bulle('jcbc','Joyeux Noël, les escrimeurs ! Ce soir, c\'est la fête au pôle !','coc');if(stop)return;
+    o.classList.add('nuit');jSon('descend');sfx('BRRRM…');await jAttendre(1300);if(stop)return;
+    o.classList.add('fou');jeuIntroPose('surprise');await jAttendre(900);
+    await bulle('jcbf','Niark niark niark ! Cocote, tu viens avec moi !','fou');if(stop)return;
+    jeuIntroPose('larmes');await bulle('jcbc','Au secours !','coc');if(stop)return;
+    o.classList.add('enleve');jSon('descend');sfx('ZWOOOSH !');await jAttendre(1600);if(stop)return;
+    await bulle('jcbf','Je l\'enferme tout en haut du sapin, case '+jeuE().cfg.cases+'. Personne ne pourra jamais la délivrer !','fou');if(stop)return;
+    o.classList.add('titre');jSon('fanfare');jDire('Sauvez Cocote ! Grimpez jusqu\'en haut du sapin pour la délivrer.');
+  })();
+  return attendu;}
+function jeuIntroPose(n){var c=document.querySelector('.jci-coc');if(c)c.innerHTML=jeuPose(n,'pop');}
+/* fin : la cage se brise */
+async function jeuDelivrance(i){var e=jeuE(),q=e.equipes[i];jeuBoardDessin();
+  jSon('buzz');jOv('<div class="jkrak">KRAK !</div>','manga krak');await jAttendre(1100);
+  var c=document.querySelector('.jcage');if(c)c.classList.add('libre');jSon('fanfare');jeuConfettis();
+  await jeuAnnonce('<div class="jovt">Merci, les '+esc(q.nom)+' !</div><div>Vous m\'avez délivrée ! Vous êtes mes héros de Noël !</div>',4200,'Merci les '+q.nom+' ! Vous m\'avez délivrée ! Vous êtes mes héros !','coc:patine');
+  await jeuAnnonce('<div class="jfoutx">Grrr… Je reviendrai l\'an prochain !</div>',2600,'Grrr… Je reviendrai l\'an prochain !','fou');
+  await jeuAnnonce('<div class="jovt">Joyeux Noël à tous !</div><div>Bravo à toutes les équipes… et un bisou aux plus courageux !</div>',3600,'Joyeux Noël à tous ! Un bisou aux plus courageux !','coc:bisou');jOvFerme();}
 /* ---------- 4. la partie ---------- */
 function jeuBouts(e){var T=e.equipes.length,A=e.absents||[],min=Math.min.apply(null,e.equipes.map(function(q){return q.m.filter(function(n){return A.indexOf(n)<0;}).length;}));var b=Math.min(min,Math.floor(2*e.cfg.pistes/T));if(T*b%2)b--;return Math.max(1,b);}
 function jeuPlateau(N){
@@ -383,7 +438,7 @@ function jeuGeo(N,W,H){var M=N-1,best=null;
   while(ex>0){if(L[k]>1){L[k]--;ex--;}k--;if(k<Math.floor(R/2))k=R-1;}
   var Wt=(best.Bw+0.6)*s,Ht=(R+2.4)*s,pos=[],rows=[],xc=Wt/2;
   pos[0]={x:xc-s/2,y:(R+1.3)*s};
-  var n=1;for(var r=0;r<R;r++){var w=L[r],y=(R-r)*s,x0=xc-w*s/2;rows.push({y:y,x0:x0,w:w});for(var c=0;c<w;c++){var cc=r%2?w-1-c:c;pos[n++]={x:x0+cc*s,y:y};}}
+  var n=1;for(var r=0;r<R;r++){var w=L[r],y=(R-r)*s,x0=xc-w*s/2;rows.push({y:y,x0:x0,w:w,i0:n});for(var c=0;c<w;c++){var cc=r%2?w-1-c:c;pos[n++]={x:x0+cc*s,y:y};}}
   pos[N]={x:xc-s/2,y:0};
   return {s:s,W:Wt,H:Ht,pos:pos,rows:rows,R:R};}
 function jeuXY(i,g){return g.pos[i]||g.pos[0];}
@@ -391,20 +446,22 @@ function jeuBoardDessin(){
   var e=jeuE(),B=$('jboard');if(!B||!e.plateau)return;var N=e.cfg.cases,P=e.plateau;
   var W=(B.clientWidth||800)-20,H=Math.max(380,window.innerHeight-(JEU.ecran?95:120));
   var g=jeuGeo(N,W,H),s=g.s;JEU.g=g;B.style.height=Math.round(g.H*0.97+14)+'px';
-  var h='<div class="jplan" style="width:'+g.W+'px;height:'+g.H+'px;--s:'+s+'px">';
-  /* sapin : un bandeau vert par rangée, tronc, étoile */
-  var sv='<svg class="jsvg" width="'+g.W+'" height="'+g.H+'"><defs><linearGradient id="jsap" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2f9e5b"/><stop offset="1" stop-color="#14532d"/></linearGradient><radialGradient id="jglo"><stop offset="0" stop-color="#fef08a" stop-opacity=".9"/><stop offset="1" stop-color="#fef08a" stop-opacity="0"/></radialGradient>'
+  var h='<div class="jplan" style="width:'+g.W+'px;height:'+g.H+'px;--s:'+s+'px">',DJ=N-20,ink='#2a1630',sw=Math.max(2.5,s*0.07);
+  /* sapin manga : bandeaux verts cernés d'encre, ombre en trame de points ; les 20 dernières cases = donjon de glace du Fouettard */
+  var sv='<svg class="jsvg" width="'+g.W+'" height="'+g.H+'"><defs><pattern id="jtr" width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="3.5" cy="3.5" r="1.3" fill="'+ink+'" opacity=".45"/></pattern>'
     +'<marker id="jah" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="context-stroke"/></marker></defs>';
-  var tx=g.W/2;sv+='<rect x="'+(tx-s*0.75)+'" y="'+(g.rows[0].y+s*0.9)+'" width="'+(s*1.5)+'" height="'+(s*1.6)+'" rx="'+(s*0.15)+'" fill="#7c4a1e"/>';
-  g.rows.forEach(function(r){var p=s*0.28;sv+='<rect x="'+(r.x0-p)+'" y="'+(r.y-p*0.35)+'" width="'+(r.w*s+2*p)+'" height="'+(s+p*0.7)+'" rx="'+(s*0.3)+'" fill="url(#jsap)"/>';});
-  sv+='<circle cx="'+tx+'" cy="'+(s*0.5)+'" r="'+(s*1.3)+'" fill="url(#jglo)" class="jglo"/>';
+  var tx=g.W/2;sv+='<rect x="'+(tx-s*0.75)+'" y="'+(g.rows[0].y+s*0.9)+'" width="'+(s*1.5)+'" height="'+(s*1.6)+'" rx="'+(s*0.12)+'" fill="#8a5a3b" stroke="'+ink+'" stroke-width="'+sw+'"/><rect x="'+(tx-s*0.75)+'" y="'+(g.rows[0].y+s*1.7)+'" width="'+(s*1.5)+'" height="'+(s*0.8)+'" fill="url(#jtr)"/>';
+  g.rows.forEach(function(r){var p=s*0.26,dj=r.i0+r.w-1>=DJ,x=r.x0-p,y=r.y-p*0.35,w=r.w*s+2*p,hh=s+p*0.7;
+    sv+='<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+hh+'" rx="'+(s*0.28)+'" fill="'+(dj?'#6f86c9':'#2f8f4e')+'" stroke="'+ink+'" stroke-width="'+sw+'"/>'
+      +'<rect x="'+(x+sw/2)+'" y="'+(y+hh*0.55)+'" width="'+(w-sw)+'" height="'+(hh*0.45-sw/2)+'" rx="'+(s*0.2)+'" fill="url(#jtr)"/>'
+      +(dj?'<path d="M'+(x+s*0.3)+','+(y+hh)+' l'+(s*0.12)+','+(s*0.35)+' l'+(s*0.12)+',-'+(s*0.35)+' M'+(x+w-s*0.6)+','+(y+hh)+' l'+(s*0.1)+','+(s*0.28)+' l'+(s*0.1)+',-'+(s*0.28)+'" fill="#e8f7ff" stroke="'+ink+'" stroke-width="2"/>':'');});
   /* guirlande : le chemin, de case en case */
   var pts=[];for(var i=0;i<=N;i++){var q=jeuXY(i,g);pts.push((q.x+s/2)+','+(q.y+s/2));}
-  sv+='<polyline points="'+pts.join(' ')+'" fill="none" stroke="#fde68a" stroke-width="'+Math.max(2,s*0.07)+'" stroke-dasharray="'+(s*0.12)+' '+(s*0.1)+'" stroke-linejoin="round" opacity=".85"/>';
-  P.forEach(function(c,i){if(c.v==null)return;if(c.cache&&!(e.revele&&e.revele[i]))return;var a=jeuXY(i,g),b=jeuXY(c.v,g),s2=s/2,col=c.t==='echelle'?'#bef264':c.t==='tobog'?'#93c5fd':'#e9d5ff',mx=(a.x+b.x)/2+(a.y-b.y)*0.25,my=(a.y+b.y)/2;
-    sv+='<path d="M'+(a.x+s2)+','+(a.y+s2)+' Q'+(mx+s2)+','+(my+s2)+' '+(b.x+s2)+','+(b.y+s2)+'" stroke="'+col+'" stroke-width="'+Math.max(2.5,s/12)+'" fill="none" stroke-dasharray="'+(c.t==='echelle'?'':'7 5')+'" marker-end="url(#jah)" opacity=".95"/>';});
+  sv+='<polyline points="'+pts.join(' ')+'" fill="none" stroke="#ffd66b" stroke-width="'+Math.max(2,s*0.08)+'" stroke-dasharray="'+(s*0.14)+' '+(s*0.1)+'" stroke-linejoin="round"/>';
+  P.forEach(function(c,i){if(c.v==null)return;if(c.cache&&!(e.revele&&e.revele[i]))return;var a=jeuXY(i,g),b=jeuXY(c.v,g),s2=s/2,col=c.t==='echelle'?'#ffd66b':c.t==='tobog'?'#8fd3ff':'#ffb3c1',mx=(a.x+b.x)/2+(a.y-b.y)*0.25,my=(a.y+b.y)/2,d='M'+(a.x+s2)+','+(a.y+s2)+' Q'+(mx+s2)+','+(my+s2)+' '+(b.x+s2)+','+(b.y+s2),w=Math.max(3,s/10);
+    sv+='<path d="'+d+'" stroke="'+ink+'" stroke-width="'+(w+4)+'" fill="none" stroke-linecap="round"/><path d="'+d+'" stroke="'+col+'" stroke-width="'+w+'" fill="none" stroke-linecap="round" stroke-dasharray="'+(c.t==='echelle'?'':(w*2)+' '+(w*1.4))+'" marker-end="url(#jah)"/>';});
   h+=sv+'</svg>';
-  P.forEach(function(c,i){var p=jeuXY(i,g),T=c.cache&&!(e.revele&&e.revele[i])?JEU_CASES.n:JEU_CASES[c.t]||JEU_CASES.n;h+='<div class="jc jt-'+(c.cache&&!(e.revele&&e.revele[i])?'n':c.t)+'" id="jc'+i+'" style="left:'+p.x+'px;top:'+p.y+'px;'+(T.c?'--cb:'+T.c:'')+'" title="'+esc(T.l)+'"><small>'+(i===0?'':i)+'</small>'+(T.i?'<span>'+T.i+'</span>':'')+(i===0?'<b class="jdep">Départ</b>':'')+'</div>';});
+  P.forEach(function(c,i){var p=jeuXY(i,g),rot=((i*37)%7-3)*0.9,T=c.cache&&!(e.revele&&e.revele[i])?JEU_CASES.n:JEU_CASES[c.t]||JEU_CASES.n;h+='<div class="jc jt-'+(c.cache&&!(e.revele&&e.revele[i])?'n':c.t)+'" id="jc'+i+'" style="left:'+p.x+'px;top:'+p.y+'px;--r:'+rot+'deg;'+(T.c?'--cb:'+T.c:'')+'" title="'+esc(T.l)+'"><small>'+(i===0?'':i)+'</small>'+(T.i?'<span>'+T.i+'</span>':'')+(T.k&&!(c.cache&&!(e.revele&&e.revele[i]))?'<em>'+T.k+'</em>':'')+(i===0?'<b class="jdep">Départ</b>':'')+(i===N?jeuCage(e.gagnant!=null):'')+'</div>';});
   e.equipes.forEach(function(q,i){h+='<div class="jpi" id="jpi'+i+'" style="--c:'+q.coul+'"><div class="jpo"></div><div class="jpk"><span>'+q.emb+'</span></div></div>';});
   B.innerHTML=h+'</div>';
   e.equipes.forEach(function(q,i){q.posAff=null;});
@@ -425,8 +482,8 @@ function jeuPistesH(e,moi){var t=e.tour;return '<div class="jpis">'+t.matchs.map
 function jeuPistesOv(){var e=jeuE();jOv('<div class="jovt">Tour '+e.tour.n+' · les matchs</div>'+jeuPistesH(e)+'<div class="row" style="gap:8px;justify-content:center;margin-top:14px"><button class="btn" id="joC">⏱ Chrono '+e.cfg.minutes+' min</button><button class="btn" id="joX">Voir le plateau</button></div>','large');
   $('joX').onclick=jOvFerme;$('joC').onclick=jeuChrono;jSon('cloche');}
 function jeuChrono(){var e=jeuE(),fin=Date.now()+e.cfg.minutes*60000;clearInterval(JEU.chrono);jSon('buzz');jDire('Allez !');
-  jOv('<div class="jovt">Tour '+e.tour.n+'</div><div class="jchr" id="jchr"></div><div class="row" style="gap:8px;justify-content:center"><button class="btn" id="jcP">Pistes</button><button class="btn" id="jcS">Stop</button></div>','large');
-  function maj(){var r=Math.max(0,fin-Date.now()),el=$('jchr');if(!el){clearInterval(JEU.chrono);return;}el.textContent=Math.floor(r/60000)+':'+('0'+Math.floor(r/1000)%60).slice(-2);el.classList.toggle('fin',r<60000);if(r<=0){clearInterval(JEU.chrono);jSon('buzz');jDire('Halte ! Fin du tour.');}}
+  jOv('<div class="jovt">Tour '+e.tour.n+'</div><div class="jchrw"><div class="jchrc" id="jchrc">'+jeuPose('baille')+'</div><div class="jchr" id="jchr"></div></div><div class="row" style="gap:8px;justify-content:center"><button class="btn" id="jcP">Pistes</button><button class="btn" id="jcS">Stop</button></div>','large');
+  function maj(){var r=Math.max(0,fin-Date.now()),el=$('jchr');if(!el){clearInterval(JEU.chrono);return;}el.textContent=Math.floor(r/60000)+':'+('0'+Math.floor(r/1000)%60).slice(-2);el.classList.toggle('fin',r<60000);var cc=$('jchrc');if(cc&&r<60000&&!cc.dataset.f){cc.dataset.f=1;cc.innerHTML=jeuPose(r>0?'surprise':'colere','pop');}if(r<=0){clearInterval(JEU.chrono);jSon('buzz');jDire('Halte ! Fin du tour.');}}
   maj();JEU.chrono=setInterval(maj,500);$('jcS').onclick=function(){clearInterval(JEU.chrono);jOvFerme();};$('jcP').onclick=function(){jeuPistesOv();};}
 function jeuScoresOv(){var e=jeuE(),t=e.tour,S=JEU.s.scores||{};
   jOv('<div class="jovt">Tour '+t.n+' · scores <span class="mut" style="font-size:.6em">les scores saisis sur les téléphones arrivent tout seuls</span></div><div class="jsct">'+t.matchs.map(function(m,k){var v=t.sc&&t.sc[k]||S[t.n+'|'+k]||null;return '<div class="jscr" data-k="'+k+'"><span class="jpno">P'+m.p+'</span><span class="jsn" style="--c:'+e.equipes[m.ea].coul+'">'+jeuAvH(m.a,'sm')+esc(jeuCourt(m.a))+'</span><input type="number" min="0" max="20" inputmode="numeric" data-s="a" value="'+(v?v[0]:'')+'"><span>–</span><input type="number" min="0" max="20" inputmode="numeric" data-s="b" value="'+(v?v[1]:'')+'"><span class="jsn r" style="--c:'+e.equipes[m.eb].coul+'">'+esc(jeuCourt(m.b))+jeuAvH(m.b,'sm')+'</span><small class="jsrc">'+(v&&v[2]?'📱':'')+'</small></div>';}).join('')+'</div><div class="msg" id="jscM"></div><div class="row" style="gap:8px;justify-content:center;margin-top:10px"><button class="btn" id="jscX">Fermer</button><button class="go" id="jscOk" style="width:auto">Valider les scores ›</button></div>','large');
@@ -454,7 +511,7 @@ async function jeuLanceDe(lib){var v=jeuRnd(6)+1;jOv('<div class="jovt">'+lib+'<
   await jAttendre(1900);var x=$('jdv');if(x)x.textContent=v;return v;}
 function jeuCarte(type,qi){var e=jeuE(),pi=e.pioche[type];if(!pi.length)pi=e.pioche[type]=jeuMele((type==='chance'?JEU_CHANCE:JEU_PISTE).map(function(_,i){return i;}));return (type==='chance'?JEU_CHANCE:JEU_PISTE)[pi.shift()];}
 async function jeuMontreCarte(type,c,q){jSon('carte');jOv('<div class="jcarte '+type+'"><div class="jcin"><div class="jcd">'+(type==='chance'?'🎁':'⚡')+'</div><div class="jcf"><div class="jck">'+(type==='chance'?'Carte chance':'Carte piste')+'</div><div class="jctx">'+esc(c.t).replace(/(\d)-(\d)/g,'$1&#8209;$2')+'</div><div class="jcq" style="color:'+q.coul+'">'+q.emb+' '+esc(q.nom)+'</div></div></div></div>');await jAttendre(60);var x=document.querySelector('.jcarte');if(x)x.classList.add('tourne');jDire(c.t);await jAttendre(3600);}
-async function jeuAnnonce(html,ms,dire){jOv('<div class="jann"><div class="jrpgpor">'+jeuPoule('mini')+'</div><div class="jbul2"><div class="jrpgnom">COCOTTE</div>'+html+'</div></div>','rpg');if(dire)jDire(dire);await jAttendre(ms||2200);}
+async function jeuAnnonce(html,ms,dire,qui){var f=qui==='fou',po=!f&&qui&&qui.indexOf('coc:')===0?qui.slice(4):'';jOv('<div class="jann'+(f?' fou':'')+(po?' pose':'')+'">'+(po?'<div class="jfig">'+jeuPose(po)+'</div>':'<div class="jbust">'+(f?jeuFouettard():jeuCocote())+'</div>')+'<div class="jbul2"><div class="jnom">'+(f?'Le Père Fouettard':'Cocote')+'</div>'+html+'</div></div>','manga'+(f?' fou':''));if(dire)jDire(dire,f?'fou':'coc');await jAttendre(ms||2200);}
 function jeuPen(q){if(q.joker){q.joker=0;return true;}return false;}
 async function jeuDeplacements(){
   if(JEU.anim)return;var e=jeuE(),t=e.tour,N=e.cfg.cases,P=e.plateau,R=jeuTotaux(e);JEU.anim=true;
@@ -462,18 +519,20 @@ async function jeuDeplacements(){
   var ordre=e.equipes.map(function(q,i){return i;}).sort(function(a,b){return e.equipes[a].pos-e.equipes[b].pos;});
   try{for(var oi=0;oi<ordre.length;oi++){var i=ordre[oi];if(t.fait.indexOf(i)>=0)continue;var q=e.equipes[i],r=R[i],dep=q.pos,ev=[];
     if(VIEW!=='noel')break;
-    await jeuAnnonce('<div class="jeqan" style="--c:'+q.coul+'"><span class="jemb">'+q.emb+'</span><b>'+esc(q.nom)+'</b><div class="jbig">'+r.t+' touches'+(r.x2?' ×2':r.demi?' ÷2':'')+'</div></div>',1500,q.nom+' : '+r.av+' touches');
-    var de=0;if(r.sansde){await jeuAnnonce('<div class="jovt">🩹 Pause kiné</div><div>Pas de dé pour '+esc(q.nom)+'</div>',1500);}else{de=await jeuLanceDe('🎲 '+esc(q.nom));await jAttendre(700);if(r.de2){var d2=await jeuLanceDe('🎲 Deuxième dé');de+=d2;await jAttendre(600);}}
+    await jeuAnnonce('<div class="jeqan" style="--c:'+q.coul+'"><span class="jemb">'+q.emb+'</span><b>'+esc(q.nom)+'</b><div class="jbig">'+r.t+' touches'+(r.x2?' ×2':r.demi?' ÷2':'')+'</div></div>',1500,q.nom+' : '+r.av+' touches','coc:malice');
+    var de=0;if(r.sansde){await jeuAnnonce('<div class="jovt">🩹 Infirmerie des lutins</div><div>Pas de dé pour '+esc(q.nom)+'</div>',1500,'','coc:larmes');}else{de=await jeuLanceDe('🎲 '+esc(q.nom));await jAttendre(700);if(r.de2){var d2=await jeuLanceDe('🎲 Deuxième dé');de+=d2;await jAttendre(600);}}
     var tot=r.av+de;jOv('<div class="jeqan" style="--c:'+q.coul+'"><span class="jemb">'+q.emb+'</span><b>'+esc(q.nom)+'</b><div class="jbig">'+r.av+' + '+de+' = '+tot+' cases</div></div>');jDire('Plus '+de+'. '+tot+' cases.');await jAttendre(1300);jOvFerme();
     var a=Math.min(N,dep+tot);await jeuMarche(i,dep,a);q.pos=a;ev.push('+'+tot);
     if(a<N)await jeuEffet(i,ev,0);
-    if(q.pos>=N&&e.gagnant==null){e.gagnant=i;jSon('fanfare');jeuConfettis();await jeuAnnonce('<div class="jovt">🏆 '+esc(q.nom)+' a atteint l\'arrivée !</div>',3500,q.nom+' a gagné !');}
+    if(q.pos>=N-20&&q.pos<N&&!q.donjon){q.donjon=1;jSon('mal');await jeuAnnonce('<div class="jovt">Le donjon de glace</div><div>'+esc(q.nom)+' entre dans mon donjon… Plus que <b>'+(N-q.pos)+' cases</b> avant la cage. Vous ne passerez pas !</div>',3600,q.nom+' entre dans mon donjon. Vous ne passerez pas !','fou');}
+    if(q.pos>=N&&e.gagnant==null){e.gagnant=i;await jeuDelivrance(i);}
     t.res[i]={de:de,t:r.t,av:r.av,a:dep,b:q.pos,ev:ev};t.fait.push(i);
     (t.matchs||[]).forEach(function(m,k){var s=t.sc[k];if(!t.statOk){[['a',0,1],['b',1,0]].forEach(function(z){var n=m[z[0]],S=e.stats[n]=e.stats[n]||{m:0,v:0,t:0,r:0};S.m++;S.t+=s[z[1]];S.r+=s[z[2]];if(s[z[1]]>s[z[2]])S.v++;});
         var cl=m.a<m.b?m.a+'-'+m.b:m.b+'-'+m.a;e.vus[cl]=(e.vus[cl]||0)+1;var ck=m.ea<m.eb?m.ea+'-'+m.eb:m.eb+'-'+m.ea;e.renc[ck]=(e.renc[ck]||0)+1;}});
     t.statOk=1;
     jeuSauver();var side=document.querySelector('.jcls');if(side)side.outerHTML=jeuClassementH(e);
   }
+  if(t.fait.length===e.equipes.length&&e.gagnant==null&&!t.nargue){t.nargue=1;var tt=e.equipes.slice().sort(function(x,y){return y.pos-x.pos;})[0],ph=JEU_FOU[(t.n-1)%JEU_FOU.length].replace('{e}',tt.nom);await jeuAnnonce('<div class="jfoutx">'+esc(ph)+'</div>',Math.max(3500,ph.length*70),ph,'fou');jOvFerme();}
   if(t.fait.length===e.equipes.length){t.etape='fini';e.tourFini=t.n;e.hist=e.hist||[];e.hist.push({n:t.n,res:t.res});await jeuSauver();
     jeuRecapOv();}
   }finally{JEU.anim=false;}
@@ -485,13 +544,13 @@ function jeuRecapOv(){var e=jeuE(),t=e.tour;
   $('jrOk').onclick=jOvFerme;}
 async function jeuEffet(i,ev,prof){
   var e=jeuE(),q=e.equipes[i],N=e.cfg.cases,c=e.plateau[q.pos],T=JEU_CASES[c.t]||{},p=q.pos;
-  if(c.t==='echelle'){jSon('monte');await jeuAnnonce('<div class="jovt">🪜 Échelle !</div><div>'+esc(q.nom)+' monte à la case '+c.v+'</div>',1600,'Échelle !');jOvFerme();await jeuGlisse(i,c.v);q.pos=c.v;ev.push('🪜 '+p+'→'+c.v);}
-  else if(c.t==='tobog'){jSon('descend');await jeuAnnonce('<div class="jovt">🛷 Toboggan !</div><div>'+esc(q.nom)+(q.joker?' utilise son joker vidéo 🃏':' redescend à la case '+c.v)+'</div>',1800,'Toboggan !');jOvFerme();if(!jeuPen(q)){await jeuGlisse(i,c.v);q.pos=c.v;ev.push('🛷 '+p+'→'+c.v);}else ev.push('🃏 joker');}
-  else if(c.t==='pass'){e.revele=e.revele||{};e.revele[p]=1;jeuBoardDessin();var av=c.v>p;jSon(av?'monte':'descend');await jeuAnnonce('<div class="jovt">❓ Passerelle cachée !</div><div style="font-size:1.3em">'+(av?'Elle vous propulse':'Elle vous renvoie')+' à la case <b>'+c.v+'</b></div>',2200,'Passerelle cachée !');jOvFerme();if(av||!jeuPen(q)){await jeuGlisse(i,c.v);q.pos=c.v;ev.push('❓ '+p+'→'+c.v);}else ev.push('🃏 joker');}
-  else if(c.t==='jaune'||c.t==='rouge'||c.t==='noir'){var n=JEU_PEN[c.t];jSon('mal');await jeuAnnonce('<div class="jovt" style="font-size:3em">'+T.i+'</div><div class="jovt">'+T.l+' !</div><div>'+(q.joker?esc(q.nom)+' utilise son joker vidéo 🃏':n+' cases en arrière')+'</div>',2000,T.l);jOvFerme();if(!jeuPen(q)){var b=Math.max(0,p-n);await jeuMarche(i,p,b);q.pos=b;ev.push(T.i+' −'+n);}else ev.push('🃏 joker');}
-  else if(c.t==='vest'){q.mods.push({mod:'demi',c:'Vestiaire : touches ÷2'});jSon('mal');await jeuAnnonce('<div class="jovt">🧊 Vestiaire</div><div>Au prochain tour, les touches de '+esc(q.nom)+' comptent moitié.</div>',2200,'Vestiaire');ev.push('🧊');}
-  else if(c.t==='kine'){q.mods.push({mod:'sansde',c:'Pause kiné : pas de dé'});await jeuAnnonce('<div class="jovt">🩹 Pause kiné</div><div>Pas de dé pour '+esc(q.nom)+' au prochain tour.</div>',2200,'Pause kiné');ev.push('🩹');}
-  else if(c.t==='pere'&&!prof){jSon('cloche');await jeuAnnonce('<div class="jovt">🎅 Ho ho ho !</div><div>Le Père Noël offre un dé à '+esc(q.nom)+'</div>',1600,'Ho ho ho ! Un dé en cadeau.');var d=await jeuLanceDe('🎅 Dé cadeau');await jAttendre(600);jOvFerme();var a=Math.min(N,p+d);await jeuMarche(i,p,a);q.pos=a;ev.push('🎅 +'+d);}
+  if(c.t==='echelle'){jSon('monte');await jeuAnnonce('<div class="jovt">🪜 Guirlande-liane !</div><div>'+esc(q.nom)+' grimpe à la case '+c.v+'</div>',1600,'Une guirlande ! Grimpez !','coc:joie');jOvFerme();await jeuGlisse(i,c.v);q.pos=c.v;ev.push('🪜 '+p+'→'+c.v);}
+  else if(c.t==='tobog'){jSon('descend');await jeuAnnonce('<div class="jovt">🛷 Glissade du Fouettard !</div><div>'+esc(q.nom)+(q.joker?' utilise son joker vidéo 🃏':' redescend à la case '+c.v)+'</div>',1800,'Niark ! Ma glissade !','fou');jOvFerme();if(!jeuPen(q)){await jeuGlisse(i,c.v);q.pos=c.v;ev.push('🛷 '+p+'→'+c.v);}else ev.push('🃏 joker');}
+  else if(c.t==='pass'){e.revele=e.revele||{};e.revele[p]=1;jeuBoardDessin();var av=c.v>p;jSon(av?'monte':'descend');await jeuAnnonce('<div class="jovt">🧱 Cheminée secrète !</div><div style="font-size:1.3em">'+(av?'Elle vous propulse':'Elle vous renvoie')+' à la case <b>'+c.v+'</b></div>',2200,av?'Une cheminée secrète ! Hop, vers le haut !':'Oh non, une cheminée qui redescend !',av?'coc:bisou':'coc:boude');jOvFerme();if(av||!jeuPen(q)){await jeuGlisse(i,c.v);q.pos=c.v;ev.push('❓ '+p+'→'+c.v);}else ev.push('🃏 joker');}
+  else if(c.t==='jaune'||c.t==='rouge'||c.t==='noir'){var n=JEU_PEN[c.t];jSon('mal');await jeuAnnonce('<div class="jovt" style="font-size:3em">'+T.i+'<small class="jsac">'+T.k+'</small></div><div class="jovt">'+T.l+' !</div><div>'+(q.joker?esc(q.nom)+' utilise son joker vidéo 🃏':n+' cases en arrière')+'</div>',2000,'Niark niark ! '+T.l+' !','fou');jOvFerme();if(!jeuPen(q)){var b=Math.max(0,p-n);await jeuMarche(i,p,b);q.pos=b;ev.push(T.i+' −'+n);}else ev.push('🃏 joker');}
+  else if(c.t==='vest'){q.mods.push({mod:'demi',c:'Prison de glace : touches ÷2'});jSon('mal');await jeuAnnonce('<div class="jovt">🧊 Prison de glace</div><div>Au prochain tour, les touches de '+esc(q.nom)+' comptent moitié.</div>',2200,'Gelés dans ma prison de glace !','fou');ev.push('🧊');}
+  else if(c.t==='kine'){q.mods.push({mod:'sansde',c:'Infirmerie : pas de dé'});await jeuAnnonce('<div class="jovt">🩹 Infirmerie des lutins</div><div>Pas de dé pour '+esc(q.nom)+' au prochain tour.</div>',2200,'Infirmerie des lutins : pas de dé au prochain tour.','coc:larmes');ev.push('🩹');}
+  else if(c.t==='pere'&&!prof){jSon('cloche');await jeuAnnonce('<div class="jovt">🎅 Renfort du Père Noël !</div><div>Le Père Noël offre un dé à '+esc(q.nom)+'</div>',1600,'Ho ho ho ! Un dé en cadeau.','coc:patine');var d=await jeuLanceDe('🎅 Dé cadeau');await jAttendre(600);jOvFerme();var a=Math.min(N,p+d);await jeuMarche(i,p,a);q.pos=a;ev.push('🎅 +'+d);}
   else if(c.t==='chance'){var k=jeuCarte('chance',i);await jeuMontreCarte('chance',k,q);jOvFerme();ev.push('🎁 '+k.t);await jeuChance(i,k,ev);}
   else if(c.t==='piste'){var k2=jeuCarte('piste',i);await jeuMontreCarte('piste',k2,q);jOvFerme();q.mods.push(k2);ev.push('⚡ '+(k2.c||k2.t));}
   /* embuscade : on s'arrête sur la case d'une autre équipe */
@@ -502,7 +561,7 @@ async function jeuEffet(i,ev,prof){
     var ga=Math.min(N,G.pos+5),pb=Math.max(0,Pe.pos-5);await jeuMarche(g,G.pos,ga);G.pos=ga;await jeuMarche(perd,Pe.pos,pb);Pe.pos=pb;ev.push('⚔️ '+(g===i?'gagnée +5':'perdue −5'));var tr=e.tour.res&&e.tour.res[o];if(tr)tr.ev.push('⚔️ '+(g===o?'gagnée +5':'perdue −5'));}
 }
 async function jeuChance(i,k,ev){var e=jeuE(),q=e.equipes[i],N=e.cfg.cases,p=q.pos;
-  if(k.av){if(k.av<0&&jeuPen(q)){await jeuAnnonce('<div class="jovt">🃏 Joker vidéo utilisé !</div>',1500);return;}var a=Math.max(0,Math.min(N,p+k.av));await jeuMarche(i,p,a);q.pos=a;}
+  if(k.av){if(k.av<0&&jeuPen(q)){await jeuAnnonce('<div class="jovt">🃏 Joker vidéo utilisé !</div>',1500,'','coc:malice');return;}var a=Math.max(0,Math.min(N,p+k.av));await jeuMarche(i,p,a);q.pos=a;}
   else if(k.tete){var m=Math.max.apply(null,e.equipes.map(function(x){return x.pos;}));if(m>p){await jeuGlisse(i,m);q.pos=m;}}
   else if(k.swap){var dev=e.equipes.map(function(x,j){return j;}).filter(function(j){return e.equipes[j].pos>p;}).sort(function(a,b){return e.equipes[a].pos-e.equipes[b].pos;})[0];if(dev!=null){var Q=e.equipes[dev],pp=Q.pos;Q.pos=p;q.pos=pp;jeuPionPlace(dev,p);await jeuGlisse(i,pp);}}
   else if(k.de){var d=await jeuLanceDe('🎲 Relance');await jAttendre(500);jOvFerme();var a2=Math.min(N,p+d);await jeuMarche(i,p,a2);q.pos=a2;}
