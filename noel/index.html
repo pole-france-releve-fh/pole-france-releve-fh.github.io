@@ -402,12 +402,12 @@ body.cat-tel #app{max-width:390px;margin:0 auto;border-left:3px solid var(--ink)
 .jmsvg{position:absolute;left:0;top:0;pointer-events:none;overflow:visible}
 .jmfl{animation:jmfl 1.2s linear infinite}@keyframes jmfl{to{stroke-dashoffset:-40}}
 .jmc{position:absolute;width:var(--s);height:calc(var(--s)*.6);margin:calc(var(--s)*-.3) 0 0 calc(var(--s)*-.5);border-radius:50%;background:var(--cb,#fffaf0);border:3px solid var(--ink);box-shadow:0 calc(var(--s)*.07) 0 var(--ink);display:flex;align-items:center;justify-content:center;z-index:1}
-.jmc small{font-family:'Dela',sans-serif;font-size:calc(var(--s)*.3);color:var(--ink);line-height:1}
-.jmc span{position:absolute;left:50%;bottom:62%;transform:translateX(-50%);font-size:calc(var(--s)*.52);line-height:1;filter:drop-shadow(0 3px 0 rgba(42,22,48,.45));animation:jmbob 2.6s ease-in-out infinite;pointer-events:none}
+.jmc small{position:relative;z-index:2;font-family:'Dela',sans-serif;font-size:calc(var(--s)*.3);color:var(--ink);line-height:1}
+.jmc span{position:absolute;left:50%;bottom:78%;transform:translateX(-50%);font-size:calc(var(--s)*.5);line-height:1;filter:drop-shadow(0 3px 0 rgba(42,22,48,.45));animation:jmbob 2.6s ease-in-out infinite;pointer-events:none}
 .jmc em{position:absolute;right:-12%;top:-30%;font-style:normal;font-family:'Dela',sans-serif;font-size:calc(var(--s)*.24);color:#fff;-webkit-text-stroke:3px var(--ink);paint-order:stroke fill}
 @keyframes jmbob{50%{transform:translate(-50%,-10%)}}
 .jmc.jt-dep{background:#fde68a}.jmdep{position:absolute;top:110%;font-family:'Dela',sans-serif;font-size:calc(var(--s)*.26);background:#fff;border:2px solid var(--ink);border-radius:6px;padding:0 6px;white-space:nowrap;color:var(--ink)}
-.jmc.jt-arr span{font-size:calc(var(--s)*.7);bottom:40%}.jmc.jt-arr{background:#ffd66b;box-shadow:0 0 0 4px #fff3,0 0 24px 8px #ffe48a}
+.jmc.jt-arr span{font-size:calc(var(--s)*.7);bottom:70%}.jmc.jt-arr{background:#ffd66b;box-shadow:0 0 0 4px #fff3,0 0 24px 8px #ffe48a}
 .jmcam.ov .jmc{width:12px;height:7px;margin:-3.5px 0 0 -6px;border-width:1.5px;box-shadow:0 1.5px 0 var(--ink)}
 .jmcam.ov .jmc small{position:absolute;top:-15px;font-size:11px;color:#fff;-webkit-text-stroke:3px var(--ink);paint-order:stroke fill}
 .jmcam.ov .jmc span{font-size:14px;bottom:30%;animation:none}
