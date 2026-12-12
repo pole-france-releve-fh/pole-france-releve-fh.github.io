@@ -13,6 +13,15 @@ var COC={tete:[277,0,172,164],bras:[127,162,189,838],pt:[393.75,162.5],pb:[287.5
 /* le Père Fouettard nargue les équipes après chaque tour ({e} = équipe de tête) */
 var JEU_FOU=['Niark niark ! Les {e} se croient près du sommet ? Mes sacs de charbon les attendent !','Cocote est à moi ! Les {e} peuvent toujours grimper, ha ha !','Encore un tour de perdu… pour vous ! Les {e}, je vous ai à l\'œil.','Grrr… les {e} montent trop vite. Il me faut plus de glissades !','Vous n\'atteindrez jamais ma cage. Jamais ! Même pas vous, les {e}.','Ho ho… non, pas « ho ho ho » : NIARK NIARK ! Courage, les {e}… vous en aurez besoin.'];
 var JEU_PEN={jaune:3,rouge:8,noir:15};
+/* voix (synthèse du navigateur) : réglables ; nom = voix française choisie (sinon la première) */
+var JEU_VOIX={coc:{pitch:1.45,rate:1.04,nom:''},fou:{pitch:.45,rate:.92,nom:''},mj:{pitch:1,rate:1,nom:''}};
+/* charbon : 'sac' = sacs S / M / XL ; 'chiffre' = le nombre de cases à reculer est écrit sur la case (−3, −8, −15) */
+var JEU_CHARBON='sac';
+function jeuCharbon(m){JEU_CHARBON=m;var c=m==='chiffre';
+  JEU_CASES.jaune=c?{i:'−'+JEU_PEN.jaune,l:'Charbon du Fouettard',c:'#4a4150',k:''}:{i:'🪨',l:'Petit sac de charbon',c:'#ece6f0',k:'S'};
+  JEU_CASES.rouge=c?{i:'−'+JEU_PEN.rouge,l:'Charbon du Fouettard',c:'#2f2836',k:''}:{i:'🪨',l:'Sac de charbon',c:'#d2c6dc',k:'M'};
+  JEU_CASES.noir=c?{i:'−'+JEU_PEN.noir,l:'Charbon du Fouettard',c:'#141016',k:''}:{i:'🪨',l:'Énorme sac de charbon',c:'#a596b2',k:'XL'};
+  document.body&&document.body.classList.toggle('chb-chiffre',c);}
 /* équipe des coachs : toujours ensemble. n = nom dans l'onglet Accès (pour saisir son score sur son téléphone), l = nom affiché.
    Règle spéciale (départ 3-0, non valable adverse = −1 pour l'adversaire) : Mathieu Luis seulement. */
 var JEU_COACHS=[{n:'Guy',l:'Guy de Lamballerie',re:/^GUY( DE LAMBALLERIE)?$/},{n:'Mathieu Luis',l:'Mathieu Luis',re:/^MATHIEU (LUIS|LOUIS)$/,spe:1},{n:'Sébastien Geng',l:'Sébastien Geng',re:/^SEBASTIEN GENG$/},{n:'Anthony Aurey',l:'Anthony Aurey',re:/^ANTHONY AUREY$/},{n:'Tom Voltz',l:'Tom Voltz',re:/^TOM VOLTZ$/}];
@@ -84,7 +93,7 @@ function jParle(on,qui){[].forEach.call(document.querySelectorAll(qui==='fou'?'.
 function jDire(txt,qui){qui=String(qui||'').split(':')[0];var T=String(txt).replace(/<[^>]+>/g,''),est=900+T.length*62;
   return new Promise(function(ok){var fini=false,f=function(){if(fini)return;fini=true;jParle(false,qui);ok();};
     if(!JEU.son||!window.speechSynthesis){jParle(true,qui);setTimeout(f,Math.min(est,6000));return;}
-    try{var u=new SpeechSynthesisUtterance(T.replace(/[^\wÀ-ÿ'’,.!?:;\- ]/g,' '));u.lang='fr-FR';u.rate=qui==='fou'?.92:1.04;u.pitch=qui==='fou'?.45:qui==='coc'?1.45:1;u.onstart=function(){jParle(true,qui);};u.onend=u.onerror=f;var v=speechSynthesis.getVoices().filter(function(x){return /^fr/i.test(x.lang);})[0];if(v)u.voice=v;speechSynthesis.cancel();speechSynthesis.speak(u);setTimeout(f,est+4000);}catch(e){f();}});}
+    try{var u=new SpeechSynthesisUtterance(T.replace(/[^\wÀ-ÿ'’,.!?:;\- ]/g,' ')),VR=JEU_VOIX[qui]||JEU_VOIX.mj;u.lang='fr-FR';u.rate=VR.rate;u.pitch=VR.pitch;u.onstart=function(){jParle(true,qui);};u.onend=u.onerror=f;var FR=speechSynthesis.getVoices().filter(function(x){return /^fr/i.test(x.lang);}),v=FR.filter(function(x){return VR.nom&&x.name===VR.nom;})[0]||FR[0];if(v)u.voice=v;speechSynthesis.cancel();speechSynthesis.speak(u);setTimeout(f,est+4000);}catch(e){f();}});}
 function jAttendre(ms){return new Promise(function(ok){setTimeout(ok,ms);});}
 
 /* ---------- vue ---------- */
@@ -270,7 +279,7 @@ function jeuSlides(){var e=jeuE(),c=e.cfg,T=e.equipes.length,b=jeuBouts(e),co=e.
     ['Vos touches vous font grimper','On additionne toutes les touches mises par votre équipe pendant le tour. Puis on lance le dé : touches + dé = le nombre de cases à monter vers moi.'],
     ['Saisissez votre score','À la fin de votre match, entrez le score dans l\'appli. Le maître du jeu vérifie tout à l\'écran avant de faire avancer les pions.'],
     ['Guirlandes et glissades','🪜 Une guirlande-liane vous fait grimper d\'un coup. 🛷 Une glissade du Fouettard vous fait redescendre. Les flèches sur le sapin montrent où elles mènent.','surprise'],
-    ['Les sacs de charbon','Le Fouettard a semé ses sacs de charbon : petit sac (S) '+JEU_PEN.jaune+' cases en arrière, sac (M) '+JEU_PEN.rouge+' cases, énorme sac (XL) '+JEU_PEN.noir+' cases. Il n\'y en a pas dans les premières cases.','colere'],
+    (JEU_CHARBON==='chiffre'?['Le charbon du Fouettard','Sur les cases noires, le Fouettard a jeté du charbon. Le chiffre écrit sur la case, c\'est le nombre de cases à reculer : <b>−'+JEU_PEN.jaune+'</b>, <b>−'+JEU_PEN.rouge+'</b> ou <b>−'+JEU_PEN.noir+'</b>. Il n\'y en a pas dans les premières cases.','colere']:['Les sacs de charbon','Le Fouettard a semé ses sacs de charbon : petit sac (S) '+JEU_PEN.jaune+' cases en arrière, sac (M) '+JEU_PEN.rouge+' cases, énorme sac (XL) '+JEU_PEN.noir+' cases. Il n\'y en a pas dans les premières cases.','colere']),
     ['Les cheminées secrètes','Certaines cases ont l\'air ordinaires… mais cachent une cheminée secrète. On ne la découvre qu\'en tombant dessus : elle peut vous propulser vers le haut, ou vous renvoyer en bas !'],
     ['Cadeaux et sortilèges','🎁 Cadeau mystère : on avance, on recule, on échange sa place… 🌀 Sortilège du Fouettard : une règle spéciale pour vos matchs du tour suivant (départ à 2-0, à 0-2, pas de coup lancé…).'],
     ['Prison, infirmerie et renfort','🧊 Prison de glace : vos touches comptent moitié au tour suivant. 🩹 Infirmerie des lutins : pas de dé au tour suivant. 🎅 Renfort du Père Noël : un dé en cadeau, tout de suite.'],
@@ -512,7 +521,7 @@ async function jeuLanceDe(lib){var v=jeuRnd(6)+1;jOv('<div class="jovt">'+lib+'<
   $('jdb').classList.add('tombe');$('jdsh').classList.add('tombe');setTimeout(function(){jSon('pas');},700);setTimeout(function(){jSon('pas');},1150);
   await jAttendre(1900);var x=$('jdv');if(x)x.textContent=v;return v;}
 function jeuCarte(type,qi){var e=jeuE(),pi=e.pioche[type];if(!pi.length)pi=e.pioche[type]=jeuMele((type==='chance'?JEU_CHANCE:JEU_PISTE).map(function(_,i){return i;}));return (type==='chance'?JEU_CHANCE:JEU_PISTE)[pi.shift()];}
-async function jeuMontreCarte(type,c,q){jSon('carte');jOv('<div class="jcarte '+type+'"><div class="jcin"><div class="jcd">'+(type==='chance'?'🎁':'⚡')+'</div><div class="jcf"><div class="jck">'+(type==='chance'?'Carte chance':'Carte piste')+'</div><div class="jctx">'+esc(c.t).replace(/(\d)-(\d)/g,'$1&#8209;$2')+'</div><div class="jcq" style="color:'+q.coul+'">'+q.emb+' '+esc(q.nom)+'</div></div></div></div>');await jAttendre(60);var x=document.querySelector('.jcarte');if(x)x.classList.add('tourne');jDire(c.t);await jAttendre(3600);}
+async function jeuMontreCarte(type,c,q){jSon('carte');jOv('<div class="jcarte '+type+'"><div class="jcin"><div class="jcd">'+(type==='chance'?'🎁':'⚡')+'</div><div class="jcf"><div class="jck">'+(type==='chance'?'Cadeau mystère':'Sortilège du Fouettard')+'</div><div class="jctx">'+esc(c.t).replace(/(\d)-(\d)/g,'$1&#8209;$2')+'</div><div class="jcq" style="color:'+q.coul+'">'+q.emb+' '+esc(q.nom)+'</div></div></div></div>');await jAttendre(60);var x=document.querySelector('.jcarte');if(x)x.classList.add('tourne');jDire(c.t);await jAttendre(3600);}
 async function jeuAnnonce(html,ms,dire,qui){var f=qui==='fou',po=!f&&qui&&qui.indexOf('coc:')===0?qui.slice(4):'';jOv('<div class="jann'+(f?' fou':'')+(po?' pose':'')+'">'+(po?'<div class="jfig">'+jeuPose(po)+'</div>':'<div class="jbust">'+(f?jeuFouettard():jeuCocote())+'</div>')+'<div class="jbul2"><div class="jnom">'+(f?'Le Père Fouettard':'Cocote')+'</div>'+html+'</div></div>','manga'+(f?' fou':''));if(dire)jDire(dire,f?'fou':'coc');await jAttendre(ms||2200);}
 function jeuPen(q){if(q.joker){q.joker=0;return true;}return false;}
 async function jeuDeplacements(){

@@ -377,6 +377,19 @@ input,select{border:2px solid var(--ink);border-radius:8px}
 .jcv{position:absolute;left:50%;top:0;height:100%;transform:translateX(-50%);box-shadow:0 0 80px rgba(0,0,0,.6)}
 .jcbul.c.v{left:auto;right:4%;top:auto;bottom:10%;max-width:min(440px,40vw)}
 @media(max-width:800px){.jcbul.c.v{right:5%;left:5%;max-width:none;bottom:5%}}
+/* charbon en chiffres : case noire, chiffre blanc */
+.chb-chiffre .jc.jt-jaune span,.chb-chiffre .jc.jt-rouge span,.chb-chiffre .jc.jt-noir span{font-family:'Dela',sans-serif;color:#fff;font-size:calc(var(--s)*.4);line-height:1;letter-spacing:-.04em}
+.chb-chiffre .jc.jt-jaune small,.chb-chiffre .jc.jt-rouge small,.chb-chiffre .jc.jt-noir small{color:#fff;opacity:.6}
+/* catalogue */
+#catb{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:120;display:flex;align-items:center;gap:8px;background:#fff;border:3px solid var(--ink);border-radius:12px;box-shadow:5px 5px 0 var(--ink);padding:6px 8px;max-width:calc(100vw - 16px)}
+#catb .go{width:auto;padding:6px 16px}
+.catt{display:flex;align-items:center;gap:8px;min-width:0}.catt b{font-family:'Dela',sans-serif;font-size:22px;color:var(--vel)}.catt span{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46vw}.catt small{color:var(--mut);white-space:nowrap}
+.catl{max-width:620px;max-height:84vh;overflow:auto}
+.catli{display:block;width:100%;text-align:left;border:0;background:none;padding:6px 8px;border-radius:8px;font:inherit;cursor:pointer}.catli:hover,.catli.on{background:#fff3f8}.catli b{display:inline-block;min-width:2em;color:var(--vel)}
+.catsec{font-family:'Dela',sans-serif;margin:12px 0 4px;color:var(--ink)}
+.catvt{width:100%;border-collapse:collapse;margin:10px 0}.catvt td,.catvt th{padding:6px;border-bottom:1px solid #eadcea;text-align:left}
+body.cat-tel #app{max-width:390px;margin:0 auto;border-left:3px solid var(--ink);border-right:3px solid var(--ink);min-height:100vh;background:rgba(255,255,255,.25)}
+@media(max-width:700px){.catt span{max-width:38vw}.catt small{display:none}}
 </style>
 </head>
 <body>
@@ -387,6 +400,7 @@ var Q=new URLSearchParams(location.search),TEST=Q.get('test')==='1';
 var API_URL='https://script.google.com/macros/s/'+(TEST?'AKfycbwEJZdvaUq8P9VKiMkxSoMMKKSonE9zxtJBG8oi1Tl1FOXPdxNWulTmz13SBLyEQJ0Y':'AKfycbxm3C8aW7kjv6PQCQ151w3swN17ugD58ADi8hiAgwNe16uHQDzLRbR15HKcy8GILsOJ')+'/exec';
 var KEY=Q.get('k')||'';if(KEY){try{localStorage.setItem('pfr_k',KEY);}catch(e){}try{history.replaceState(null,'',location.pathname+(TEST?'?test=1':''));}catch(e){}}
 if(!KEY){try{KEY=localStorage.getItem('pfr_k')||'';}catch(e){}}
+var CATA=Q.get('catalogue')==='1';if(CATA)KEY='demo';
 var VIEW='noel',D={tireurs:null};
 function $(id){return document.getElementById(id);}
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
@@ -397,12 +411,13 @@ function runReseau(fn,a){return fetch(API_URL,{method:'POST',body:JSON.stringify
 function run(fn){return runReseau(fn,[].slice.call(arguments,1));}
 </script>
 <script src="jeu.js"></script>
+<script>if(CATA)document.write('<script src="catalogue.js"><\/script>');</script>
 <script>
 (function(){
   if(TEST)document.title='TEST · '+document.title;
   if(!KEY){$('app').innerHTML='<div class="jsl"><div class="jsli">🎄</div><div class="jslt">Jeu de l\'oie de Noël</div><div class="jslx">Ouvrez d\'abord l\'appli du pôle sur ce téléphone (avec votre lien personnel), puis touchez « 🎄 Jeu de Noël ».</div><a class="go" style="margin-top:20px;text-decoration:none" href="../">Ouvrir l\'appli du pôle</a></div>';return;}
   if(Q.get('joueur')==='1')JEU.joueur=true;
-  vNoel();
+  if(CATA){document.title='Catalogue · '+document.title;catDemarre();}else vNoel();
   window.addEventListener('resize',function(){if(JEU.anim)return;var e=jeuE();if(e&&e.phase==='jeu'&&$('jboard'))jeuBoardDessin();});
   document.addEventListener('fullscreenchange',function(){if(!document.fullscreenElement&&JEU.ecran){JEU.ecran=false;vNoel();}});
 })();
