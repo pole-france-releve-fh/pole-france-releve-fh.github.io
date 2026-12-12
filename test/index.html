@@ -12,7 +12,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="PFR Fleuret">
-<script>window.APP_V='pfr-test-v77';window.PFR_TEST=true;</script>
+<script>window.APP_V='pfr-test-v78';window.PFR_TEST=true;</script>
 
 <base target="_top">
 <meta charset="utf-8">
@@ -885,6 +885,7 @@ body.th-piste .tag{text-transform:lowercase;font-weight:700}body.th-piste .tag::
 .pg-l .pt.on .pn,.pg-l .pt.on .po,.pg-l .pt.on .tcat,.pg-l .pt.on .pe2{color:#fff!important}
 .pg-l .pt.on .pdl i{box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.6)}.pg-l .pt.on .pdl i.f{background:#fff}
 @media (max-width:900px){.pg-l .pt,.pg-l .pt[class*="tc-"]{flex:0 0 auto!important;margin:0!important;max-width:200px}.pg-l .pt .pn{flex-basis:auto}}
+.noelb{display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,#0d1b3d,#1f3f94);color:#fff;border-radius:14px;padding:10px 14px;margin:0 0 12px;text-decoration:none;box-shadow:0 4px 14px rgba(13,27,61,.25)}.noelb span{font-size:30px}.noelb div{flex:1}.noelb b{display:block}.noelb small{opacity:.8}.noelb i{font-style:normal;font-size:24px}
 </style>
 </head>
 <body>
@@ -1152,9 +1153,11 @@ function render(){
   $('stabs').innerHTML=g?'<div class="chips stabs">'+(function(){var vu={},o='';GRP[g].forEach(function(x){var f=famDe(x[0]);if(f){if(vu[f])return;vu[f]=1;o+='<button class="chip'+(f===fm?' on':'')+'" data-sv="'+(FAMV[f]||FAMS[f].v[0][0])+'">'+FAMS[f].l+'</button>';return;}o+='<button class="chip'+(x[0]===VIEW?' on':'')+'" data-sv="'+x[0]+'">'+x[1]+'</button>';});return o;})()+'</div>'+(fm?'<div class="ftabs">'+FAMS[fm].v.map(function(x){return '<button class="'+(x[0]===VIEW?'on':'')+'" data-sv="'+x[0]+'">'+x[1]+'</button>';}).join('')+'</div>':''):'';
   var sOn=document.querySelector('#stabs .chip.on');if(sOn&&sOn.parentNode.scrollWidth>sOn.parentNode.clientWidth)sOn.parentNode.scrollLeft=Math.max(0,sOn.offsetLeft-sOn.parentNode.offsetLeft-40);
   try{({saison:vSaison,suivi:vSuivi,connexions:vConnexions,charge:vCharge,compets:vMesCompets,muscu:vMuscu,rpe:vRPE,jour:vJour,semaine:vSemaine,calendrier:vCalMois,priorites:vPriorites,annuel:vAnnuel,seances:vSeances,tireurs:vTireurs,resultats:vResultats,wellness:vWellness,budget:vBudget,compte:vCompte,vacations:vVacations,mesvac:vMesVac,materiel:vMateriel,saisie:vSaisie,droits:vDroits,smr:vSmr,moi:vMoi,wellnessT:vWellnessT,dispos:vDispos,lecons:vLecons,imprimables:vImprimables})[VIEW]();}catch(e){errNoter('vue',e.message,e.stack);$('app').innerHTML='<div class="card err">Cette page n\'a pas pu s\'afficher. Le problème a été signalé automatiquement à Guy. <button class="btn sm" onclick="render()">Réessayer</button></div>';}
-  majNonLues();
+  majNonLues();noelBandeau();
   window.scrollTo(0,0);
 }
+/* jeu de l'oie de Noël (14/12) : appli à part, même compte ; lien affiché jusqu'au 15/12 */
+function noelBandeau(){if(today()>'2026-12-15'||['jour','moi','semaine'].indexOf(VIEW)<0||!$('app')||$('noelB'))return;var u=(window.PFR_TEST?'../noel/?test=1':'noel/');$('app').insertAdjacentHTML('afterbegin','<a id="noelB" class="noelb" href="'+u+'"><span>🎄</span><div><b>Jeu de l\'oie de Noël</b><small>Lundi 14 décembre, 16h30 · inscription et avatar</small></div><i>›</i></a>');}
 
 /* ---------------- DISPONIBILITÉS + PLANIFICATION DES LEÇONS ---------------- */
 var JD=['Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi'],T0=7*60,T1=21*60;
