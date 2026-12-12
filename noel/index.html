@@ -81,17 +81,7 @@ input,select{font:inherit;width:100%;padding:9px 11px;border:1px solid #cbd5e1;b
 /* partie */
 .jgame{display:grid;grid-template-columns:1fr 290px;gap:12px;align-items:start}
 @media(max-width:900px){.jgame{grid-template-columns:1fr}}
-.jboard{position:relative;background:#fff;border-radius:16px;padding:0;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.25)}
-.jgrid{position:relative;margin:0 auto}
-.jc{position:absolute;width:var(--s);height:var(--s);border:1px solid #e2e8f0;display:flex;align-items:center;justify-content:center;background:#fff}
-.jc small{position:absolute;top:1px;left:3px;font-size:calc(var(--s) * .2);color:#94a3b8;font-weight:700}
-.jc span{font-size:calc(var(--s) * .44)}
-.jc.jarr span{font-size:calc(var(--s) * .7)}
 .jsvg{position:absolute;left:0;top:0;pointer-events:none}
-.jpi{position:absolute;left:0;top:0;border-radius:50%;background:#fff;box-shadow:0 0 0 3px var(--c),0 3px 8px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;transition:transform .14s ease-out;z-index:5;line-height:1}
-.jpi.hop{animation:hop .16s}
-.jpi.vole{transition:transform .85s cubic-bezier(.5,-.3,.4,1.3);z-index:9}
-@keyframes hop{50%{margin-top:-10px}}
 .jside{display:flex;flex-direction:column;gap:10px}
 .jtour{color:#fff;font-size:22px;text-align:center}.jtour b{font-size:34px;color:#fde68a}
 .jcls{background:#fff;border-radius:14px;padding:6px;box-shadow:0 10px 30px rgba(0,0,0,.22)}
@@ -132,13 +122,6 @@ input,select{font:inherit;width:100%;padding:9px 11px;border:1px solid #cbd5e1;b
 .jbig{font-size:26px;font-weight:900}
 .jeqan{border-top:10px solid var(--c);padding-top:14px;border-radius:6px}.jeqan .jemb{font-size:70px;display:block}.jeqan b{font-size:28px;display:block}.jeqan .jbig{font-size:40px;margin-top:6px}
 /* dé */
-.jdes{perspective:700px;display:flex;justify-content:center;margin:20px 0}
-.jde{width:120px;height:120px;position:relative;transform-style:preserve-3d;transition:transform .5s ease-out}
-.jde i{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#fff;border:3px solid #c4122f;border-radius:20px;font-style:normal;font-size:118px;line-height:1;color:#c4122f;backface-visibility:hidden}
-.jde .f1{transform:translateZ(60px)}.jde .f2{transform:rotateY(90deg) translateZ(60px)}.jde .f3{transform:rotateY(180deg) translateZ(60px)}.jde .f4{transform:rotateY(-90deg) translateZ(60px)}.jde .f5{transform:rotateX(90deg) translateZ(60px)}.jde .f6{transform:rotateX(-90deg) translateZ(60px)}
-.jde.roule{animation:roule .55s linear infinite}
-@keyframes roule{0%{transform:rotateX(0) rotateY(0) translateY(0)}50%{transform:rotateX(200deg) rotateY(120deg) translateY(-30px)}100%{transform:rotateX(360deg) rotateY(360deg) translateY(0)}}
-.jdv{font-size:54px;font-weight:900;color:#c4122f;min-height:60px}
 /* cartes */
 .jcarte{perspective:1000px;width:min(420px,86vw);height:300px;margin:0 auto}
 .jcin{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .8s cubic-bezier(.4,1.4,.6,1)}
@@ -174,6 +157,56 @@ body.jecran #app{max-width:none;padding:10px 16px}
 .jsnow{position:fixed;inset:0;pointer-events:none;z-index:60}
 .jeu.big .jsnow{z-index:1}
 @media(max-width:600px){.jtit{font-size:18px}.jpis{grid-template-columns:1fr}.jpm{grid-template-columns:58px 1fr;}.jpm .jvs{display:none}.jscr{grid-template-columns:34px 1fr 52px 10px 52px;}.jscr .jsn.r{grid-column:2}.jscr .jsrc{display:none}.jcfg{grid-template-columns:1fr 1fr}.jpod{gap:6px}.jpd .jemb{font-size:38px}.jpd b{font-size:14px}}
+
+/* ---- sapin en 3D ---- */
+.jboard{position:relative;perspective:1600px;perspective-origin:50% 0%;padding-top:10px}
+.jplan{position:relative;margin:0 auto;transform:rotateX(17deg);transform-origin:50% 100%;transform-style:preserve-3d}
+.jc{position:absolute;width:calc(var(--s)*.88);height:calc(var(--s)*.88);margin:calc(var(--s)*.06);border-radius:calc(var(--s)*.24);background:var(--cb,#f8fafc);box-shadow:0 calc(var(--s)*.07) 0 rgba(0,0,0,.32),inset 0 -3px 0 rgba(0,0,0,.08),inset 0 2px 0 rgba(255,255,255,.7);display:flex;align-items:center;justify-content:center}
+.jc small{position:absolute;top:1px;left:4px;font-size:calc(var(--s)*.19);color:#64748b;font-weight:800}
+.jc span{font-size:calc(var(--s)*.46);filter:drop-shadow(0 1px 1px rgba(0,0,0,.25))}
+.jc.jt-arr{background:none;box-shadow:none}.jc.jt-arr span{font-size:calc(var(--s)*1.15);filter:drop-shadow(0 0 12px #fde047);animation:etoile 2.4s ease-in-out infinite}.jc.jt-arr small{display:none}
+@keyframes etoile{50%{transform:scale(1.12) rotate(8deg)}}
+.jc.jt-dep{background:#fde68a}.jdep{position:absolute;bottom:-1.5em;font-size:calc(var(--s)*.2);color:#fde68a;white-space:nowrap}
+.jglo{animation:glo 2.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}@keyframes glo{50%{opacity:.5}}
+.jpi{position:absolute;left:0;top:0;transition:transform var(--dt,160ms) ease-in-out;transform-style:preserve-3d}
+.jpo{position:absolute;left:8%;bottom:-6%;width:84%;height:34%;border-radius:50%;background:rgba(0,0,0,.4);filter:blur(2px)}
+.jpk{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#e2e8f0 70%);box-shadow:0 0 0 3px var(--c),0 5px 0 2px var(--c),0 8px 10px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;transform-origin:50% 100%;transform:rotateX(-17deg) translateY(-14%);line-height:1}
+.jpi.hop .jpk{animation:saut var(--dt,160ms) ease-out}
+.jpi.hop .jpo{animation:ombre var(--dt,160ms) ease-out}
+@keyframes saut{0%,100%{transform:rotateX(-17deg) translateY(-14%)}45%{transform:rotateX(-17deg) translateY(-75%) scale(1.06)}}
+@keyframes ombre{45%{transform:scale(.55);opacity:.35}}
+.jpi.vole{transition:transform 1.05s cubic-bezier(.45,0,.3,1)}
+.jpi.vole .jpk{animation:vol 1.05s ease-in-out}.jpi.vole .jpo{animation:ombre2 1.05s ease-in-out}
+@keyframes vol{0%,100%{transform:rotateX(-17deg) translateY(-14%)}50%{transform:rotateX(-17deg) translateY(-280%) scale(1.35)}}
+@keyframes ombre2{50%{transform:scale(.4);opacity:.2}}
+/* ---- dé 3D ---- */
+.jdes{position:relative;height:230px;perspective:900px;margin:6px 0}
+.jdb{position:absolute;left:50%;top:50px;width:110px;height:110px;margin-left:-55px;transform-style:preserve-3d}
+.jdb.tombe{animation:tombe 1.8s cubic-bezier(.3,0,.4,1)}
+@keyframes tombe{0%{transform:translateY(-200px)}32%{transform:translateY(0)}46%{transform:translateY(-46px)}60%{transform:translateY(0)}72%{transform:translateY(-14px)}82%,100%{transform:translateY(0)}}
+.jde{position:relative;width:110px;height:110px;transform-style:preserve-3d}
+.jde i{position:absolute;inset:0;background:linear-gradient(145deg,#ffffff,#e5e7eb);border-radius:20px;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:13px;box-shadow:inset 0 0 14px rgba(0,0,0,.18);backface-visibility:hidden;border:1px solid #d1d5db}
+.jde i b{width:22px;height:22px;border-radius:50%;margin:auto}.jde i b.on{background:radial-gradient(circle at 35% 35%,#f43f5e,#7f1d1d)}
+.jde .f1{transform:translateZ(55px)}.jde .f2{transform:rotateY(90deg) translateZ(55px)}.jde .f3{transform:rotateY(180deg) translateZ(55px)}.jde .f4{transform:rotateY(-90deg) translateZ(55px)}.jde .f5{transform:rotateX(90deg) translateZ(55px)}.jde .f6{transform:rotateX(-90deg) translateZ(55px)}
+.jdsh{position:absolute;left:50%;top:188px;width:130px;height:26px;margin-left:-65px;border-radius:50%;background:rgba(0,0,0,.28);filter:blur(5px)}
+.jdsh.tombe{animation:dsh 1.8s cubic-bezier(.3,0,.4,1)}@keyframes dsh{0%{transform:scale(.25);opacity:.2}32%{transform:scale(1);opacity:1}46%{transform:scale(.7)}60%,100%{transform:scale(1)}}
+.jdv{font-size:54px;font-weight:900;color:#c4122f;min-height:60px}
+/* ---- Riposte le lutin ---- */
+.jsl2{display:grid;grid-template-columns:minmax(170px,300px) 1fr;gap:26px;align-items:end;max-width:1180px;margin:20px auto}
+.jsl2l{align-self:end}
+.jlutin{width:100%;height:auto;display:block;filter:drop-shadow(0 14px 22px rgba(0,0,0,.45));animation:flotte 3s ease-in-out infinite}
+@keyframes flotte{50%{transform:translateY(-8px)}}
+.jlutin .jbo{display:none}.jlutin.parle .jbo{display:block;animation:bouche .17s infinite alternate;transform-box:fill-box;transform-origin:center}.jlutin.parle .jbf{display:none}
+@keyframes bouche{from{transform:scaleY(.25)}to{transform:scaleY(1.1)}}
+.jlutin .jyeux{animation:cligne 4s infinite;transform-box:fill-box;transform-origin:center}@keyframes cligne{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+.jlutin .jbras{transform-box:fill-box;transform-origin:0% 100%;animation:salut 1.6s ease-in-out infinite}@keyframes salut{50%{transform:rotate(-16deg)}}
+.jbulle{position:relative;background:#fff;border-radius:28px;padding:30px 30px 24px;box-shadow:0 20px 50px rgba(0,0,0,.35);text-align:center;margin-bottom:70px}
+.jbulle:before{content:'';position:absolute;left:-30px;bottom:44px;border-top:18px solid transparent;border-bottom:18px solid transparent;border-right:32px solid #fff}
+.jann{display:flex;align-items:center;gap:16px;text-align:left}.jann .jlutin{width:120px;flex:0 0 auto;animation:none}.jbul2{flex:1;text-align:center}
+.jtag{display:inline-flex;align-items:center;gap:4px;font-size:13px;margin:2px 8px 2px 0}
+.jspe{grid-column:1/-1;font-size:12px;font-weight:700;color:#92400e;background:#fef3c7;border-radius:8px;padding:4px 8px}
+.jmod2.spe{background:#fef3c7;color:#92400e}
+@media(max-width:700px){.jsl2{grid-template-columns:1fr;gap:0}.jsl2l{width:150px;margin:0 auto -10px}.jbulle{margin-bottom:0}.jbulle:before{left:50%;top:-28px;bottom:auto;border:16px solid transparent;border-bottom:28px solid #fff;border-top:0;margin-left:-16px}.jann .jlutin{width:80px}}
 </style>
 </head>
 <body>
