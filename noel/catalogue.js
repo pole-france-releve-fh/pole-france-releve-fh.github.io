@@ -37,13 +37,13 @@ function catScenes(){CAT_SC=[
  ['Téléphone d\'un tireur : inscription',function(){var e=catE();JEU.joueur=true;JEU.s.moi=CAT_NOMS[3];var I=JEU.s.inscrits;JEU.s.inscrits=I.filter(function(j){return j.nom!==CAT_NOMS[3];});JEU.s.etat={phase:'inscription',cfg:e.cfg};document.body.classList.add('cat-tel');vNoel();JEU.s.inscrits=I;}],
  ['Téléphone d\'un tireur : mon match',function(){var e=catE();var m=e.tour.matchs[0];JEU.joueur=true;JEU.s.moi=m.a;document.body.classList.add('cat-tel');catJeu(e);}],
  ['L\'intro et les règles',null],
- ['Intro : l\'enlèvement de Cocote (avec la vidéo)',function(){var e=catE();e.phase='equipes';e.anime=0;vNoel();jeuIntro();}]
+ ['Intro : l\'enlèvement de Cocotte (avec la vidéo)',function(){var e=catE();e.phase='equipes';e.anime=0;vNoel();jeuIntro();}]
 ].concat((function(){var e0=JSON.parse(CAT.baseTmp),S;JEU.s.etat=e0;S=jeuSlides();return S.map(function(x,k){return ['Règle '+(k+1)+' : '+x[0].replace(/<[^>]+>/g,''),function(){var e=catE();e.phase='regles';JEU.slide=k;JEU.lu=1;vNoel();setTimeout(function(){var y=jeuSlides()[k];jDire(y[0]+'. '+y[1],'coc');},300);}];});})()).concat([
  ['Pendant un tour',null],
  ['Le sapin (plateau de jeu)',function(){var e=catE();e.equipes.forEach(function(q,i){q.pos=[34,51,27,62,45,40][i]||10;});catJeu(e);}],
  ['Affichage des pistes du tour',function(){var e=catE();catJeu(e);jeuPistesOv();}],
- ['Chrono du tour (Cocote bâille)',function(){var e=catE();catJeu(e);jeuChrono();}],
- ['Chrono : dernière minute (Cocote sursaute)',function(){var e=catE();e.cfg.minutes=0.95;catJeu(e);jeuChrono();}],
+ ['Chrono du tour (Cocotte bâille)',function(){var e=catE();catJeu(e);jeuChrono();}],
+ ['Chrono : dernière minute (Cocotte sursaute)',function(){var e=catE();e.cfg.minutes=0.95;catJeu(e);jeuChrono();}],
  ['Saisie des scores (écran du maître du jeu)',function(){var e=catE();e.tour.etape='scores';e.tour.matchs.forEach(function(m,k){if(k%2)JEU.s.scores[e.tour.n+'|'+k]=[5,k%5,m.a];});catJeu(e);}],
  ['Contrôle des scores avant d\'avancer',function(){var e=catE();e.tour.etape='controle';e.tour.sc=e.tour.matchs.map(function(m,k){return k%2?[5,k%4]:[k%5,5];});catJeu(e);}],
  ['Une équipe avance : touches, dé, déplacement',async function(){var e=catE();e.equipes.forEach(function(q,i){q.pos=10+i*4;});catJeu(e);await jAttendre(600);var q=e.equipes[0];
@@ -59,35 +59,35 @@ function catScenes(){CAT_SC=[
  ['Charbon, version actuelle : énorme sac (XL)',function(){jeuCharbon('sac');return catEffet('noir');}],
  ['Charbon, proposition : le chiffre sur la case (−3)',function(){jeuCharbon('chiffre');return catEffet('jaune');}],
  ['Charbon, proposition : le chiffre sur la case (−15)',function(){jeuCharbon('chiffre');return catEffet('noir');}],
- ['Charbon, proposition : la règle expliquée par Cocote',function(){jeuCharbon('chiffre');var e=catE(),S;e.phase='regles';JEU.s.etat=e;S=jeuSlides();var k=S.map(function(x){return x[0];}).indexOf('Le charbon du Fouettard');JEU.slide=k;JEU.lu=1;vNoel();setTimeout(function(){var y=jeuSlides()[k];jDire(y[0]+'. '+y[1],'coc');},300);}],
+ ['Charbon, proposition : la règle expliquée par Cocotte',function(){jeuCharbon('chiffre');var e=catE(),S;e.phase='regles';JEU.s.etat=e;S=jeuSlides();var k=S.map(function(x){return x[0];}).indexOf('Le charbon du Fouettard');JEU.slide=k;JEU.lu=1;vNoel();setTimeout(function(){var y=jeuSlides()[k];jDire(y[0]+'. '+y[1],'coc');},300);}],
  ['Prison de glace (touches ÷2 au tour suivant)',function(){return catEffet('vest');}],
  ['Infirmerie des lutins (pas de dé au tour suivant)',function(){return catEffet('kine');}],
  ['Renfort du Père Noël (un dé en cadeau)',function(){return catEffet('pere');}],
  ['Cadeau mystère (carte chance)',function(){return catEffet('chance');}],
  ['Sortilège du Fouettard (carte piste)',function(){return catEffet('piste');}],
  ['Embuscade : duel des capitaines',async function(){var e=catE();var x=catCase(e,'n',function(c,i){return i>40;});e.equipes.forEach(function(q,i){q.pos=10+i*3;});e.equipes[1].pos=x;var q=e.equipes[0];q.pos=x-6;catJeu(e);await jAttendre(700);await jeuMarche(0,q.pos,x);q.pos=x;await jeuEffet(0,[],0);}],
- ['Entrée dans le donjon de glace (le Fouettard)',async function(){var e=catE(),N=e.cfg.cases,q=e.equipes[0];e.equipes.forEach(function(q,i){q.pos=40+i*5;});q.pos=N-26;catJeu(e);await jAttendre(600);await jeuMarche(0,q.pos,N-18);q.pos=N-18;jSon('mal');await jeuAnnonce('<div class="jovt">Le donjon de glace</div><div>'+esc(q.nom)+' entre dans mon donjon… Plus que <b>'+(N-q.pos)+' cases</b> avant la cage. Vous ne passerez pas !</div>',3600,q.nom+' entre dans mon donjon. Vous ne passerez pas !','fou');jOvFerme();}],
- ['Fin de tour : le Fouettard nargue l\'équipe de tête',async function(){var e=catE();e.equipes.forEach(function(q,i){q.pos=20+i*6;});catJeu(e);await jAttendre(500);var tt=e.equipes[e.equipes.length-1],ph=JEU_FOU[0].replace('{e}',tt.nom);await jeuAnnonce('<div class="jfoutx">'+esc(ph)+'</div>',Math.max(3500,ph.length*70),ph,'fou');jOvFerme();}],
+ ['Entrée dans le donjon de glace (le Fouettard)',async function(){var e=catE(),N=e.cfg.cases,q=e.equipes[0];e.equipes.forEach(function(q,i){q.pos=40+i*5;});q.pos=N-26;catJeu(e);await jAttendre(600);await jeuMarche(0,q.pos,N-18);q.pos=N-18;jSon('mal');await jeuAnnonce('<div class="jovt">Le donjon de glace</div><div>'+esc(q.nom)+' entre dans mon donjon… Plus que <b>'+(N-q.pos)+' cases</b> avant la cage. Vous ne passerez pas !</div>',3600,q.nom+' entre dans mon donjon. Vous ne passerez pas !','fou:accuse');jOvFerme();}],
+ ['Fin de tour : le Fouettard nargue l\'équipe de tête',async function(){var e=catE();e.equipes.forEach(function(q,i){q.pos=20+i*6;});catJeu(e);await jAttendre(500);var tt=e.equipes[e.equipes.length-1],ph=JEU_FOU[0].replace('{e}',tt.nom);await jeuAnnonce('<div class="jfoutx">'+esc(ph)+'</div>',Math.max(3500,ph.length*70),ph,'fou:accuse');jOvFerme();}],
  ['Fin de tour : le récapitulatif',function(){var e=catE(),t=e.tour;t.etape='fini';t.res={};e.equipes.forEach(function(q,i){var a=10+i*4,b=a+12+i;q.pos=b;t.res[i]={de:3+i%3,t:9+i,av:9+i,a:a,b:b,ev:['+'+(b-a)].concat(i===1?['🪜 '+(b-8)+'→'+b]:i===3?['🪨 −3']:[])};});catJeu(e);jeuRecapOv();}],
  ['La fin',null],
- ['Délivrance de Cocote : KRAK !',async function(){var e=catE(),N=e.cfg.cases;e.equipes.forEach(function(q,i){q.pos=100+i*6;});e.equipes[0].pos=N-4;catJeu(e);await jAttendre(600);await jeuMarche(0,N-4,N);e.equipes[0].pos=N;e.gagnant=0;await jeuDelivrance(0);}],
+ ['Délivrance de Cocotte : KRAK !',async function(){var e=catE(),N=e.cfg.cases;e.equipes.forEach(function(q,i){q.pos=100+i*6;});e.equipes[0].pos=N-4;catJeu(e);await jAttendre(600);await jeuMarche(0,N-4,N);e.equipes[0].pos=N;e.gagnant=0;await jeuDelivrance(0);}],
  ['Podium et trophées',function(){var e=catE();e.phase='fin';e.gagnant=0;e.equipes.forEach(function(q,i){q.pos=i?150-i*12:160;});e.stats={};CAT_NOMS.forEach(function(n,i){e.stats[n]={m:6,v:i%6,t:10+(i*7)%20,r:12};});JEU.podium=0;vNoel();}],
  ['Les voix',null],
- ['Banc d\'essai des voix (choisir la voix de Cocote et du Fouettard)',function(){catVoix();}]
+ ['Banc d\'essai des voix (choisir la voix de Cocotte et du Fouettard)',function(){catVoix();}]
 ]);}
 
 function catVoix(){var e=catE();e.phase='equipes';e.anime=0;vNoel();
   var V=(window.speechSynthesis?speechSynthesis.getVoices():[]).filter(function(x){return /^fr/i.test(x.lang);});
   var RC=[['A',1.45,1.04],['B',1.2,1],['C',1,1.05]],RF=[['A',.45,.92],['B',.7,.85],['C',.9,.8]];
-  var h='<div class="jpan catv"><div class="jh2">Banc d\'essai des voix</div><div class="mut">Les voix dépendent de l\'appareil (ordinateur ou téléphone) : essayez sur celui qui servira lundi. Touchez un bouton pour écouter, puis dites-moi par exemple « Cocote : voix 2, réglage B ».</div>';
+  var h='<div class="jpan catv"><div class="jh2">Banc d\'essai des voix</div><div class="mut">Les voix dépendent de l\'appareil (ordinateur ou téléphone) : essayez sur celui qui servira lundi. Touchez un bouton pour écouter, puis dites-moi par exemple « Cocotte : voix 2, réglage B ».</div>';
   if(!V.length)h+='<div class="msg err">Aucune voix française sur cet appareil (ou le son est coupé).</div>';
-  h+='<table class="catvt"><tr><th>Voix</th><th>Cocote</th><th>Père Fouettard</th></tr>'+V.map(function(v,k){return '<tr><td><b>'+(k+1)+'.</b> '+esc(v.name)+'</td><td>'+RC.map(function(r){return '<button class="btn sm" data-q="coc" data-v="'+k+'" data-p="'+r[1]+'" data-r="'+r[2]+'">'+r[0]+'</button>';}).join(' ')+'</td><td>'+RF.map(function(r){return '<button class="btn sm" data-q="fou" data-v="'+k+'" data-p="'+r[1]+'" data-r="'+r[2]+'">'+r[0]+'</button>';}).join(' ')+'</td></tr>';}).join('')+'</table>'
-    +'<div class="mut sm" id="catvc">'+catVoixTxt()+'</div><div class="mut sm">Réglage A = actuel. Cocote : A très aiguë, B un peu aiguë, C naturelle. Fouettard : A très grave, B grave, C grave et lente.</div></div>';
+  h+='<table class="catvt"><tr><th>Voix</th><th>Cocotte</th><th>Père Fouettard</th></tr>'+V.map(function(v,k){return '<tr><td><b>'+(k+1)+'.</b> '+esc(v.name)+'</td><td>'+RC.map(function(r){return '<button class="btn sm" data-q="coc" data-v="'+k+'" data-p="'+r[1]+'" data-r="'+r[2]+'">'+r[0]+'</button>';}).join(' ')+'</td><td>'+RF.map(function(r){return '<button class="btn sm" data-q="fou" data-v="'+k+'" data-p="'+r[1]+'" data-r="'+r[2]+'">'+r[0]+'</button>';}).join(' ')+'</td></tr>';}).join('')+'</table>'
+    +'<div class="mut sm" id="catvc">'+catVoixTxt()+'</div><div class="mut sm">Réglage A = actuel. Cocotte : A très aiguë, B un peu aiguë, C naturelle. Fouettard : A très grave, B grave, C grave et lente.</div></div>';
   $('jcorps').innerHTML=h;
-  [].forEach.call(document.querySelectorAll('.catvt button'),function(b){b.onclick=function(){var q=b.dataset.q,v=V[+b.dataset.v];JEU_VOIX[q]={pitch:+b.dataset.p,rate:+b.dataset.r,nom:v.name};$('catvc').innerHTML=catVoixTxt();jDire(q==='coc'?'Au secours ! Le Père Fouettard m\'a enfermée tout en haut du sapin. Venez vite me délivrer !':'Niark niark niark ! Cocote est à moi ! Personne ne pourra jamais la délivrer !',q);};});}
+  [].forEach.call(document.querySelectorAll('.catvt button'),function(b){b.onclick=function(){var q=b.dataset.q,v=V[+b.dataset.v];JEU_VOIX[q]={pitch:+b.dataset.p,rate:+b.dataset.r,nom:v.name};$('catvc').innerHTML=catVoixTxt();jDire(q==='coc'?'Au secours ! Le Père Fouettard m\'a enfermée tout en haut du sapin. Venez vite me délivrer !':'Niark niark niark ! Cocotte est à moi ! Personne ne pourra jamais la délivrer !',q);};});}
 
 function catVoixTxt(){function f(v,R){var r=R.filter(function(x){return x[1]===v.pitch&&x[2]===v.rate;})[0];return (v.nom||'voix par défaut')+' · réglage '+(r?r[0]:'?');}
-  return 'Choix en cours (gardé pour tout le catalogue) : <b>Cocote</b> = '+esc(f(JEU_VOIX.coc,[['A',1.45,1.04],['B',1.2,1],['C',1,1.05]]))+' ; <b>Fouettard</b> = '+esc(f(JEU_VOIX.fou,[['A',.45,.92],['B',.7,.85],['C',.9,.8]]));}
+  return 'Choix en cours (gardé pour tout le catalogue) : <b>Cocotte</b> = '+esc(f(JEU_VOIX.coc,[['A',1.45,1.04],['B',1.2,1],['C',1,1.05]]))+' ; <b>Fouettard</b> = '+esc(f(JEU_VOIX.fou,[['A',.45,.92],['B',.7,.85],['C',.9,.8]]));}
 /* barre de navigation du catalogue */
 function catNums(){var n=0;return CAT_SC.map(function(x){return x[1]?++n:0;});}
 function catAller(i){if(i<0||i>=CAT_SC.length)return;while(CAT_SC[i]&&!CAT_SC[i][1])i++;if(!CAT_SC[i])return;CAT.gen++;CAT.i=i;
@@ -119,6 +119,6 @@ function catDemarre(){
   var h=parseInt((location.hash||'').slice(1),10)||1,N=catNums(),k=N.indexOf(h);
   /* les voix ne peuvent parler qu'après un premier geste : écran d'accueil */
   vNoel();
-  $('modal').innerHTML='<div class="modal"><div class="card" style="max-width:520px;text-align:center"><h3 style="margin-top:0">Catalogue du jeu « Sauvez Cocote ! »</h3><p>Tous les écrans et toutes les animations, numérotés, avec des tireurs fictifs. Rien n\'est enregistré.</p><p class="mut sm">Allumez le son. Boutons en bas : ‹ › pour passer d\'un écran à l\'autre, « Rejouer », « Liste ».</p><button class="go" id="catGo">Commencer ›</button></div></div>';
+  $('modal').innerHTML='<div class="modal"><div class="card" style="max-width:520px;text-align:center"><h3 style="margin-top:0">Catalogue du jeu « Sauvez Cocotte ! »</h3><p>Tous les écrans et toutes les animations, numérotés, avec des tireurs fictifs. Rien n\'est enregistré.</p><p class="mut sm">Allumez le son. Boutons en bas : ‹ › pour passer d\'un écran à l\'autre, « Rejouer », « Liste ».</p><button class="go" id="catGo">Commencer ›</button></div></div>';
   $('catGo').onclick=function(){JEU.son=true;try{if(JSND)JSND.resume();}catch(x){}$('modal').innerHTML='';catAller(k>=0?k:0);};
 }
