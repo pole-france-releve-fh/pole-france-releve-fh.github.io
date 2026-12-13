@@ -192,7 +192,25 @@ function jeuCorrigePos(){var e=jeuE();
 
 /* ---------- 1. inscriptions ---------- */
 var JEU_INTER=5;/* minutes entre deux tours : scores, dé, déplacements, annonces */
-function jeuCfgDefaut(n){return {tours:11,pistes:10,minutes:4};}
+function jeuCfgDefaut(n){return {tours:11,pistes:10,minutes:4,auto:true,debut:'17:00',fin:'19:00',pistesDispo:10,mode:'moy'};}
+var JEU_FIXE=18;/* minutes hors tours : tirage, intro, règles, délivrance, podium */
+function jeuMin(h){var m=/^(\d{1,2})[:h](\d{2})$/.exec(String(h||'').trim());return m?(+m[1])*60+(+m[2]):null;}
+function jeuHM(t){t=Math.round(t);return Math.floor(t/60)+'h'+('0'+(t%60)).slice(-2);}
+/* répartition des tireurs en E équipes (tailles) + équipe des coachs */
+function jeuTailles(n,C,E){var t=n-C,b=Math.floor(t/E),r=t%E,L=[];for(var i=0;i<E;i++)L.push(b+(i<r?1:0));if(C)L.push(C);return L;}
+/* matchs minimum garantis par personne */
+function jeuMatchsMin(n,C,E,P,tours,mode){var S=jeuSlots(n,P),L=jeuTailles(n,C,E),T=L.length;if(mode==='egal'){var k=S/T;return Math.floor(tours*k/Math.max.apply(null,L));}return Math.floor(S*tours/n);}
+/* toutes les façons d'organiser la partie, de la meilleure à la moins bonne */
+function jeuPlanOptions(n,C,c){var d0=jeuMin(c.debut)||1020,d1=jeuMin(c.fin)||1140,dispo=d1-d0-JEU_FIXE,O=[];if(n<4)return O;
+  for(var P=1;P<=(c.pistesDispo||10);P++)for(var E=2;E<=8;E++){var L=jeuTailles(n,C,E),T=L.length,S=jeuSlots(n,P),moy=(n-C)/E;if(!S||moy<3||moy>7)continue;
+    ['moy','egal'].forEach(function(mode){var k=S/T;if(mode==='egal'&&(k!==Math.floor(k)||k>Math.min.apply(null,L)))return;
+      for(var M=10;M>=4;M--){var tours=mode==='egal'?Math.ceil(M*Math.max.apply(null,L)/k):Math.ceil(M*n/S),mi=Math.min(6,Math.floor(dispo/tours-JEU_INTER));if(mi<3)continue;
+        var mm=jeuMatchsMin(n,C,E,P,tours,mode),arb=n-S>=S/2,sc=Math.min(mm,8)*1000+Math.max(0,mm-8)*60+(arb?300:0)+(mode==='egal'?120:0)+Math.min(mi,5)*80-Math.abs(moy-4.5)*30-tours-P;
+        O.push({P:P,E:E,mode:mode,tours:tours,minutes:mi,mm:mm,mx:Math.ceil(S*tours/n),arb:arb,parTour:S/2,fin:d0+JEU_FIXE+tours*(mi+JEU_INTER),sc:sc,tailles:L,S:S});}});}
+  O.sort(function(a,b){return b.sc-a.sc;});
+  var vus={},R=[];O.forEach(function(o){var k=o.S+'|'+o.mode+'|'+o.minutes;if(!vus[k]&&R.length<3){vus[k]=1;R.push(o);}});return R;}
+function jeuPlanTexte(o){return '<b>'+o.P+' piste'+(o.P>1?'s':'')+'</b>, '+o.E+' équipes'+(o.tailles.length>o.E?' + coachs':'')+' · <b>'+o.tours+' tours</b> de '+o.minutes+' min · chacun tire <b>'+(o.mode==='egal'||o.mm===o.mx?'au moins '+o.mm:o.mm+' à '+o.mx)+' matchs</b> · '+(o.arb?'un arbitre sur chaque match':'quelques matchs sans arbitre')+' · '+(o.mode==='egal'?'chaque équipe a le même nombre de matchs à chaque tour (vraies touches)':'touches ramenées à la moyenne par match')+' · fin vers <b>'+jeuHM(o.fin)+'</b>';}
+function jeuPlanAppliquer(c,o){c.pistes=o.P;c.nbEq=o.E;c.tours=o.tours;c.minutes=o.minutes;c.mode=o.mode;}
 /* places de tireurs par tour : toutes les pistes, sauf s'il n'y a pas assez de tireurs */
 function jeuSlots(nbJ,pistes){return 2*Math.min(pistes,Math.floor(nbJ/2));}
 /* plan pour que chacun tire au moins `mini` matchs en `dispo` minutes : 18 min fixes (intro, règles, fin) et ~3 min par tour pour les scores et les déplacements */
@@ -213,7 +231,11 @@ function jeuInscriptionMJ(){
     +'<label>Tours<input id="cTo" type="number" min="1" max="30" value="'+c.tours+'"></label>'
     +'<label>Pistes<input id="cPi" type="number" min="1" max="20" value="'+c.pistes+'"></label>'
     +'<label>Minutes par tour<input id="cMi" type="number" min="1" max="30" value="'+c.minutes+'"></label></div>'
-    +(function(){var nJ=I.length||27,P=jeuPlan(nJ,c.pistes,8,120),sl=jeuSlots(nJ,c.pistes),par=Math.floor(sl*c.tours/nJ);return '<div class="jplan">⏱ Avec '+nJ+' tireurs et '+c.pistes+' pistes : <b>'+(sl/2)+' matchs par tour</b>. '+c.tours+' tours de '+c.minutes+' min → chacun tire <b>'+par+(sl*c.tours%nJ?' ou '+(par+1):'')+' matchs</b>, fin vers <b>'+jeuHeure(17,18+c.tours*(c.minutes+JEU_INTER))+'</b> en commençant à 17h (en comptant '+JEU_INTER+' min entre les tours pour les déplacements). '+(P.tours!==c.tours||P.minutes!==c.minutes?'<button class="btn sm" id="jPlan">Régler pour 8 matchs chacun entre 17h et 19h : '+P.tours+' tours de '+P.minutes+' min</button>':'✓ Réglé pour 8 matchs chacun entre 17h et 19h.')+'</div>';})()
+    +(function(){var C=jeuCoachs().length,O=jeuPlanOptions(I.length,C,c);
+      return '<div class="jplan"><label class="row" style="gap:8px;align-items:center"><input type="checkbox" id="cAuto" style="width:auto"'+(c.auto!==false?' checked':'')+'> <b>Réglage automatique</b> d\'après les '+I.length+' inscrits (coachs compris)</label>'
+      +'<div class="jcfg" style="margin-top:8px"><label>Début<input id="cDe" value="'+esc(c.debut||'17:00')+'"></label><label>Fin au plus tard<input id="cFi" value="'+esc(c.fin||'19:00')+'"></label><label>Pistes disponibles<input id="cPd" type="number" min="1" max="20" value="'+(c.pistesDispo||10)+'"></label></div>'
+      +(O.length?'<div class="jopts">'+O.map(function(o,k){var on=o.P===c.pistes&&o.E===jeuNbEq(c)&&o.tours===c.tours&&o.minutes===c.minutes&&o.mode===(c.mode||'moy');return '<button class="jopt'+(on?' on':'')+'" data-o="'+k+'">'+(k===0?'<span class="jreco">Conseillé</span> ':'')+jeuPlanTexte(o)+'</button>';}).join('')+'</div>':'<div class="mut">Pas assez d\'inscrits pour proposer un plan.</div>')
+      +'<div class="mut sm">On compte '+JEU_INTER+' min entre les tours (scores, dé, déplacements) et '+JEU_FIXE+' min pour le tirage, les règles et le podium. Cocotte ne peut être attrapée qu\'aux 2 derniers tours : la partie va toujours jusqu\'au bout, à l\'heure.</div></div>';})()
     +'<div class="mut sm">'+I.length+' inscrits : '+jeuNbEq(c)+' équipes tirées au sort d\'environ '+Math.floor((I.length-jeuCoachs().length)/jeuNbEq(c))+' tireurs'+(jeuCoachs().length?' + l\'équipe des coachs':'')+'. Plateau de '+jeuCasesPour(c,I.length)+' cases : Cocotte ne peut être attrapée qu\'aux tours '+(c.tours-1)+' et '+c.tours+'.</div>'
     +'<button class="go" id="jForm"'+(I.length<jeuNbEq(c)*2?' disabled':'')+'>Former les équipes par chapeaux ›</button></div>';
   var CO=jeuCoachs();
@@ -221,9 +243,13 @@ function jeuInscriptionMJ(){
     +JEU_COACHS.map(function(k,i){var n=CO.filter(function(x){return jeuCoachDe(x)===k;})[0];return '<label class="jcoal'+(n?' on':'')+'"><input type="checkbox" data-co="'+i+'"'+(n?' checked':'')+'>'+(n?jeuAvH(n,'sm','#b8860b'):'<span class="jav sm" style="--c:#475569">·</span>')+'<span>'+esc(k.l)+(k.spe?' <b class="jstar">⭐ règle spéciale</b>':'')+'</span></label>';}).join('')+'</div>'
     +'<div class="mut sm">⭐ Mathieu Luis part à 3-0 dans tous ses matchs, et chaque touche non valable de son adversaire compte −1 pour l\'adversaire.</div></div>';
   $('jcorps').innerHTML='<div class="jcol2">'+h+'</div>';
-  function cfgLire(){c.nbEq=+$('cEq').value;c.tours=Math.max(1,+$('cTo').value||12);c.pistes=Math.max(1,+$('cPi').value||10);c.minutes=Math.max(1,+$('cMi').value||10);jeuSauver();jeuInscriptionMJ();}
+  var O0=jeuPlanOptions(I.length,jeuCoachs().length,c);
+  if(c.auto!==false&&O0.length){var o0=O0[0];if(o0.P!==c.pistes||o0.E!==jeuNbEq(c)||o0.tours!==c.tours||o0.minutes!==c.minutes||o0.mode!==c.mode){jeuPlanAppliquer(c,o0);jeuSauver();jeuInscriptionMJ();return;}}
+  [].forEach.call(document.querySelectorAll('.jopt'),function(b){b.onclick=function(){var o=O0[+b.dataset.o];if(!o)return;jeuPlanAppliquer(c,o);c.auto=+b.dataset.o===0;jeuSauver();jeuInscriptionMJ();};});
+  $('cAuto').onchange=function(){c.auto=this.checked;jeuSauver();jeuInscriptionMJ();};
+  ['cDe','cFi','cPd'].forEach(function(id){$(id).onchange=function(){if(jeuMin($('cDe').value)!=null)c.debut=$('cDe').value.trim();if(jeuMin($('cFi').value)!=null)c.fin=$('cFi').value.trim();c.pistesDispo=Math.max(1,+$('cPd').value||10);jeuSauver();jeuInscriptionMJ();};});
+  function cfgLire(){c.auto=false;c.nbEq=+$('cEq').value;c.tours=Math.max(1,+$('cTo').value||12);c.pistes=Math.max(1,+$('cPi').value||10);c.minutes=Math.max(1,+$('cMi').value||10);jeuSauver();jeuInscriptionMJ();}
   ['cEq','cTo','cPi','cMi'].forEach(function(id){$(id).onchange=cfgLire;});
-  if($('jPlan'))$('jPlan').onclick=function(){var P=jeuPlan((JEU.s.inscrits||[]).length||27,c.pistes,8,120);c.tours=P.tours;c.minutes=P.minutes;jeuSauver();jeuInscriptionMJ();};
   [].forEach.call(document.querySelectorAll('[data-x]'),function(b){b.onclick=function(){if(!confirm('Retirer '+b.dataset.x+' du jeu ?'))return;runReseau('jeuInscrire',[KEY,null,'',b.dataset.x]).then(function(){s.inscrits=s.inscrits.filter(function(j){return j.nom!==b.dataset.x;});jeuInscriptionMJ();});};});
   $('jAdd').onclick=jeuAjoutMJ;
   [].forEach.call(document.querySelectorAll('[data-co]'),function(x){x.onchange=function(){var k=JEU_COACHS[+x.dataset.co],n=jeuCoachs().filter(function(y){return jeuCoachDe(y)===k;})[0];x.disabled=true;
@@ -319,8 +345,8 @@ function jeuNomsEq(){var e=jeuE();
 /* ---------- 3. règles (diapositives lues à voix haute) ---------- */
 function jeuSlides(){var e=jeuE(),c=e.cfg,T=e.equipes.length,b=jeuBouts(e),nJ=Math.max(1,e.equipes.reduce(function(a,q){return a+q.m.length;},0)),co=e.equipes.filter(function(q){return q.fixe;})[0],S=[
     ['Au secours !','Cocotte, ma poule de Noël, s\'est enfuie avec l\'œuf d\'or… et la carte bleue du pôle est cachée dedans ! Sans elle, pas de restaurant ce soir. '+T+' équipes, '+c.tours+' tours : la première équipe qui l\'attrape tout en haut du château, case '+c.cases+', sauve le restaurant et gagne.','larmes'],
-    ['Des matchs en 5 touches','À chaque tour, on tire en même temps sur les '+c.pistes+' pistes, '+c.minutes+' minutes maximum. Il n\'y a pas de place pour tout le monde à chaque tour : ceux qui ont fait le moins de matchs sont appelés d\'abord, les autres arbitrent. À la fin, chacun aura tiré au moins '+Math.floor(jeuSlots(nJ,c.pistes)*c.tours/nJ)+' matchs. Votre piste, votre adversaire et votre arbitre s\'affichent ici et sur votre téléphone.'],
-    ['Vos touches vous font avancer','On additionne toutes les touches mises par votre équipe pendant le tour (ramenées au même nombre de matchs pour toutes les équipes). Puis on lance le dé : touches + dé = le nombre de cases à parcourir derrière Cocotte.'],
+    ['Des matchs en 5 touches','À chaque tour, on tire en même temps sur les '+c.pistes+' pistes, '+c.minutes+' minutes maximum. Il n\'y a pas de place pour tout le monde à chaque tour : ceux qui ont fait le moins de matchs sont appelés d\'abord, les autres arbitrent. À la fin, chacun aura tiré au moins '+(function(){var S=jeuSlots(nJ,c.pistes);if(c.mode==='egal'){var mx=Math.max.apply(null,e.equipes.map(function(q){return q.m.length;}));return Math.floor(c.tours*(S/T)/mx);}return Math.floor(S*c.tours/nJ);})()+' matchs. Votre piste, votre adversaire et votre arbitre s\'affichent ici et sur votre téléphone.'],
+    ['Vos touches vous font avancer','On additionne toutes les touches mises par votre équipe pendant le tour '+(c.mode==='egal'?'(toutes les équipes ont le même nombre de matchs à chaque tour)':'(si une équipe a tiré plus de matchs qu\'une autre ce tour-là, on prend sa moyenne de touches par match, pour que ce soit juste)')+'. Puis on lance le dé : touches + dé = le nombre de cases à parcourir derrière Cocotte.'],
     ['Saisissez votre score','À la fin de votre match, entrez le score dans l\'appli. Le maître du jeu vérifie tout à l\'écran avant de faire avancer les pions.'],
     ['Guirlandes et œufs pourris','🪜 Une guirlande-liane vous fait grimper d\'un coup. 🥚 Un œuf pourri de Cocotte : vous glissez dessus et vous redescendez. Les flèches sur la carte montrent où ils mènent.','surprise'],
     (JEU_CHARBON==='chiffre'?['Les fientes de Cocotte','Cocotte vous vise depuis le ciel. Le chiffre écrit sur la case, c\'est le nombre de cases à reculer : <b>−'+JEU_PEN.jaune+'</b>, <b>−'+JEU_PEN.rouge+'</b> ou <b>−'+JEU_PEN.noir+'</b>. Il n\'y en a pas dans les premières cases.','colere']:['Les fientes de Cocotte','Cocotte vous vise depuis le ciel : petite fiente <span class="jcaca" style="font-size:.8em">💩</span> '+JEU_PEN.jaune+' cases en arrière, grosse fiente <span class="jcaca" style="font-size:1.3em">💩</span> '+JEU_PEN.rouge+' cases, énorme fiente <span class="jcaca" style="font-size:2em">💩</span> '+JEU_PEN.noir+' cases. Il n\'y en a pas dans les premières cases.','colere']),
@@ -454,7 +480,9 @@ function jeuTirage(e){
   /* 1. qui tire : ceux qui ont le moins tiré, toutes équipes confondues (une équipe ne peut pas avoir plus de la moitié des tireurs du tour) */
   var L=[];e.equipes.forEach(function(q,qi){q.m.forEach(function(n){if(A.indexOf(n)<0)L.push({n:n,qi:qi,k:nb(n,'m')});});});
   var S=jeuSlots(L.length,e.cfg.pistes),deg=e.equipes.map(function(){return 0;}),pris=[];
-  jeuMele(L).sort(function(a,b){return a.k-b.k;}).forEach(function(x){if(pris.length<S&&deg[x.qi]+1<=S/2){deg[x.qi]++;pris.push(x);}});
+  var kq=S/T,parEq=e.equipes.map(function(q,qi){return L.filter(function(x){return x.qi===qi;});});
+  if(e.cfg.mode==='egal'&&kq===Math.floor(kq)&&kq>=1&&parEq.every(function(l){return l.length>=kq;}))parEq.forEach(function(l,qi){jeuMele(l).sort(function(a,b){return a.k-b.k;}).slice(0,kq).forEach(function(x){deg[qi]++;pris.push(x);});});
+  else jeuMele(L).sort(function(a,b){return a.k-b.k;}).forEach(function(x){if(pris.length<S&&deg[x.qi]+1<=S/2){deg[x.qi]++;pris.push(x);}});
   if(pris.length%2){var y=pris.pop();deg[y.qi]--;}
   /* 2. quelles équipes se rencontrent : chaque équipe a deg[i] matchs, contre des équipes aussi variées que possible */
   var best=null,bs=1e9;
