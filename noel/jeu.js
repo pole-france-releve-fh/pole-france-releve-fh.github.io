@@ -344,7 +344,7 @@ function jeuNomsEq(){var e=jeuE();
 
 /* ---------- 3. règles (diapositives lues à voix haute) ---------- */
 function jeuSlides(){var e=jeuE(),c=e.cfg,T=e.equipes.length,b=jeuBouts(e),nJ=Math.max(1,e.equipes.reduce(function(a,q){return a+q.m.length;},0)),co=e.equipes.filter(function(q){return q.fixe;})[0],S=[
-    ['Au secours !','Cocotte, ma poule de Noël, s\'est enfuie avec l\'œuf d\'or… et la carte bleue du pôle est cachée dedans ! Sans elle, pas de restaurant ce soir. '+T+' équipes, '+c.tours+' tours : la première équipe qui l\'attrape tout en haut du château, case '+c.cases+', sauve le restaurant et gagne.','larmes'],
+    ['Au secours !','Cocotte, ma poule de Noël, s\'est enfuie avec l\'œuf d\'or de Noël… et la carte bleue du pôle est cachée dedans ! Sans elle, pas de restaurant ce soir. '+T+' équipes, '+c.tours+' tours : la première équipe qui l\'attrape tout en haut du château, case '+c.cases+', sauve le restaurant et gagne.','larmes'],
     ['Des matchs en 5 touches','À chaque tour, on tire en même temps sur les '+c.pistes+' pistes, '+c.minutes+' minutes maximum. Il n\'y a pas de place pour tout le monde à chaque tour : ceux qui ont fait le moins de matchs sont appelés d\'abord, les autres arbitrent. À la fin, chacun aura tiré au moins '+(function(){var S=jeuSlots(nJ,c.pistes);if(c.mode==='egal'){var mx=Math.max.apply(null,e.equipes.map(function(q){return q.m.length;}));return Math.floor(c.tours*(S/T)/mx);}return Math.floor(S*c.tours/nJ);})()+' matchs. Votre piste, votre adversaire et votre arbitre s\'affichent ici et sur votre téléphone.'],
     ['Vos touches vous font avancer','On additionne toutes les touches mises par votre équipe pendant le tour '+(c.mode==='egal'?'(toutes les équipes ont le même nombre de matchs à chaque tour)':'(si une équipe a tiré plus de matchs qu\'une autre ce tour-là, on prend sa moyenne de touches par match, pour que ce soit juste)')+'. Puis on lance le dé : touches + dé = le nombre de cases à parcourir derrière Cocotte.'],
     ['Saisissez votre score','À la fin de votre match, entrez le score dans l\'appli. Le maître du jeu vérifie tout à l\'écran avant de faire avancer les pions.'],
@@ -436,7 +436,7 @@ async function jeuIntro(){
     o.classList.add('fou');sfx('COT COT !');jSon('carte');await jAttendre(900);
     await bulle('jcbf','Cot cot codêêêt ! (Attrapez-moi si vous pouvez !)','coc');if(stop)return;
     o.classList.add('fuite');jSon('cot-fuite');sfx('ZOOOUM !');await jAttendre(1400);if(stop)return;
-    jeuIntroPose('colere');await bulle('jcbc','Elle est partie avec l\'œuf d\'or ! Sans la carte bleue, pas de restaurant ce soir !','coc');if(stop)return;
+    jeuIntroPose('colere');await bulle('jcbc','Elle est partie avec l\'œuf d\'or de Noël ! Sans la carte bleue, pas de restaurant ce soir !','coc');if(stop)return;
     await bulle('jcbc','Équipes, traversez les six mondes et rattrapez-la avant le château. Méfiez-vous : c\'est la poule la plus farceuse du royaume !','coc');if(stop)return;
     o.classList.add('titre');jSon('fanfare');jDire('Attrapez Cocotte ! Rattrapez-la avant le château, et sauvez le restaurant !');
   })();
