@@ -51,8 +51,10 @@ input,select{font:inherit;width:100%;padding:9px 11px;border:1px solid #cbd5e1;b
 .jin{display:flex;align-items:center;gap:10px;padding:8px;border-radius:12px;background:#f8fafc;position:relative;animation:pop .4s}
 .jin b{display:block;font-size:14px}.jin small{display:block;font-size:11px;color:var(--mut)}
 .jx{position:absolute;top:2px;right:4px;border:0;background:none;color:#94a3b8;font-size:18px}
-.javs{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:6px;margin:12px 0}
-.javs button{font-size:30px;padding:6px 0;border:2px solid transparent;border-radius:12px;background:#f1f5f9}
+.javs{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:6px;margin:12px 0}
+.javs button{font-size:30px;padding:3px;border:2px solid transparent;border-radius:12px;background:#f1f5f9}
+.jav{overflow:hidden}.jav img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
+.javs button img{width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:10px;display:block}
 .javs button.on{border-color:#c4122f;background:#fff1f2;transform:scale(1.08)}
 @keyframes pop{0%{transform:scale(.6);opacity:0}80%{transform:scale(1.05)}100%{transform:none;opacity:1}}
 
@@ -402,6 +404,11 @@ body.cat-tel #app{max-width:390px;margin:0 auto;border-left:3px solid var(--ink)
 .jann.poule .jfoutx{color:var(--ink)}
 .jcot{font-family:'Dela',sans-serif;font-size:14px;color:var(--vel);margin:-2px 0 6px;transform:rotate(-2deg)}
 .jann.poule .jnom{background:#d99a00}
+.jann.poule.pose{padding-left:250px}
+.jann.poule .jfig{height:auto;width:260px;left:-40px;bottom:-10px}
+.jann.poule .jfig .jpl{height:auto;width:100%;max-height:300px;object-fit:contain;object-position:bottom}
+@media(max-width:800px){.jann.poule.pose{padding-left:130px}.jann.poule .jfig{width:150px;left:-20px}}
+@media(max-width:560px){.jann.poule.pose{padding:120px 18px 18px}.jann.poule .jfig{width:150px;left:6px;top:-40px;bottom:auto}.jann.poule .jfig .jpl{max-height:160px}}
 .jmpoule{position:absolute;pointer-events:none;z-index:9000;transition:left .8s,top .8s}
 .jmpoule .jpl{width:100%;height:100%;animation:jmpou 0.5s ease-in-out infinite alternate}
 @keyframes jmpou{to{transform:translateY(-14%) rotate(6deg)}}
