@@ -75,7 +75,7 @@ function jeuSauver(){var s=JEU.s;JEU.sale=1;if(!JEU.saveP)JEU.saveP=(async funct
 
 /* ---------- sons (synthétisés, aucun fichier) et voix ---------- */
 var JSND=null;
-function jSon(type){if(!JEU.son)return;try{var A=JSND=JSND||new (window.AudioContext||window.webkitAudioContext)(),t=A.currentTime;
+function jSon(type){if(!JEU.son)return;if(JEU_SONA[type])type=JEU_SONA[type];if(JEU_SONOK[type]){jAudio(type);return;}try{var A=JSND=JSND||new (window.AudioContext||window.webkitAudioContext)(),t=A.currentTime;
   function bip(f,d,w,v,f2,t0){var o=A.createOscillator(),g=A.createGain();o.type=w||'sine';o.frequency.setValueAtTime(f,t+(t0||0));if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+(t0||0)+d);g.gain.setValueAtTime(v||.2,t+(t0||0));g.gain.exponentialRampToValueAtTime(.001,t+(t0||0)+d);o.connect(g);g.connect(A.destination);o.start(t+(t0||0));o.stop(t+(t0||0)+d+.02);}
   if(type==='pas')bip(660,.07,'triangle',.12);
   else if(type==='de'){for(var i=0;i<8;i++)bip(180+jeuRnd(300),.05,'square',.05,null,i*.07);}
@@ -96,7 +96,21 @@ function jVoixFr(){var V=window.speechSynthesis?speechSynthesis.getVoices():[];f
   return V.filter(function(x){return /^fr/i.test(x.lang);}).sort(function(a,b){return sc(b)-sc(a);});}
 /* ce que la synthèse vocale lit mal */
 function jPrononce(T){return String(T).replace(/codê+t/gi,'codèèt').replace(/cot cot/gi,'cotte cotte').replace(/÷\s*2/g,' divisé par deux').replace(/[−–]\s*(\d)/g,' moins $1').replace(/\+\s*(\d)/g,' plus $1').replace(/n°\s*/g,'numéro ').replace(/\(S\)/g,'').replace(/\(M\)/g,'').replace(/\(XL\)/g,'').replace(/\bMJ\b/g,'maître du jeu').replace(/(\d+)\s*-\s*(\d+)/g,'$1 à $2').replace(/…/g,'.').replace(/« | »|«|»/g,'');}
-function jDire(txt,qui){qui=String(qui||'').split(':')[0];var T=String(txt).replace(/<[^>]+>/g,''),est=900+T.length*62;
+/* sons et voix enregistrés (Runway) : dossier sons/ */
+/* fichiers présents dans sons/ ; JEU_SONA : bruit de synthèse remplacé par un fichier */
+var JEU_SONF={};['fanfare','chrono-fin','resto','embuscade','pouf','de','cadeau','farce','nid','terrier','guirlande','glissade','oeuf-pourri','fiente','fiente-ploc','cot-clin','cot-pond','cot-fuite','cot-colere','cot-content','cot-joie','cot-moque','cot-peur','cot-effroi','cot-triste'].forEach(function(n){JEU_SONF[n]=1;});
+var JEU_SONA={monte:'guirlande',descend:'glissade'};
+/* cri de Cocotte selon sa pose (si le fichier existe) */
+var JEU_COT={moque:'cot-moque',clin:'cot-clin',oeufdor:'cot-pond',boude:'cot-triste',colere:'cot-colere',fuite:'cot-fuite',rit:'cot-joie',surprise:'cot-effroi',attrapee:'cot-effroi',garde:'cot-content'};
+var JEU_SONOK={};['fanfare','chrono-fin','resto','embuscade','pouf','de','cadeau','farce','nid','terrier','guirlande','glissade','oeuf-pourri','fiente','fiente-ploc','cot-clin','cot-pond','cot-fuite','cot-colere','cot-triste','cot-effroi','cot-peur','cot-moque','cot-joie','cot-content'].forEach(function(n){JEU_SONOK[n]=1;});
+var JEU_ENREG=[['mn-intro1',"Ce soir, tout le pôle va au restaurant ! J'ai caché la carte bleue du pôle dans l'œuf d'or de Cocotte…"],['mn-intro2','Cocotte ? Cocotte, ma cocotte ?'],['mn-intro3',"Elle est partie avec l'œuf d'or ! Sans la carte bleue, pas de restaurant ce soir !"],['mn-titre','Attrapez Cocotte ! Rattrapez-la avant le château, et sauvez le restaurant !'],['mn-merci','Merci ! Vous avez sauvé le dîner de Noël ! Et toi, Cocotte, au panier !'],['mn-colere','Cocotte ! Reviens ici tout de suite !'],['mn-rire','Hi hi hi ! Bien joué !'],['mn-presque','Elle est presque coincée !'],['mn-oups','Oh non… Pas encore une fiente !']];
+function jNorm(t){return String(t).toLowerCase().normalize('NFD').replace(/[^a-z]/g,'');}
+function jAudio(nom){return new Promise(function(ok){var fait=false,f=function(){if(!fait){fait=true;ok();}};try{var a=new Audio('sons/'+nom+'.mp3');JEU.audio=a;a.onended=a.onerror=f;var pr=a.play();if(pr&&pr.catch)pr.catch(f);setTimeout(f,15000);}catch(e){f();}});}
+function jDire(txt,qui){var T=String(txt).replace(/<[^>]+>/g,''),n=jNorm(T);
+  if(JEU.son)for(var k=0;k<JEU_ENREG.length;k++){var r=jNorm(JEU_ENREG[k][1]);if(r&&n.indexOf(r)===0){var c=0,i=0;while(i<T.length&&c<r.length){if(jNorm(T[i]))c++;i++;}var reste=T.slice(i).replace(/^[\s.!?…,;:]+/,'');var nom=JEU_ENREG[k][0],q=String(qui||'').split(':')[0];
+    jParle(true,q);return jAudio(nom).then(function(){jParle(false,q);return jNorm(reste).length>2?jDireTTS(reste,qui):null;});}}
+  return jDireTTS(txt,qui);}
+function jDireTTS(txt,qui){qui=String(qui||'').split(':')[0];var T=String(txt).replace(/<[^>]+>/g,''),est=900+T.length*62;
   return new Promise(function(ok){var fini=false,f=function(){if(fini)return;fini=true;jParle(false,qui);ok();};
     if(!JEU.son||!window.speechSynthesis){jParle(true,qui);setTimeout(f,Math.min(est,6000));return;}
     try{var u=new SpeechSynthesisUtterance(jPrononce(T).replace(/[^\wÀ-ÿ'’,.!?:;\- ]/g,' ')),VR=JEU_VOIX[qui]||JEU_VOIX.mj;u.lang='fr-FR';u.rate=VR.rate;u.pitch=VR.pitch;u.onstart=function(){jParle(true,qui);};u.onend=u.onerror=f;var FR=jVoixFr(),v=FR.filter(function(x){return VR.nom&&x.name===VR.nom;})[0]||FR[0];if(v)u.voice=v;speechSynthesis.cancel();speechSynthesis.speak(u);setTimeout(f,est+4000);}catch(e){f();}});}
@@ -351,7 +365,7 @@ function jeuFou(n,cl){return '<img class="jpose jfp p-'+n+' '+(cl||'')+'" src="f
 /* la cage de Cocotte, en haut du sapin */
 function jeuCage(libre){return '<div class="jcage'+(libre?' libre':'')+'"><div class="jcgi">'+jeuPose(libre?'joie':'pleure')+'</div><div class="jcgb"></div><div class="jcgt"></div></div>';}
 /* Cocotte, la poule de Noël. Tant que ses images ne sont pas prêtes (JEU_POULE_IMG vide), un émoji la remplace ; n = pose */
-var JEU_POULE_IMG={};['fuite','moque','oeuf','fiente','patine','neige','garde','colere','surprise','boude','oeufdor','rit','face','clin'].forEach(function(p){JEU_POULE_IMG[p]=1;});var JEU_POULE_ALIAS={nid:'colere',accuse:'moque'};var JEU_POULE_X={oeuf:'🥚',fiente:'💩',nid:'🪶',oeufdor:'✨',boude:'💢',clin:'😉',moque:'😝',fuite:'💨',rit:'🎵',neige:'⛄',patine:'⛸️',garde:'🗡️'};
+var JEU_POULE_IMG={};['fuite','moque','oeuf','fiente','patine','neige','garde','colere','surprise','boude','oeufdor','rit','face','clin'].forEach(function(p){JEU_POULE_IMG[p]=1;});JEU_POULE_IMG.attrapee=1;var JEU_POULE_ALIAS={nid:'colere',accuse:'moque'};var JEU_POULE_X={oeuf:'🥚',fiente:'💩',nid:'🪶',oeufdor:'✨',boude:'💢',clin:'😉',moque:'😝',fuite:'💨',rit:'🎵',neige:'⛄',patine:'⛸️',garde:'🗡️'};
 function jeuPoule(n,cl){n=n||'rit';if(!JEU_POULE_IMG[n]&&JEU_POULE_ALIAS[n])n=JEU_POULE_ALIAS[n];if(JEU_POULE_IMG[n])return '<img class="jpose jpl p-'+n+' '+(cl||'')+'" src="poule/'+n+'.webp" alt="" aria-hidden="true">';
   var x=JEU_POULE_X[n]||'';return '<svg class="jpose jpl jple p-'+n+' '+(cl||'')+'" viewBox="0 0 100 100" aria-hidden="true"><text x="50" y="86" font-size="84" text-anchor="middle">🐔</text>'+(x?'<text x="84" y="96" font-size="34" text-anchor="middle">'+x+'</text>':'')+'</svg>';}
 /* intro : Cocotte s'enfuit du château */
@@ -359,9 +373,9 @@ async function jeuIntro(){
   var o=document.createElement('div');o.className='jcine';document.body.appendChild(o);var stop=false,fin;
   var attendu=new Promise(function(ok){fin=ok;});
   o.innerHTML='<div class="jcsc"><div class="jcrays"></div><div class="jci-coc">'+jeuPose('joie')+'</div><div class="jci-fou">'+jeuPoule('moque')+'</div><div class="jcbul c" id="jcbc"></div><div class="jcbul f" id="jcbf"></div><div class="jcsfx" id="jcsfx"></div><div class="jcti" id="jcti"><h1>Attrapez Cocotte !</h1><p>Elle s\'est enfuie à travers les six mondes. Rattrapez-la avant le château… et sauvez le restaurant !</p><button class="go" id="jciGo">Écouter les règles ›</button></div></div><button class="btn sm jcskip" id="jciX">Passer l\'intro</button>';
-  function fini(){if(stop)return;stop=true;if(window.speechSynthesis)speechSynthesis.cancel();o.remove();fin();}
+  function fini(){if(stop)return;stop=true;if(window.speechSynthesis)speechSynthesis.cancel();if(JEU.audio)try{JEU.audio.pause();}catch(e){}o.remove();fin();}
   $('jciX').onclick=fini;$('jciGo').onclick=fini;
-  async function bulle(id,txt,qui){if(stop)return;var b=$(id);b.innerHTML=txt;b.classList.add('on');await jDire(txt,qui);if(!stop)await jAttendre(500);b.classList.remove('on');}
+  async function bulle(id,txt,qui){if(!document.body.contains(o))stop=true;if(stop)return;var b=$(id);if(!b)return;b.innerHTML=txt;b.classList.add('on');await jDire(txt,qui);if(!stop)await jAttendre(500);b.classList.remove('on');}
   function sfx(t){var x=$('jcsfx');if(!x)return;x.textContent=t;x.classList.remove('on');void x.offsetWidth;x.classList.add('on');}
   (async function(){
     jSon('jingle');await jAttendre(900);
@@ -369,7 +383,7 @@ async function jeuIntro(){
     o.classList.add('nuit');jeuIntroPose('surprise');await bulle('jcbc','Cocotte ? Cocotte, ma cocotte ? … Le panier est vide !','coc');if(stop)return;
     o.classList.add('fou');sfx('COT COT !');jSon('carte');await jAttendre(900);
     await bulle('jcbf','Cot cot codêêêt ! (Attrapez-moi si vous pouvez !)','coc');if(stop)return;
-    o.classList.add('fuite');jSon('descend');sfx('ZOOOUM !');await jAttendre(1400);if(stop)return;
+    o.classList.add('fuite');jSon('cot-fuite');sfx('ZOOOUM !');await jAttendre(1400);if(stop)return;
     jeuIntroPose('colere');await bulle('jcbc','Elle est partie avec l\'œuf d\'or ! Sans la carte bleue, pas de restaurant ce soir !','coc');if(stop)return;
     await bulle('jcbc','Équipes, traversez les six mondes et rattrapez-la avant le château. Méfiez-vous : c\'est la poule la plus farceuse du royaume !','coc');if(stop)return;
     o.classList.add('titre');jSon('fanfare');jDire('Attrapez Cocotte ! Rattrapez-la avant le château, et sauvez le restaurant !');
@@ -379,11 +393,12 @@ function jeuIntroFou(n){var c=document.querySelector('.jci-fou');if(c)c.innerHTM
 function jeuIntroPose(n){var c=document.querySelector('.jci-coc');if(c)c.innerHTML=jeuPose(n,'pop');}
 /* fin : on attrape Cocotte, elle rend l'œuf d'or (la carte bleue du pôle est dedans) */
 async function jeuDelivrance(i){var e=jeuE(),q=e.equipes[i];jeuBoardDessin();
-  jSon('buzz');jOv('<div class="jkrak">POUF !</div>','manga krak');await jAttendre(1100);
-  await jeuAnnonce('<div class="jovt">Attrapée !</div><div>Les '+esc(q.nom)+' ont attrapé Cocotte… qui boude.</div>',2600,'Attrapée !','poule:boude');
-  jSon('fanfare');jeuConfettis();
+  jSon('pouf');jOv('<div class="jkrak">POUF !</div>','manga krak');await jAttendre(1100);
+  jOv(jeuVidH('anim-touche','grand'),'manga vidov');jSon('cot-effroi');await jAttendre(5200);
+  jOv('<div class="jattr"><img src="poule/attrapee-scene.webp" alt=""><div class="jattt"><b>Attrapée !</b><span>Les '+esc(q.nom)+' ont attrapé Cocotte !</span></div></div>','manga attr');jSon('fanfare');jeuConfettis();jDire('Attrapée !');await jAttendre(4200);
+  jSon('resto');
   await jeuAnnonce('<div class="jovt">✨ L\'œuf d\'or !</div><div>Cocotte rend l\'œuf d\'or… et dedans, la carte bleue du pôle ! Ce soir, c\'est restaurant !</div>',3400,'L\'œuf d\'or ! Et dedans, la carte bleue du pôle ! Ce soir, c\'est restaurant !','poule:oeufdor');
-  await jeuAnnonce('<div class="jovt">Merci, les '+esc(q.nom)+' !</div><div>Vous avez sauvé le dîner de Noël ! Et toi, Cocotte, au panier !</div>',4200,'Merci les '+q.nom+' ! Vous avez sauvé le dîner de Noël ! Et toi, Cocotte, au panier !','coc:bisou');
+  await jeuAnnonce('<div class="jovt">Merci, les '+esc(q.nom)+' !</div><div>Vous avez sauvé le dîner de Noël ! Et toi, Cocotte, au panier !</div>',4200,'Merci ! Vous avez sauvé le dîner de Noël ! Et toi, Cocotte, au panier !','coc:bisou');
   await jeuAnnonce('<div class="jfoutx">Elle dit qu\'elle reviendra l\'an prochain…</div>',2800,'Elle dit qu\'elle reviendra l\'an prochain…','poule:clin');
   await jeuAnnonce('<div class="jovt">Joyeux Noël à tous !</div><div>Bravo à toutes les équipes… et un bisou aux plus courageux !</div>',3600,'Joyeux Noël à tous ! Un bisou aux plus courageux !','coc:joie');jOvFerme();}
 /* ---------- 4. la partie ---------- */
@@ -429,7 +444,7 @@ function jeuNouveauTour(){var e=jeuE(),n=(e.tourFini||0)+1,t=jeuTirage(e);
   e.tour={n:n,matchs:t.matchs,repos:t.repos,etape:'matchs',mods:e.equipes.map(function(q){var m=q.mods||[];q.mods=[];return m;})};
   jeuSauver();vNoel();}
 function jeuModsTxt(e,qi){return (e.tour.mods[qi]||[]).map(function(m){return m.c||m.t;});}
-function jeuPartie(){
+function jeuPartie(){try{jeuVidPrecharge();}catch(x){}
   var e=jeuE(),t=e.tour,et=t.etape;
   var h='<div class="jgame"><div class="jboard" id="jboard"></div><div class="jside">';
   h+='<div class="jtour">Tour <b>'+t.n+'</b> / '+e.cfg.tours+'</div>'+jeuClassementH(e);
@@ -507,7 +522,7 @@ function jeuPistesOv(){var e=jeuE();jOv('<div class="jovt">Tour '+e.tour.n+' · 
   $('joX').onclick=jOvFerme;$('joC').onclick=jeuChrono;jSon('cloche');}
 function jeuChrono(){var e=jeuE(),fin=Date.now()+e.cfg.minutes*60000;clearInterval(JEU.chrono);jSon('buzz');jDire('Allez !');
   jOv('<div class="jovt">Tour '+e.tour.n+'</div><div class="jchrw"><div class="jchrc" id="jchrc">'+jeuPose('baille')+'</div><div class="jchr" id="jchr"></div></div><div class="row" style="gap:8px;justify-content:center"><button class="btn" id="jcP">Pistes</button><button class="btn" id="jcS">Stop</button></div>','large');
-  function maj(){var r=Math.max(0,fin-Date.now()),el=$('jchr');if(!el){clearInterval(JEU.chrono);return;}el.textContent=Math.floor(r/60000)+':'+('0'+Math.floor(r/1000)%60).slice(-2);el.classList.toggle('fin',r<60000);var cc=$('jchrc');if(cc&&r<60000&&!cc.dataset.f){cc.dataset.f=1;cc.innerHTML=jeuPose(r>0?'surprise':'colere','pop');}if(r<=0){clearInterval(JEU.chrono);jSon('buzz');jDire('Halte ! Fin du tour.');}}
+  function maj(){var r=Math.max(0,fin-Date.now()),el=$('jchr');if(!el){clearInterval(JEU.chrono);return;}el.textContent=Math.floor(r/60000)+':'+('0'+Math.floor(r/1000)%60).slice(-2);el.classList.toggle('fin',r<60000);var cc=$('jchrc');if(cc&&r<60000&&!cc.dataset.f){cc.dataset.f=1;if(r>0)jSon('chrono-fin');cc.innerHTML=jeuPose(r>0?'surprise':'colere','pop');}if(r<=0){clearInterval(JEU.chrono);jSon('buzz');jDire('Halte ! Fin du tour.');}}
   maj();JEU.chrono=setInterval(maj,500);$('jcS').onclick=function(){clearInterval(JEU.chrono);jOvFerme();};$('jcP').onclick=function(){jeuPistesOv();};}
 function jeuScoresOv(){var e=jeuE(),t=e.tour,S=JEU.s.scores||{};
   jOv('<div class="jovt">Tour '+t.n+' · scores <span class="mut" style="font-size:.6em">les scores saisis sur les téléphones arrivent tout seuls</span></div><div class="jsct">'+t.matchs.map(function(m,k){var v=t.sc&&t.sc[k]||S[t.n+'|'+k]||null;return '<div class="jscr" data-k="'+k+'"><span class="jpno">P'+m.p+'</span><span class="jsn" style="--c:'+e.equipes[m.ea].coul+'">'+jeuAvH(m.a,'sm')+esc(jeuCourt(m.a))+'</span><input type="number" min="0" max="20" inputmode="numeric" data-s="a" value="'+(v?v[0]:'')+'"><span>–</span><input type="number" min="0" max="20" inputmode="numeric" data-s="b" value="'+(v?v[1]:'')+'"><span class="jsn r" style="--c:'+e.equipes[m.eb].coul+'">'+esc(jeuCourt(m.b))+jeuAvH(m.b,'sm')+'</span><small class="jsrc">'+(v&&v[2]?'📱':'')+'</small></div>';}).join('')+'</div><div class="msg" id="jscM"></div><div class="row" style="gap:8px;justify-content:center;margin-top:10px"><button class="btn" id="jscX">Fermer</button><button class="go" id="jscOk" style="width:auto">Valider les scores ›</button></div>','large');
@@ -534,8 +549,13 @@ async function jeuLanceDe(lib){var v=jeuRnd(6)+1;jOv('<div class="jovt">'+lib+'<
   $('jdb').classList.add('tombe');$('jdsh').classList.add('tombe');setTimeout(function(){jSon('pas');},700);setTimeout(function(){jSon('pas');},1150);
   await jAttendre(1900);var x=$('jdv');if(x)x.textContent=v;return v;}
 function jeuCarte(type,qi){var e=jeuE(),pi=e.pioche[type];if(!pi.length)pi=e.pioche[type]=jeuMele((type==='chance'?JEU_CHANCE:JEU_PISTE).map(function(_,i){return i;}));return (type==='chance'?JEU_CHANCE:JEU_PISTE)[pi.shift()];}
-async function jeuMontreCarte(type,c,q){jSon('carte');jOv('<div class="jcarte '+type+'"><div class="jcin"><div class="jcd">'+(type==='chance'?'🎁':'🐔')+'</div><div class="jcf"><div class="jck">'+(type==='chance'?'Cadeau de la Mère Noël':'Farce de Cocotte')+'</div><div class="jctx">'+esc(c.t).replace(/(\d)-(\d)/g,'$1&#8209;$2')+'</div><div class="jcq" style="color:'+q.coul+'">'+q.emb+' '+esc(q.nom)+'</div></div></div></div>');await jAttendre(60);var x=document.querySelector('.jcarte');if(x)x.classList.add('tourne');jDire(c.t);await jAttendre(3600);}
-async function jeuAnnonce(html,ms,dire,qui){qui=qui||'';var f=qui.indexOf('poule')===0,fp=f?(qui.split(':')[1]||'rit'):'',po=!f&&qui.indexOf('coc:')===0?qui.slice(4):'';jOv('<div class="jann'+(f?' poule':'')+(po||f?' pose':'')+'">'+(f?'<div class="jfig">'+jeuPoule(fp)+'</div>':po?'<div class="jfig">'+jeuPose(po)+'</div>':'<div class="jbust">'+jeuCocotte()+'</div>')+'<div class="jbul2"><div class="jnom">'+(f?'Cocotte, la poule de Noël':'La Mère Noël')+'</div>'+(f?'<div class="jcot">Cot cot codêêêt !</div>':'')+html+'</div></div>','manga'+(f?' poule':''));if(dire)jDire(dire,'coc');await jAttendre(ms||2200);}
+async function jeuMontreCarte(type,c,q){jSon(type==='chance'?'cadeau':'farce');jOv('<div class="jcarte '+type+'"><div class="jcin"><div class="jcd">'+(type==='chance'?'🎁':'🐔')+'</div><div class="jcf"><div class="jck">'+(type==='chance'?'Cadeau de la Mère Noël':'Farce de Cocotte')+'</div><div class="jctx">'+esc(c.t).replace(/(\d)-(\d)/g,'$1&#8209;$2')+'</div><div class="jcq" style="color:'+q.coul+'">'+q.emb+' '+esc(q.nom)+'</div></div></div></div>');await jAttendre(60);var x=document.querySelector('.jcarte');if(x)x.classList.add('tourne');jDire(c.t);await jAttendre(3600);}
+/* petites vidéos Runway (dossier videos/) jouées dans les annonces, selon qui parle et sa pose */
+var JEU_VID={'poule:fiente':['anim-fiente1','anim-fiente2','anim-fiente3'],'poule:oeuf':'anim-oeuf-pourri','poule:moque':'anim-nargue','poule:oeufdor':'anim-oeuf-dor','coc:colere':'mn-colere','coc:larmes':'mn-pleure','coc:joie':'mn-rit','coc:bisou':'mn-bisou','coc:patine':'mn-patine','coc:surprise':'mn-cherche'};
+function jeuVid(qui){var v=JEU_VID[qui];if(!v)return '';return typeof v==='string'?v:v[jeuRnd(v.length)];}
+function jeuVidH(n,cl){return '<div class="jvid '+(cl||'')+'"><video src="videos/'+n+'.mp4" autoplay muted playsinline preload="auto"></video></div>';}
+function jeuVidPrecharge(){if(JEU.vidPre)return;JEU.vidPre=1;var L=['anim-touche'];Object.keys(JEU_VID).forEach(function(k){L=L.concat(JEU_VID[k]);});L.forEach(function(n){var l=document.createElement('link');l.rel='prefetch';l.href='videos/'+n+'.mp4';document.head.appendChild(l);});}
+async function jeuAnnonce(html,ms,dire,qui){qui=qui||'';var f=qui.indexOf('poule')===0,fp=f?(qui.split(':')[1]||'rit'):'',po=!f&&qui.indexOf('coc:')===0?qui.slice(4):'',vd=jeuVid(qui);if(vd)ms=Math.max(ms||0,4800);jOv('<div class="jann'+(f?' poule':'')+(vd?' video':(po||f?' pose':''))+'">'+(vd?jeuVidH(vd):f?'<div class="jfig">'+jeuPoule(fp)+'</div>':po?'<div class="jfig">'+jeuPose(po)+'</div>':'<div class="jbust">'+jeuCocotte()+'</div>')+'<div class="jbul2"><div class="jnom">'+(f?'Cocotte, la poule de Noël':'La Mère Noël')+'</div>'+(f?'<div class="jcot">Cot cot codêêêt !</div>':'')+html+'</div></div>','manga'+(f?' poule':''));if(f&&JEU.son&&JEU_SONOK[JEU_COT[fp]])jAudio(JEU_COT[fp]);if(dire)jDire(dire,'coc');await jAttendre(ms||2200);}
 function jeuPen(q){if(q.joker){q.joker=0;return true;}return false;}
 async function jeuDeplacements(){
   if(JEU.anim)return;var e=jeuE(),t=e.tour,N=e.cfg.cases,P=e.plateau,R=jeuTotaux(e);JEU.anim=true;
@@ -548,7 +568,7 @@ async function jeuDeplacements(){
     var tot=r.av+de;jOv('<div class="jeqan" style="--c:'+q.coul+'"><span class="jemb">'+q.emb+'</span><b>'+esc(q.nom)+'</b><div class="jbig">'+r.av+' + '+de+' = '+tot+' cases</div></div>');jDire('Plus '+de+'. '+tot+' cases.');await jAttendre(1300);jOvFerme();
     var a=Math.min(N,dep+tot);await jeuMarche(i,dep,a);q.pos=a;ev.push('+'+tot);
     if(a<N)await jeuEffet(i,ev,0);
-    if(q.pos>=N-20&&q.pos<N&&!q.donjon){q.donjon=1;jSon('mal');await jeuAnnonce('<div class="jovt">Elle est presque coincée !</div><div>Cocotte se réfugie dans mon château… Plus que <b>'+(N-q.pos)+' cases</b> pour les '+esc(q.nom)+' !</div>',3600,'Elle est presque coincée ! Plus que '+(N-q.pos)+' cases pour les '+q.nom+' !','coc:surprise');}
+    if(q.pos>=N-20&&q.pos<N&&!q.donjon){q.donjon=1;jSon('cot-peur');await jeuAnnonce('<div class="jovt">Elle est presque coincée !</div><div>Cocotte se réfugie dans mon château… Plus que <b>'+(N-q.pos)+' cases</b> pour les '+esc(q.nom)+' !</div>',3600,'Elle est presque coincée ! Plus que '+(N-q.pos)+' cases pour les '+q.nom+' !','coc:surprise');}
     if(q.pos>=N&&e.gagnant==null){e.gagnant=i;await jeuDelivrance(i);}
     t.res[i]={de:de,t:r.t,av:r.av,a:dep,b:q.pos,ev:ev};t.fait.push(i);if(window.jeuVue)await jeuVue(-1);
     (t.matchs||[]).forEach(function(m,k){var s=t.sc[k];if(!t.statOk){[['a',0,1],['b',1,0]].forEach(function(z){var n=m[z[0]],S=e.stats[n]=e.stats[n]||{m:0,v:0,t:0,r:0};S.m++;S.t+=s[z[1]];S.r+=s[z[2]];if(s[z[1]]>s[z[2]])S.v++;});
@@ -568,18 +588,18 @@ function jeuRecapOv(){var e=jeuE(),t=e.tour;
   $('jrOk').onclick=jOvFerme;}
 async function jeuEffet(i,ev,prof){
   var e=jeuE(),q=e.equipes[i],N=e.cfg.cases,c=e.plateau[q.pos],T=JEU_CASES[c.t]||{},p=q.pos;
-  if(c.t==='echelle'){jSon('monte');await jeuAnnonce('<div class="jovt">🪜 Guirlande-liane !</div><div>'+esc(q.nom)+' grimpe à la case '+c.v+'</div>',1600,'Une guirlande ! Grimpez !','coc:joie');jOvFerme();await jeuGlisse(i,c.v);q.pos=c.v;ev.push('🪜 '+p+'→'+c.v);}
-  else if(c.t==='tobog'){jSon('descend');await jeuAnnonce('<div class="jovt">🥚 Œuf pourri !</div><div>'+esc(q.nom)+(q.joker?' utilise son joker vidéo 🃏':' glisse dessus et redescend à la case '+c.v)+'</div>',1800,'Beurk ! Un œuf pourri !','poule:oeuf');jOvFerme();if(!jeuPen(q)){await jeuGlisse(i,c.v);q.pos=c.v;ev.push('🛷 '+p+'→'+c.v);}else ev.push('🃏 joker');}
-  else if(c.t==='pass'){e.revele=e.revele||{};e.revele[p]=1;jeuBoardDessin();var av=c.v>p;jSon(av?'monte':'descend');await jeuAnnonce('<div class="jovt">🕳️ Terrier de Cocotte !</div><div style="font-size:1.3em">'+(av?'Il vous mène':'Il vous renvoie')+' à la case <b>'+c.v+'</b></div>',2200,av?'Un terrier de Cocotte ! Hop, vers le haut !':'Oh non, un terrier qui redescend !',av?'coc:bisou':'coc:boude');jOvFerme();if(av||!jeuPen(q)){await jeuGlisse(i,c.v);q.pos=c.v;ev.push('❓ '+p+'→'+c.v);}else ev.push('🃏 joker');}
-  else if(c.t==='jaune'||c.t==='rouge'||c.t==='noir'){var n=JEU_PEN[c.t];jSon('mal');await jeuAnnonce('<div class="jovt" style="font-size:3em">'+T.i+'<small class="jsac">'+T.k+'</small></div><div class="jovt">'+T.l+' !</div><div>'+(q.joker?esc(q.nom)+' utilise son joker vidéo 🃏':n+' cases en arrière')+'</div>',2000,'Ploc ! '+T.l+' !','poule:fiente');jOvFerme();if(!jeuPen(q)){var b=Math.max(0,p-n);await jeuMarche(i,p,b);q.pos=b;ev.push(T.i+' −'+n);}else ev.push('🃏 joker');}
-  else if(c.t==='vest'){q.mods.push({mod:'demi',c:'Englués dans le nid : touches ÷2'});jSon('mal');await jeuAnnonce('<div class="jovt">🪶 Englués dans le nid</div><div>Cocotte a collé des plumes partout ! Au prochain tour, les touches de '+esc(q.nom)+' comptent moitié.</div>',2400,'Englués dans le nid de Cocotte !','poule:nid');ev.push('🪶');}
+  if(c.t==='echelle'){jSon('monte');await jeuAnnonce('<div class="jovt">🪜 Guirlande-liane !</div><div>'+esc(q.nom)+' grimpe à la case '+c.v+'</div>',1600,'Hi hi hi ! Bien joué !','coc:joie');jOvFerme();await jeuGlisse(i,c.v);q.pos=c.v;ev.push('🪜 '+p+'→'+c.v);}
+  else if(c.t==='tobog'){jSon('oeuf-pourri');await jeuAnnonce('<div class="jovt">🥚 Œuf pourri !</div><div>'+esc(q.nom)+(q.joker?' utilise son joker vidéo 🃏':' glisse dessus et redescend à la case '+c.v)+'</div>',1800,'Beurk ! Un œuf pourri !','poule:oeuf');jOvFerme();if(!jeuPen(q)){await jeuGlisse(i,c.v);q.pos=c.v;ev.push('🛷 '+p+'→'+c.v);}else ev.push('🃏 joker');}
+  else if(c.t==='pass'){e.revele=e.revele||{};e.revele[p]=1;jeuBoardDessin();var av=c.v>p;jSon('terrier');await jeuAnnonce('<div class="jovt">🕳️ Terrier de Cocotte !</div><div style="font-size:1.3em">'+(av?'Il vous mène':'Il vous renvoie')+' à la case <b>'+c.v+'</b></div>',2200,av?'Un terrier de Cocotte ! Hop, vers le haut !':'Oh non, un terrier qui redescend !',av?'coc:bisou':'coc:boude');jOvFerme();if(av||!jeuPen(q)){await jeuGlisse(i,c.v);q.pos=c.v;ev.push('❓ '+p+'→'+c.v);}else ev.push('🃏 joker');}
+  else if(c.t==='jaune'||c.t==='rouge'||c.t==='noir'){var n=JEU_PEN[c.t];jSon(c.t==='jaune'?'fiente-ploc':'fiente');await jeuAnnonce('<div class="jovt" style="font-size:3em">'+T.i+'<small class="jsac">'+T.k+'</small></div><div class="jovt">'+T.l+' !</div><div>'+(q.joker?esc(q.nom)+' utilise son joker vidéo 🃏':n+' cases en arrière')+'</div>',2000,c.t==='noir'?'Cocotte ! Reviens ici tout de suite !':'Oh non… Pas encore une fiente !','poule:fiente');jOvFerme();if(!jeuPen(q)){var b=Math.max(0,p-n);await jeuMarche(i,p,b);q.pos=b;ev.push(T.i+' −'+n);}else ev.push('🃏 joker');}
+  else if(c.t==='vest'){q.mods.push({mod:'demi',c:'Englués dans le nid : touches ÷2'});jSon('nid');await jeuAnnonce('<div class="jovt">🪶 Englués dans le nid</div><div>Cocotte a collé des plumes partout ! Au prochain tour, les touches de '+esc(q.nom)+' comptent moitié.</div>',2400,'Englués dans le nid de Cocotte !','poule:nid');ev.push('🪶');}
   else if(c.t==='kine'){q.mods.push({mod:'sansde',c:'Infirmerie : pas de dé'});await jeuAnnonce('<div class="jovt">🩹 Infirmerie des lutins</div><div>Pas de dé pour '+esc(q.nom)+' au prochain tour.</div>',2200,'Infirmerie des lutins : pas de dé au prochain tour.','coc:larmes');ev.push('🩹');}
   else if(c.t==='pere'&&!prof){jSon('cloche');await jeuAnnonce('<div class="jovt">🎅 Renfort du Père Noël !</div><div>Le Père Noël offre un dé à '+esc(q.nom)+'</div>',1600,'Ho ho ho ! Un dé en cadeau.','coc:patine');var d=await jeuLanceDe('🎅 Dé cadeau');await jAttendre(600);jOvFerme();var a=Math.min(N,p+d);await jeuMarche(i,p,a);q.pos=a;ev.push('🎅 +'+d);}
   else if(c.t==='chance'){var k=jeuCarte('chance',i);await jeuMontreCarte('chance',k,q);jOvFerme();ev.push('🎁 '+k.t);await jeuChance(i,k,ev);}
   else if(c.t==='piste'){var k2=jeuCarte('piste',i);await jeuMontreCarte('piste',k2,q);jOvFerme();q.mods.push(k2);ev.push('⚡ '+(k2.c||k2.t));}
   /* embuscade : on s'arrête sur la case d'une autre équipe */
   var autres=e.equipes.map(function(_,k){return k;}).filter(function(k){return k!==i&&e.equipes[k].pos===q.pos;});
-  if(autres.length&&q.pos>0&&q.pos<N&&!prof){var o=autres[0],qo=e.equipes[o];jSon('buzz');
+  if(autres.length&&q.pos>0&&q.pos<N&&!prof){var o=autres[0],qo=e.equipes[o];jSon('embuscade');
     var g=await new Promise(function(ok){jOv('<div class="jovt">⚔️ Embuscade !</div><div style="margin-bottom:12px">Duel d\'une touche entre les capitaines de <b style="color:'+q.coul+'">'+esc(q.nom)+'</b> et <b style="color:'+qo.coul+'">'+esc(qo.nom)+'</b>. Qui a gagné ?</div><div class="row" style="gap:10px;justify-content:center"><button class="go" id="jem1" style="width:auto;background:'+q.coul+'">'+q.emb+' '+esc(q.nom)+'</button><button class="go" id="jem2" style="width:auto;background:'+qo.coul+'">'+qo.emb+' '+esc(qo.nom)+'</button></div>');jDire('Embuscade ! Duel d\'une touche entre les capitaines.');$('jem1').onclick=function(){ok(i);};$('jem2').onclick=function(){ok(o);};});
     jOvFerme();var perd=g===i?o:i,G=e.equipes[g],Pe=e.equipes[perd];jSon('fanfare');
     var ga=Math.min(N,G.pos+5),pb=Math.max(0,Pe.pos-5);await jeuMarche(g,G.pos,ga);G.pos=ga;await jeuMarche(perd,Pe.pos,pb);Pe.pos=pb;ev.push('⚔️ '+(g===i?'gagnée +5':'perdue −5'));var tr=e.tour.res&&e.tour.res[o];if(tr)tr.ev.push('⚔️ '+(g===o?'gagnée +5':'perdue −5'));}
