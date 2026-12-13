@@ -34,6 +34,8 @@ function catScenes(){CAT_SC=[
  ['Inscriptions (écran du maître du jeu)',function(){var e=catE();JEU.s.etat={phase:'inscription',cfg:e.cfg};vNoel();}],
  ['Vérification du classement national',function(){var e=catE();JEU.s.etat={phase:'inscription',cfg:e.cfg};vNoel();jeuFormer();}],
  ['Tirage au sort par chapeaux (animation)',function(){var e=catE();e.phase='equipes';e.anime=1;delete e.plateau;vNoel();}],
+ ['Les équipes choisissent leur nom et leur pion (grand écran)',function(){var e=catE();e.phase='equipes';e.anime=0;e.tid=1;delete e.plateau;JEU.s.scores={'eq|1-1':['Les Fines Lames de Noël','p07','x'],'eq|1-3':['Les Bottes Secrètes','','x']};vNoel();}],
+ ['Téléphone d\'un tireur : baptiser son équipe',function(){var e=catE();e.phase='equipes';e.anime=0;e.tid=1;delete e.plateau;JEU.choix=null;JEU.s.scores={'eq|1-1':['Les Fines Lames de Noël','p07','x']};JEU.joueur=true;JEU.s.moi=e.equipes[0].m[0];document.body.classList.add('cat-tel');vNoel();}],
  ['Téléphone d\'un tireur : inscription',function(){var e=catE();JEU.joueur=true;JEU.s.moi=CAT_NOMS[3];var I=JEU.s.inscrits;JEU.s.inscrits=I.filter(function(j){return j.nom!==CAT_NOMS[3];});JEU.s.etat={phase:'inscription',cfg:e.cfg};document.body.classList.add('cat-tel');vNoel();JEU.s.inscrits=I;}],
  ['Téléphone d\'un tireur : mon match',function(){var e=catE();var m=e.tour.matchs[0];JEU.joueur=true;JEU.s.moi=m.a;document.body.classList.add('cat-tel');catJeu(e);}],
  ['L\'intro et les règles',null],
