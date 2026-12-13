@@ -117,7 +117,7 @@ var JEU_SONA={monte:'guirlande',descend:'glissade'};
 var JEU_COT={moque:'cot-moque',clin:'cot-clin',oeufdor:'cot-pond',boude:'cot-triste',colere:'cot-colere',fuite:'cot-fuite',rit:'cot-joie',surprise:'cot-effroi',attrapee:'cot-effroi',garde:'cot-content'};
 var JEU_SONOK={};['fanfare','chrono-fin','resto','embuscade','pouf','de','cadeau','farce','nid','terrier','guirlande','glissade','oeuf-pourri','fiente','fiente-ploc','cot-clin','cot-pond','cot-fuite','cot-colere','cot-triste','cot-effroi','cot-peur','cot-moque','cot-joie','cot-content'].forEach(function(n){JEU_SONOK[n]=1;});
 function jNorm(t){return String(t).toLowerCase().normalize('NFD').replace(/[^a-z]/g,'');}
-function jAudio(nom){return new Promise(function(ok){var fait=false,f=function(){if(!fait){fait=true;ok();}};try{var a=new Audio('sons/'+nom+'.mp3');JEU.audio=a;a.onended=a.onerror=f;var pr=a.play();if(pr&&pr.catch)pr.catch(f);setTimeout(f,15000);}catch(e){f();}});}
+function jAudio(nom){return new Promise(function(ok){var fait=false,f=function(){if(!fait){fait=true;ok();}};try{var a=new Audio('sons/'+nom+'.mp3');a.volume=nom==='pas'?0.5:0.7;JEU.audio=a;a.onended=a.onerror=f;var pr=a.play();if(pr&&pr.catch)pr.catch(f);setTimeout(f,15000);}catch(e){f();}});}
 function jDire(txt,qui){return jDireTTS(txt,qui);}
 function jDireTTS(txt,qui){qui=String(qui||'').split(':')[0];var T=String(txt).replace(/<[^>]+>/g,''),est=900+T.length*62;
   return new Promise(function(ok){var fini=false,f=function(){if(fini)return;fini=true;jParle(false,qui);ok();};
