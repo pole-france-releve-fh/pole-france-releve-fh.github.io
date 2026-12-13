@@ -57,7 +57,7 @@ function jmCouche(vue,cl){var e=jeuE(),N=e.cfg.cases,P=e.plateau,pos=jmPos(N,vue
   var sv='<svg class="jmsvg" width="'+JM.IW+'" height="'+JM.IH+'"><defs><marker id="jmah'+vue+'" markerWidth="6" markerHeight="6" refX="4.5" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="context-stroke"/></marker></defs>';
   P.forEach(function(c,i){if(c.v==null)return;if(c.cache&&!(e.revele&&e.revele[i]))return;var a=pos[i],b=pos[c.v];if(!a||!b)return;
     var col=c.t==='echelle'?'#ffd66b':c.t==='tobog'?'#8fd3ff':'#ffb3c1',mx=(a.x+b.x)/2,my=Math.min(a.y,b.y)-Math.abs(a.x-b.x)*0.25-(ov?30:90),d='M'+a.x+','+a.y+' Q'+mx+','+my+' '+b.x+','+b.y,w=ov?3.2:8;
-    sv+='<path d="'+d+'" stroke="#2a1630" stroke-width="'+(w+(ov?2.5:5))+'" fill="none" stroke-linecap="round" opacity=".85"/><path class="jmfl" d="'+d+'" stroke="'+col+'" stroke-width="'+w+'" fill="none" stroke-linecap="round" stroke-dasharray="'+(c.t==='echelle'?'':(w*2)+' '+(w*1.5))+'" marker-end="url(#jmah'+vue+')"/>';});
+    sv+='<path d="'+d+'" stroke="#2a1630" stroke-width="'+(w+(ov?2.5:5))+'" fill="none" stroke-linecap="round" opacity=".85"/><path class="jmfl" d="'+d+'" stroke="'+col+'" stroke-width="'+w+'" fill="none" stroke-linecap="round" stroke-dasharray="'+(c.t==='echelle'?(w*3)+' '+(w*1.2):(w*2)+' '+(w*1.5))+'" marker-end="url(#jmah'+vue+')"/>';});
   h+=sv+'</svg>';
   /* cases */
   Object.keys(pos).forEach(function(k){var i=+k,c=P[i]||{t:'n'},p=pos[i],cache=c.cache&&!(e.revele&&e.revele[i]),t=cache?'n':c.t,T=JEU_CASES[t]||JEU_CASES.n;

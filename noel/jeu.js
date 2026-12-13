@@ -22,7 +22,7 @@ var JEU_CASES={n:{i:'',l:'Case'},chance:{i:'🎁',l:'Cadeau de la Mère Noël',c
 var COC={tete:[277,0,172,164],bras:[127,162,189,838],pt:[393.75,162.5],pb:[287.5,181.25],bo:[395,133.5],ye:[[377,100.5],[415.5,105]]};
 /* fin de tour : Cocotte nargue l'équipe de tête, la Mère Noël traduit ({e} = équipe de tête) */
 var JEU_FOU=['Cot cot ! Elle dit que les {e} courent comme des pingouins.','Elle vous a laissé un œuf, les {e}… Ne l\'ouvrez surtout pas.','Elle dit : « Même pas cap de m\'attraper, les {e} ! »','Elle vient de faire caca sur mon tablier. Merci, Cocotte. Courage, les {e} !','Elle fait des grimaces aux {e} depuis le pont !','Elle a mangé le goûter des lutins. Tout le goûter. Rattrapez-la, les {e} !','Les {e}, elle vous trouve presque rapides. Presque.','Elle s\'est déguisée en boule de Noël. Regardez bien les sapins, les {e} !','Cot cot codêêêt ! Ça veut dire : « trop lents, les {e} ! »','Elle ralentit devant les {e}… Non, c\'était un piège.','Je la vois, je la vois ! Elle est juste devant les {e} !','Dernier tour ! C\'est maintenant ou jamais, les {e} !'];
-var JEU_PEN={jaune:3,rouge:8,noir:15};
+var JEU_PEN={jaune:3,rouge:6,noir:10};
 /* voix (synthèse du navigateur) : réglables ; nom = voix française choisie (sinon la première) */
 var JEU_VOIX={coc:{pitch:1.35,rate:1.12,nom:''},fou:{pitch:.45,rate:.92,nom:''},mj:{pitch:1,rate:1,nom:''}};
 /* charbon : 'sac' = sacs S / M / XL ; 'chiffre' = le nombre de cases à reculer est écrit sur la case (−3, −8, −15) */
@@ -283,7 +283,7 @@ function jeuTirer(rg){
   c.cases=jeuCasesPour(c,TOUS.length);
   jeuSauver().then(function(){vNoel();});
 }
-function jeuEquipesHtml(vides){var e=jeuE();return '<div class="jeqs">'+e.equipes.map(function(q,i){return '<div class="jeq" style="--c:'+q.coul+'"><div class="jeqh"><span class="jemb">'+jeuEmb(q)+'</span><b>'+esc(q.nom)+'</b></div><div class="jeqm" id="jq'+i+'">'+(vides?'':q.m.map(function(n){return jeuMembre(n);}).join(''))+'</div></div>';}).join('')+'</div>';}
+function jeuEquipesHtml(vides){var e=jeuE();return '<div class="jeqs">'+e.equipes.map(function(q,i){return '<div class="jeq" style="--c:'+q.coul+'"><div class="jeqh"><span class="jemb">'+jeuEmb(q)+'</span><b>'+esc(q.nom)+'</b></div><div class="jeqm" id="jq'+i+'">'+(vides&&!q.fixe?'':q.m.map(function(n){return jeuMembre(n);}).join(''))+'</div></div>';}).join('')+'</div>';}
 function jeuMembre(n){var j=jeuJ(n);return '<div class="jmb">'+jeuAvH(n)+'<span>'+esc(jeuLong(n))+(j.rang||j.surnom?' <small>'+(j.rang?'n°'+j.rang:'')+(j.surnom?(j.rang?' · ':'')+'« '+esc(j.surnom)+' »':'')+'</small>':'')+'</span></div>';}
 function jeuEquipesMJ(){
   var e=jeuE();
@@ -300,7 +300,7 @@ async function jeuTirageAnim(){
   var e=jeuE(),T=e.tirage,P=$('jpots');JEU.anim=true;var vite=false;
   P.innerHTML=e.chapeaux.map(function(p,k){return '<div class="jpot" id="jpo'+k+'"><div class="jpoh">Chapeau '+(k+1)+'</div>'+p.map(function(n){var j=jeuJ(n);return '<div class="jpn" data-n="'+esc(n)+'">'+jeuAvH(n,'','#64748b')+' '+esc(jeuLong(n))+(j.rang?' <small>n°'+j.rang+'</small>':'')+'</div>';}).join('')+'</div>';}).join('')+'<button class="btn sm" id="jVite">Passer l\'animation</button>';
   $('jVite').onclick=function(){vite=true;};
-  jSon('jingle');jDire('Tirage au sort des équipes, par chapeaux.');await jAttendre(1800);
+  if(!JEU.musN)jSon('jingle');jDire('Tirage au sort des équipes, par chapeaux.');await jAttendre(1800);
   for(var i=0;i<T.length;i++){if(VIEW!=='noel')break;var t=T[i],pot=$('jpo'+t.ch);[].forEach.call(document.querySelectorAll('.jpot'),function(x){x.classList.toggle('on',x===pot);});
     var el=pot&&pot.querySelector('[data-n="'+CSS.escape(t.nom)+'"]');
     if(!vite&&el){var autres=[].slice.call(pot.querySelectorAll('.jpn:not(.pris)'));for(var k=0;k<8;k++){autres.forEach(function(x){x.classList.remove('flash');});autres[jeuRnd(autres.length)].classList.add('flash');jSon('pas');await jAttendre(70+k*12);}autres.forEach(function(x){x.classList.remove('flash');});el.classList.add('flash');await jAttendre(350);}
@@ -319,7 +319,7 @@ function jeuNomsEq(){var e=jeuE();
 /* ---------- 3. règles (diapositives lues à voix haute) ---------- */
 function jeuSlides(){var e=jeuE(),c=e.cfg,T=e.equipes.length,b=jeuBouts(e),nJ=Math.max(1,e.equipes.reduce(function(a,q){return a+q.m.length;},0)),co=e.equipes.filter(function(q){return q.fixe;})[0],S=[
     ['Au secours !','Cocotte, ma poule de Noël, s\'est enfuie avec l\'œuf d\'or… et la carte bleue du pôle est cachée dedans ! Sans elle, pas de restaurant ce soir. '+T+' équipes, '+c.tours+' tours : la première équipe qui l\'attrape tout en haut du château, case '+c.cases+', sauve le restaurant et gagne.','larmes'],
-    ['Des matchs en 5 touches','À chaque tour, on tire en même temps sur les '+c.pistes+' pistes, '+c.minutes+' minutes maximum. Ceux qui ont le moins tiré passent en premier : chacun fera au moins '+Math.floor(jeuSlots(nJ,c.pistes)*c.tours/nJ)+' matchs. Ceux qui ne tirent pas arbitrent. Votre piste, votre adversaire et votre arbitre s\'affichent ici et sur votre téléphone.'],
+    ['Des matchs en 5 touches','À chaque tour, on tire en même temps sur les '+c.pistes+' pistes, '+c.minutes+' minutes maximum. Il n\'y a pas de place pour tout le monde à chaque tour : ceux qui ont fait le moins de matchs sont appelés d\'abord, les autres arbitrent. À la fin, chacun aura tiré au moins '+Math.floor(jeuSlots(nJ,c.pistes)*c.tours/nJ)+' matchs. Votre piste, votre adversaire et votre arbitre s\'affichent ici et sur votre téléphone.'],
     ['Vos touches vous font avancer','On additionne toutes les touches mises par votre équipe pendant le tour (ramenées au même nombre de matchs pour toutes les équipes). Puis on lance le dé : touches + dé = le nombre de cases à parcourir derrière Cocotte.'],
     ['Saisissez votre score','À la fin de votre match, entrez le score dans l\'appli. Le maître du jeu vérifie tout à l\'écran avant de faire avancer les pions.'],
     ['Guirlandes et œufs pourris','🪜 Une guirlande-liane vous fait grimper d\'un coup. 🥚 Un œuf pourri de Cocotte : vous glissez dessus et vous redescendez. Les flèches sur la carte montrent où ils mènent.','surprise'],
