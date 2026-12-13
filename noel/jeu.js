@@ -366,7 +366,7 @@ async function jeuTirageAnim(){
   var e=jeuE(),T=e.tirage,P=$('jpots');JEU.anim=true;var vite=false;
   P.innerHTML=e.chapeaux.map(function(p,k){return '<div class="jpot" id="jpo'+k+'"><div class="jpoh">Chapeau '+(k+1)+'</div>'+p.map(function(n){var j=jeuJ(n);return '<div class="jpn" data-n="'+esc(n)+'">'+jeuAvH(n,'','#64748b')+' '+esc(jeuLong(n))+(j.rang?' <small>n°'+j.rang+'</small>':'')+'</div>';}).join('')+'</div>';}).join('')+'<button class="btn sm" id="jVite">Passer l\'animation</button>';
   $('jVite').onclick=function(){vite=true;};
-  if(!JEU.musN)jSon('jingle');jDire('Tirage au sort des équipes, par chapeaux.');await jAttendre(1800);
+  jDire('Tirage au sort des équipes, par chapeaux.');await jAttendre(1800);
   for(var i=0;i<T.length;i++){if(VIEW!=='noel')break;var t=T[i],pot=$('jpo'+t.ch);[].forEach.call(document.querySelectorAll('.jpot'),function(x){x.classList.toggle('on',x===pot);});
     var el=pot&&pot.querySelector('[data-n="'+CSS.escape(t.nom)+'"]');
     if(!vite&&el){var autres=[].slice.call(pot.querySelectorAll('.jpn:not(.pris)'));for(var k=0;k<8;k++){autres.forEach(function(x){x.classList.remove('flash');});autres[jeuRnd(autres.length)].classList.add('flash');jSon('pas');await jAttendre(70+k*12);}autres.forEach(function(x){x.classList.remove('flash');});el.classList.add('flash');await jAttendre(350);}
@@ -472,7 +472,7 @@ async function jeuIntro(){
   async function bulle(id,txt,qui){if(!document.body.contains(o))stop=true;if(stop)return;var b=$(id);if(!b)return;b.innerHTML=txt;b.classList.add('on');await jDire(txt,qui);if(!stop)await jAttendre(500);b.classList.remove('on');}
   function sfx(t){var x=$('jcsfx');if(!x)return;x.textContent=t;x.classList.remove('on');void x.offsetWidth;x.classList.add('on');}
   (async function(){
-    jSon('jingle');await jAttendre(900);
+    await jAttendre(900);
     await bulle('jcbc','Ce soir, tout le pôle va au restaurant ! J\'ai caché la carte bleue du pôle dans l\'œuf d\'or de Cocotte…','coc');if(stop)return;
     o.classList.add('nuit');jeuIntroPose('surprise');await bulle('jcbc','Cocotte ? Cocotte, ma cocotte ? … Le panier est vide !','coc');if(stop)return;
     o.classList.add('fou');sfx('COT COT !');jSon('carte');await jAttendre(900);
