@@ -78,7 +78,7 @@ function jeuBoardDessin(){
     +(v>=0?'<button class="jmret" id="jmret" title="Revenir à la carte">🗺 Carte</button><div class="jmtit">'+(v+1)+' · '+esc(JM.noms[v])+'</div>':'')+'</div>';
   var cam=B.querySelector('.jmcam');cam.style.transform=jmTr(jmCam(jmCadre(v),T.W,T.H));
   var N=e.cfg.cases;JEU.g={vue:v,pos:jmPos(N,v),s:v<0?20:parseFloat(cam.style.getPropertyValue('--s'))};
-  e.equipes.forEach(function(q,i){var d=document.createElement('div');d.className='jpi';d.id='jpi'+i;d.style.setProperty('--c',q.coul);d.innerHTML='<div class="jpo"></div><div class="jpk"><span>'+q.emb+'</span></div>';cam.appendChild(d);});
+  e.equipes.forEach(function(q,i){var d=document.createElement('div');d.className='jpi'+(JEU_PION[q.emb]?' fig':'');d.id='jpi'+i;d.style.setProperty('--c',q.coul);d.innerHTML='<div class="jpo"></div><div class="jpk"><span>'+jeuEmb(q)+'</span></div>';cam.appendChild(d);});
   var pa=e.equipes.map(function(q){return JEU.anim&&q.posAff!=null?q.posAff:q.pos;});e.equipes.forEach(function(q,i){q.posAff=null;});
   e.equipes.forEach(function(q,i){jeuPionPlace(i,pa[i],true);});
   jmPouleMaj();
@@ -121,7 +121,7 @@ async function jeuVue(v,titre){var B=$('jboard'),e=jeuE();if(!B||!e||!e.plateau)
   if(titre){var b=$('jmban');if(b){b.innerHTML=jmBanHtml(titre);b.className='jmban reste';}await jAttendre(reduit?300:900);var b2=$('jmban');if(b2)b2.className='jmban';}
 }
 function jmCarteSous(st,T,k){var tmp=document.createElement('div');tmp.innerHTML=jmCouche(-1,'');var c=tmp.firstChild;c.style.transform=jmTr(k);st.insertBefore(c,st.firstChild);
-  var e=jeuE();JEU.g={vue:-1,pos:jmPos(e.cfg.cases,-1),s:20};e.equipes.forEach(function(q,i){var o=$('jpi'+i);if(o){o.remove();}var d=document.createElement('div');d.className='jpi';d.id='jpi'+i;d.style.setProperty('--c',q.coul);d.innerHTML='<div class="jpo"></div><div class="jpk"><span>'+q.emb+'</span></div>';c.appendChild(d);});
+  var e=jeuE();JEU.g={vue:-1,pos:jmPos(e.cfg.cases,-1),s:20};e.equipes.forEach(function(q,i){var o=$('jpi'+i);if(o){o.remove();}var d=document.createElement('div');d.className='jpi'+(JEU_PION[q.emb]?' fig':'');d.id='jpi'+i;d.style.setProperty('--c',q.coul);d.innerHTML='<div class="jpo"></div><div class="jpk"><span>'+jeuEmb(q)+'</span></div>';c.appendChild(d);});
   e.equipes.forEach(function(q,i){jeuPionPlace(i,q.posAff!=null?q.posAff:q.pos,true);});}
 function jmBanHtml(w){return '<div class="jmbi"><small>Monde '+(w+1)+'</small><b>'+esc(JM.noms[w])+'</b></div>';}
 function jmBandeau(w){var b=$('jmban');if(!b)return;b.innerHTML=jmBanHtml(w);b.className='jmban';void b.offsetWidth;b.className='jmban on';jSon('cloche');}

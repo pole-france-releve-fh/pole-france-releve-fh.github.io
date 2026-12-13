@@ -47,8 +47,8 @@ function catScenes(){CAT_SC=[
  ['Saisie des scores (écran du maître du jeu)',function(){var e=catE();e.tour.etape='scores';e.tour.matchs.forEach(function(m,k){if(k%2)JEU.s.scores[e.tour.n+'|'+k]=[5,k%5,m.a];});catJeu(e);}],
  ['Contrôle des scores avant d\'avancer',function(){var e=catE();e.tour.etape='controle';e.tour.sc=e.tour.matchs.map(function(m,k){return k%2?[5,k%4]:[k%5,5];});catJeu(e);}],
  ['Une équipe avance : touches, dé, déplacement',async function(){var e=catE();e.equipes.forEach(function(q,i){q.pos=10+i*4;});catJeu(e);await jAttendre(600);var q=e.equipes[0];
-   await jeuAnnonce('<div class="jeqan" style="--c:'+q.coul+'"><span class="jemb">'+q.emb+'</span><b>'+esc(q.nom)+'</b><div class="jbig">12 touches</div></div>',1500,q.nom+' : 12 touches','coc:malice');
-   var de=await jeuLanceDe('🎲 '+esc(q.nom));await jAttendre(700);var tot=12+de;jOv('<div class="jeqan" style="--c:'+q.coul+'"><span class="jemb">'+q.emb+'</span><b>'+esc(q.nom)+'</b><div class="jbig">12 + '+de+' = '+tot+' cases</div></div>');jDire('Plus '+de+'. '+tot+' cases.');await jAttendre(1300);jOvFerme();await jeuMarche(0,q.pos,q.pos+tot);}],
+   await jeuAnnonce('<div class="jeqan" style="--c:'+q.coul+'"><span class="jemb">'+jeuEmb(q)+'</span><b>'+esc(q.nom)+'</b><div class="jbig">12 touches</div></div>',1500,q.nom+' : 12 touches','coc:malice');
+   var de=await jeuLanceDe('🎲 '+esc(q.nom));await jAttendre(700);var tot=12+de;jOv('<div class="jeqan" style="--c:'+q.coul+'"><span class="jemb">'+jeuEmb(q)+'</span><b>'+esc(q.nom)+'</b><div class="jbig">12 + '+de+' = '+tot+' cases</div></div>');jDire('Plus '+de+'. '+tot+' cases.');await jAttendre(1300);jOvFerme();await jeuMarche(0,q.pos,q.pos+tot);}],
  ['Les cases spéciales',null],
  ['Guirlande-liane (on grimpe)',function(){return catEffet('echelle');}],
  ['Œuf pourri (on redescend)',function(){return catEffet('tobog');}],
