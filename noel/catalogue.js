@@ -77,7 +77,7 @@ function catScenes(){CAT_SC=[
 ]);}
 
 function catVoix(){var e=catE();e.phase='equipes';e.anime=0;vNoel();
-  var V=(window.speechSynthesis?speechSynthesis.getVoices():[]).filter(function(x){return /^fr/i.test(x.lang);});
+  var V=jVoixFr();
   var RC=[['A',1.45,1.04],['B',1.2,1],['C',1,1.05]],RF=[['A',.45,.92],['B',.7,.85],['C',.9,.8]];
   var h='<div class="jpan catv"><div class="jh2">Banc d\'essai des voix</div><div class="mut">Les voix dépendent de l\'appareil (ordinateur ou téléphone) : essayez sur celui qui servira lundi. Touchez un bouton pour écouter, puis dites-moi par exemple « Cocotte : voix 2, réglage B ».</div>';
   if(!V.length)h+='<div class="msg err">Aucune voix française sur cet appareil (ou le son est coupé).</div>';

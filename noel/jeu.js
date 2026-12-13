@@ -91,10 +91,15 @@ function jSon(type){if(!JEU.son)return;try{var A=JSND=JSND||new (window.AudioCon
 }catch(e){}}
 function jParle(on,qui){[].forEach.call(document.querySelectorAll(qui==='fou'?'.jfou,.jfp':'.jcoc,.jpose:not(.jfp)'),function(x){x.classList.toggle('parle',on);});if(!on)[].forEach.call(document.querySelectorAll('.jfou,.jcoc,.jpose'),function(x){x.classList.remove('parle');});}
 /* voix : Cocotte aiguë, le Fouettard grave ; renvoie une promesse tenue quand la phrase est dite (ou au bout d'un temps estimé) */
+/* voix françaises, de la plus naturelle à la plus robotique : Edge (voix « Natural » Microsoft), puis Google, puis voix « Premium » d'Apple */
+function jVoixFr(){var V=window.speechSynthesis?speechSynthesis.getVoices():[];function sc(x){var n=x.name,p=0;if(/natural|online|neural/i.test(n))p+=10;if(/google/i.test(n))p+=6;if(/premium|enhanced|amélie|audrey|marie/i.test(n))p+=4;if(/denise|eloise|vivienne|audrey|amélie|marie|céline|julie/i.test(n))p+=2;if(/^fr-FR/i.test(x.lang))p+=3;return p;}
+  return V.filter(function(x){return /^fr/i.test(x.lang);}).sort(function(a,b){return sc(b)-sc(a);});}
+/* ce que la synthèse vocale lit mal */
+function jPrononce(T){return String(T).replace(/codê+t/gi,'codèèt').replace(/cot cot/gi,'cotte cotte').replace(/÷\s*2/g,' divisé par deux').replace(/[−–]\s*(\d)/g,' moins $1').replace(/\+\s*(\d)/g,' plus $1').replace(/n°\s*/g,'numéro ').replace(/\(S\)/g,'').replace(/\(M\)/g,'').replace(/\(XL\)/g,'').replace(/\bMJ\b/g,'maître du jeu').replace(/(\d+)\s*-\s*(\d+)/g,'$1 à $2').replace(/…/g,'.').replace(/« | »|«|»/g,'');}
 function jDire(txt,qui){qui=String(qui||'').split(':')[0];var T=String(txt).replace(/<[^>]+>/g,''),est=900+T.length*62;
   return new Promise(function(ok){var fini=false,f=function(){if(fini)return;fini=true;jParle(false,qui);ok();};
     if(!JEU.son||!window.speechSynthesis){jParle(true,qui);setTimeout(f,Math.min(est,6000));return;}
-    try{var u=new SpeechSynthesisUtterance(T.replace(/[^\wÀ-ÿ'’,.!?:;\- ]/g,' ')),VR=JEU_VOIX[qui]||JEU_VOIX.mj;u.lang='fr-FR';u.rate=VR.rate;u.pitch=VR.pitch;u.onstart=function(){jParle(true,qui);};u.onend=u.onerror=f;var FR=speechSynthesis.getVoices().filter(function(x){return /^fr/i.test(x.lang);}),v=FR.filter(function(x){return VR.nom&&x.name===VR.nom;})[0]||FR[0];if(v)u.voice=v;speechSynthesis.cancel();speechSynthesis.speak(u);setTimeout(f,est+4000);}catch(e){f();}});}
+    try{var u=new SpeechSynthesisUtterance(jPrononce(T).replace(/[^\wÀ-ÿ'’,.!?:;\- ]/g,' ')),VR=JEU_VOIX[qui]||JEU_VOIX.mj;u.lang='fr-FR';u.rate=VR.rate;u.pitch=VR.pitch;u.onstart=function(){jParle(true,qui);};u.onend=u.onerror=f;var FR=jVoixFr(),v=FR.filter(function(x){return VR.nom&&x.name===VR.nom;})[0]||FR[0];if(v)u.voice=v;speechSynthesis.cancel();speechSynthesis.speak(u);setTimeout(f,est+4000);}catch(e){f();}});}
 function jAttendre(ms){return new Promise(function(ok){setTimeout(ok,ms);});}
 
 /* ---------- vue ---------- */
