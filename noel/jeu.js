@@ -711,6 +711,7 @@ function jeuTel(){
     $('jcorps').innerHTML=h;$('jChg').onclick=function(){JEU.chAv=true;vNoel();};return;}
   jeuChoixApplique(e,s);var qi=jeuEqDe(moi),q=qi>=0?e.equipes[qi]:null;
   if(q)h+='<div class="jpan jmyeq" style="--c:'+q.coul+'"><div class="jeqh"><span class="jemb">'+jeuEmb(q)+'</span><b>'+esc(q.nom)+'</b>'+(e.plateau?'<span class="jcase">case '+q.pos+' / '+e.cfg.cases+'</span>':'')+'</div><div class="jmbs">'+q.m.map(function(n){return '<span>'+jeuAvH(n,'sm')+' '+esc(jeuCourt(n))+'</span>';}).join('')+'</div></div>';
+  if(q&&e.gagnant!=null&&qi===e.gagnant)h+=jeuRecompHtml(e,moi,q);
   if(ph==='jeu'&&e.tour){var t=e.tour,k=-1;t.matchs.forEach(function(m,j){if(m.a===moi||m.b===moi)k=j;});
     if(k>=0&&t.etape!=='fini'){var m=t.matchs[k],jeA=m.a===moi,adv=jeA?m.b:m.a,qa=e.equipes[jeA?m.eb:m.ea],sc=s.scores[t.n+'|'+k],mods=jeuModsTxt(e,jeA?m.ea:m.eb),modsA=jeuModsTxt(e,jeA?m.eb:m.ea);
       h+='<div class="jpan jmon"><div class="jh2">Tour '+t.n+' · <span class="jpbig">Piste '+m.p+'</span></div><div class="jvsl">'+jeuAvH(moi,'lg')+'<span>contre</span>'+jeuAvH(adv,'lg')+'</div><div class="jc1"><b>'+esc(adv)+'</b><div class="mut">'+jeuEmb(qa)+' '+esc(qa.nom)+'</div>'+(m.arb?'<div class="mut">🟨 Arbitre : '+esc(jeuCourt(m.arb))+'</div>':'')+'</div>'
@@ -727,6 +728,7 @@ function jeuTel(){
   else if(ph==='fin'){var L=e.equipes.slice().sort(function(a,b){return b.pos-a.pos;});h+='<div class="jpan jc1"><div style="font-size:42px">🏆</div><div class="jh2">Bravo aux '+esc((e.gagnant!=null?e.equipes[e.gagnant]:L[0]).nom)+' !</div><div class="mut">Joyeux Noël à tous 🎄</div></div><div class="jpan">'+jeuClassementH(e)+'</div>';}
   $('jcorps').innerHTML=h;
   if($('jcxOk'))jeuChoixBrancher(e,qi);
+  if($('jrcGo'))$('jrcGo').onclick=function(){jeuRecompFilm(e,moi,e.equipes[qi]);};
   if($('jsOk'))$('jsOk').onclick=function(){var a=$('jsM').value,b=$('jsA').value;if(a===''||b===''){$('jsMsg').className='msg err';$('jsMsg').textContent='Entrez les deux scores.';return;}var t=e.tour,k=-1;t.matchs.forEach(function(m,j){if(m.a===moi||m.b===moi)k=j;});var m=t.matchs[k],jeA=m.a===moi,sa=jeA?+a:+b,sb=jeA?+b:+a,bt=this;bt.disabled=true;
     runReseau('jeuScore',[KEY,t.n,k,sa,sb]).then(function(){s.scores[t.n+'|'+k]=[sa,sb,moi];$('jsMsg').className='msg okm';$('jsMsg').textContent='Score reçu ✓';bt.disabled=false;bt.textContent='Corriger le score';}).catch(function(x){bt.disabled=false;$('jsMsg').className='msg err';$('jsMsg').textContent=x.message;});};
 }
@@ -774,3 +776,53 @@ function jMusique(n){if(typeof VIEW!=='undefined'&&VIEW!=='noel')n='';if(!jeuMJ(
 /* toute vidéo muette ajoutée à l'écran démarre d'elle-même (certains navigateurs ignorent « autoplay » quand la vidéo arrive par innerHTML) */
 (function(){if(!window.MutationObserver)return;function go(v){try{v.muted=true;var p=v.play();if(p&&p.catch)p.catch(function(){});}catch(x){}}
   new MutationObserver(function(L){L.forEach(function(m){[].forEach.call(m.addedNodes,function(n){if(n.nodeType!==1)return;if(n.tagName==='VIDEO'&&n.autoplay)go(n);else if(n.querySelectorAll)[].forEach.call(n.querySelectorAll('video[autoplay]'),go);});});}).observe(document.documentElement,{childList:true,subtree:true});})();
+
+/* ---------- récompense des vainqueurs : la Mère Noël les félicite sur leur téléphone, et ils gardent une vidéo souvenir ---------- */
+function jeuRecompTxt(e,moi,q){var p=jeuNP(moi).prenom||jeuCourt(moi),S=(e.stats||{})[moi]||{m:0,v:0,t:0};
+  return {p:p,l1:'Bravo '+p+' !',l2:'Avec les '+q.nom+', vous avez attrapé Cocotte et sauvé le dîner de Noël du pôle !',l3:S.m+' match'+(S.m>1?'s':'')+' · '+S.v+' victoire'+(S.v>1?'s':'')+' · '+S.t+' touche'+(S.t>1?'s':'')};}
+function jeuRecompHtml(e,moi,q){var T=jeuRecompTxt(e,moi,q);
+  return '<div class="jpan jrecomp" style="--c:'+q.coul+'"><div class="jh2">🏆 Votre récompense</div><div class="jrcv"><video src="videos/mn-bisou.mp4" autoplay loop muted playsinline></video></div>'
+   +'<div class="jrcb"><div class="jnom">La Mère Noël</div><b>'+esc(T.l1)+'</b><div>'+esc(T.l2)+'</div><small>'+esc(T.l3)+'</small></div>'
+   +'<button class="go" id="jrcGo">🎬 Créer ma vidéo souvenir</button><div id="jrcM" class="msg"></div></div>';}
+function jeuCharge(el,ev){return new Promise(function(ok){var f=false,d=function(){if(!f){f=true;ok();}};el.addEventListener(ev,d,{once:true});el.addEventListener('error',d,{once:true});setTimeout(d,8000);});}
+async function jeuRecompFilm(e,moi,q){var M=$('jrcM'),B=$('jrcGo');function dit(t,err){if(M){M.className='msg'+(err?' err':' okm');M.innerHTML=t;}}
+  if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream){dit('Votre téléphone ne sait pas fabriquer la vidéo. Faites plutôt une capture d\'écran 📸',1);return;}
+  B.disabled=true;dit('Fabrication de votre vidéo… (15 secondes, gardez l\'écran allumé)');
+  try{var T=jeuRecompTxt(e,moi,q),W=720,H=1280,cv=document.createElement('canvas');cv.width=W;cv.height=H;var x=cv.getContext('2d');
+    function vid(n){var v=document.createElement('video');v.src='videos/'+n+'.mp4';v.muted=true;v.playsInline=true;v.preload='auto';return v;}
+    function img(src){var i=new Image();i.src=src;return i;}
+    var V=[vid('mn-bisou'),vid('mn-rit')],pion=img('pions/'+(jeuPionDe(q)||'p16')+'.webp'),avn=jeuJ(moi).av,av=/^a\d\d$/.test(avn||'')?img('avatars/'+avn+'.webp'):null;
+    await Promise.all(V.map(function(v){return jeuCharge(v,'canplaythrough');}).concat([pion].concat(av?[av]:[]).map(function(i){return i.complete?0:jeuCharge(i,'load');})));
+    var stream=cv.captureStream(30),AC=null,au=null;
+    try{AC=new (window.AudioContext||window.webkitAudioContext)();au=new Audio('musique/victoire.mp3');var so=AC.createMediaElementSource(au),de=AC.createMediaStreamDestination();so.connect(de);de.stream.getAudioTracks().forEach(function(t){stream.addTrack(t);});}catch(x2){au=null;}
+    var types=['video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'],mt=types.filter(function(t){return MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t);})[0]||'';
+    var rec=new MediaRecorder(stream,mt?{mimeType:mt,videoBitsPerSecond:2500000}:undefined),parts=[];rec.ondataavailable=function(ev){if(ev.data&&ev.data.size)parts.push(ev.data);};
+    var cur=V[0],fin=false,t0=performance.now(),flocons=[];for(var i=0;i<70;i++)flocons.push([Math.random()*W,Math.random()*H,1+Math.random()*3,0.5+Math.random()*1.5]);
+    function wrap(t,xx,y,mw,lh){var w=t.split(' '),l='';w.forEach(function(m){var k=l?l+' '+m:m;if(x.measureText(k).width>mw&&l){x.fillText(l,xx,y);y+=lh;l=m;}else l=k;});if(l)x.fillText(l,xx,y);return y+lh;}
+    function rr(xx,y,w,h,r){x.beginPath();x.moveTo(xx+r,y);x.arcTo(xx+w,y,xx+w,y+h,r);x.arcTo(xx+w,y+h,xx,y+h,r);x.arcTo(xx,y+h,xx,y,r);x.arcTo(xx,y,xx+w,y,r);x.closePath();}
+    function dessin(){var g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#6f63d9');g.addColorStop(1,'#f5bfd8');x.fillStyle=g;x.fillRect(0,0,W,H);
+      x.fillStyle='rgba(255,255,255,.85)';flocons.forEach(function(f){f[1]+=f[3];if(f[1]>H)f[1]=-5;x.beginPath();x.arc(f[0],f[1],f[2],0,7);x.fill();});
+      x.textAlign='center';x.fillStyle='#fff';x.strokeStyle='#2a1630';x.lineWidth=10;x.font='900 64px system-ui,sans-serif';x.strokeText('Attrapez Cocotte !',W/2,110);x.fillText('Attrapez Cocotte !',W/2,110);
+      x.font='600 26px system-ui,sans-serif';x.fillStyle='#2a1630';x.fillText('Pôle France Relève · Noël 2026',W/2,150);
+      rr(20,190,680,390,28);x.fillStyle='#fff';x.fill();x.lineWidth=6;x.strokeStyle='#2a1630';x.stroke();
+      if(cur&&cur.readyState>=2)x.drawImage(cur,30,200,660,371);
+      rr(30,610,660,420,28);x.fillStyle='#fff';x.fill();x.stroke();
+      x.fillStyle='#b3123b';x.font='800 24px system-ui,sans-serif';x.fillText('La Mère Noël',W/2,655);
+      x.fillStyle='#2a1630';x.font='900 58px system-ui,sans-serif';x.fillText(T.l1,W/2,730);
+      x.font='500 32px system-ui,sans-serif';var y=wrap(T.l2,W/2,790,600,44);
+      x.font='700 28px system-ui,sans-serif';x.fillStyle=q.coul||'#1f3f94';x.fillText(T.l3,W/2,y+16);
+      var ph=200,pw=pion.naturalWidth?ph*pion.naturalWidth/pion.naturalHeight:ph;if(pion.naturalWidth)x.drawImage(pion,W/2-pw-20+(av?0:pw/2+10),1035,pw,ph);
+      if(av&&av.naturalWidth){x.save();x.beginPath();x.arc(W/2+120,1135,95,0,7);x.closePath();x.clip();x.drawImage(av,W/2+25,1040,190,190);x.restore();x.lineWidth=8;x.strokeStyle=q.coul||'#1f3f94';x.beginPath();x.arc(W/2+120,1135,95,0,7);x.stroke();}
+      x.font='800 30px system-ui,sans-serif';x.fillStyle='#fff';x.strokeStyle='#2a1630';x.lineWidth=7;x.strokeText(q.nom,W/2,1258);x.fillText(q.nom,W/2,1258);
+      if(!fin)requestAnimationFrame(dessin);}
+    rec.start(250);dessin();if(au){try{await AC.resume();}catch(x3){}au.play().catch(function(){});}
+    for(var k=0;k<V.length;k++){cur=V[k];cur.currentTime=0;try{await cur.play();}catch(x4){}await new Promise(function(ok){cur.onended=ok;setTimeout(ok,(cur.duration||5)*1000+400);});}
+    await new Promise(function(ok){setTimeout(ok,1800);});fin=true;
+    var blob=await new Promise(function(ok){rec.onstop=function(){ok(new Blob(parts,{type:(mt||'video/webm').split(';')[0]}));};rec.stop();});
+    if(au)au.pause();try{AC&&AC.close();}catch(x5){}
+    var ext=/mp4/.test(blob.type)?'mp4':'webm',nomf='cocotte-'+T.p.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g,'')+'.'+ext,url=URL.createObjectURL(blob),file=null;try{file=new File([blob],nomf,{type:blob.type});}catch(x6){}
+    var part=file&&navigator.canShare&&navigator.canShare({files:[file]});
+    dit('Votre vidéo est prête ! <video class="jrcok" src="'+url+'" controls playsinline></video>'+(part?'<button class="go" id="jrcSh">📲 Enregistrer / partager</button>':'')+'<a class="btn" id="jrcDl" href="'+url+'" download="'+nomf+'">⬇ Télécharger la vidéo</a>');
+    if(part)$('jrcSh').onclick=function(){navigator.share({files:[file],title:'Attrapez Cocotte !'}).catch(function(){});};
+    B.disabled=false;B.textContent='🎬 Refaire la vidéo';
+  }catch(err){B.disabled=false;dit('La vidéo n\'a pas pu être créée ('+esc(err.message||err)+'). Faites une capture d\'écran 📸',1);}}
