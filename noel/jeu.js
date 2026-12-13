@@ -127,7 +127,7 @@ function jAttendre(ms){return new Promise(function(ok){setTimeout(ok,ms);});}
 /* pause de lecture : en mode « au clic », on attend un clic (ou Espace / Entrée / →) ; en mode auto, le délai, qu'un clic peut écourter */
 JEU.clic=(function(){try{return localStorage.getItem('noel_clic')!=='0';}catch(x){return true;}})();
 function jPause(ms){return new Promise(function(ok){var fini=false,t0=Date.now(),h=null,to=null;
-  function f(ev){if(fini)return;if(ev){if(ev.type==='keydown'&&[' ','Enter','ArrowRight'].indexOf(ev.key)<0)return;if(Date.now()-t0<400)return;if(ev.target&&ev.target.closest&&ev.target.closest('.jbt,#catb,.modal'))return;if(ev.type==='keydown')ev.preventDefault();}
+  function f(ev){if(fini)return;if(ev){if(ev.type==='keydown'&&[' ','Enter','ArrowRight'].indexOf(ev.key)<0)return;if(Date.now()-t0<400)return;if(ev.target&&ev.target.closest&&ev.target.closest('.jbt,#catb,.modal,button'))return;if(ev.type==='keydown')ev.preventDefault();}
     fini=true;clearTimeout(to);document.removeEventListener('pointerdown',f,true);document.removeEventListener('keydown',f,true);if(h)h.remove();ok();}
   if(JEU.clic&&!JEU.test){h=document.createElement('div');h.className='jsuite';h.textContent='Cliquez pour continuer ▶';document.body.appendChild(h);}else to=setTimeout(f,ms);
   document.addEventListener('pointerdown',f,true);document.addEventListener('keydown',f,true);});}
@@ -467,9 +467,9 @@ async function jeuIntro(){
   var o=document.createElement('div');o.className='jcine';document.body.appendChild(o);var stop=false,fin;
   var attendu=new Promise(function(ok){fin=ok;});
   o.innerHTML='<div class="jcsc"><div class="jcrays"></div><div class="jci-coc">'+jeuPose('joie')+'</div><div class="jci-fou">'+jeuPoule('moque')+'</div><div class="jcbul c" id="jcbc"></div><div class="jcbul f" id="jcbf"></div><div class="jcsfx" id="jcsfx"></div><div class="jcti" id="jcti"><h1>Attrapez Cocotte !</h1><p>Elle s\'est enfuie à travers les six mondes. Rattrapez-la avant le château… et sauvez le restaurant !</p><button class="go" id="jciGo">Écouter les règles ›</button></div></div><button class="btn sm jcskip" id="jciX">Passer l\'intro</button>';
-  function fini(){if(stop)return;stop=true;if(window.speechSynthesis)speechSynthesis.cancel();if(JEU.audio)try{JEU.audio.pause();}catch(e){}o.remove();fin();}
+  function fini(){if(stop)return;stop=true;[].forEach.call(document.querySelectorAll('.jsuite'),function(x){x.remove();});if(window.speechSynthesis)speechSynthesis.cancel();if(JEU.audio)try{JEU.audio.pause();}catch(e){}o.remove();fin();}
   $('jciX').onclick=fini;$('jciGo').onclick=fini;
-  async function bulle(id,txt,qui){if(!document.body.contains(o))stop=true;if(stop)return;var b=$(id);if(!b)return;b.innerHTML=txt;b.classList.add('on');await jDire(txt,qui);if(!stop)await jAttendre(500);b.classList.remove('on');}
+  async function bulle(id,txt,qui){if(!document.body.contains(o))stop=true;if(stop)return;var b=$(id);if(!b)return;b.innerHTML=txt;b.classList.add('on');await jDire(txt,qui);if(!stop)await jPause(500);b.classList.remove('on');}
   function sfx(t){var x=$('jcsfx');if(!x)return;x.textContent=t;x.classList.remove('on');void x.offsetWidth;x.classList.add('on');}
   (async function(){
     await jAttendre(900);
