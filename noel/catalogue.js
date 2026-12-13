@@ -73,14 +73,14 @@ function catScenes(){CAT_SC=[
  ['Cocotte attrapée : POUF ! et l\'œuf d\'or',async function(){var e=catE(),N=e.cfg.cases;e.equipes.forEach(function(q,i){q.pos=100+i*6;});e.equipes[0].pos=N-4;catJeu(e);await jAttendre(600);await jeuMarche(0,N-4,N);e.equipes[0].pos=N;e.gagnant=0;await jeuDelivrance(0);}],
  ['Podium et trophées',function(){var e=catE();e.phase='fin';e.gagnant=0;e.equipes.forEach(function(q,i){q.pos=i?150-i*12:160;});e.stats={};CAT_NOMS.forEach(function(n,i){e.stats[n]={m:6,v:i%6,t:10+(i*7)%20,r:12};});JEU.podium=0;vNoel();}],
  ['Les voix',null],
- ['Banc d\'essai des voix (choisir la voix de la Mère Noël)',function(){catVoix();}]
+ ['Banc d\'essai des voix japonaises (doublage de la Mère Noël)',function(){catVoix();}]
 ]);}
 
 function catVoix(){var e=catE();e.phase='equipes';e.anime=0;vNoel();
   var V=jVoixFr();
   var RC=[['A',1.45,1.04],['B',1.2,1],['C',1,1.05]],RF=[['A',.45,.92],['B',.7,.85],['C',.9,.8]];
-  var h='<div class="jpan catv"><div class="jh2">Banc d\'essai des voix</div><div class="mut">Les voix dépendent de l\'appareil (ordinateur ou téléphone) : essayez sur celui qui servira lundi. Touchez un bouton pour écouter, puis dites-moi par exemple « Cocotte : voix 2, réglage B ».</div>';
-  if(!V.length)h+='<div class="msg err">Aucune voix française sur cet appareil (ou le son est coupé).</div>';
+  var h='<div class="jpan catv"><div class="jh2">Banc d\'essai des voix japonaises</div><div class="mut">La Mère Noël parle japonais comme dans un anime, les bulles restent en français (sous-titres). Les voix dépendent de l\'appareil : essayez sur l\'ordinateur du grand écran. Touchez un bouton pour écouter, puis dites-moi par exemple « Cocotte : voix 2, réglage B ».</div>';
+  if(!V.length)h+='<div class="msg err">Aucune voix japonaise sur cet appareil. Sur un PC Windows, ouvrez le jeu dans Microsoft Edge (voix Nanami) ; sur Chrome, la voix « Google 日本語 » est en général présente.</div>';
   h+='<table class="catvt"><tr><th>Voix</th><th>Mère Noël</th><th>Autre voix (plus utilisée)</th></tr>'+V.map(function(v,k){return '<tr><td><b>'+(k+1)+'.</b> '+esc(v.name)+'</td><td>'+RC.map(function(r){return '<button class="btn sm" data-q="coc" data-v="'+k+'" data-p="'+r[1]+'" data-r="'+r[2]+'">'+r[0]+'</button>';}).join(' ')+'</td><td>'+RF.map(function(r){return '<button class="btn sm" data-q="fou" data-v="'+k+'" data-p="'+r[1]+'" data-r="'+r[2]+'">'+r[0]+'</button>';}).join(' ')+'</td></tr>';}).join('')+'</table>'
     +'<div class="mut sm" id="catvc">'+catVoixTxt()+'</div><div class="mut sm">Réglage A = actuel. Mère Noël : A très aiguë, B un peu aiguë, C naturelle. Fouettard : A très grave, B grave, C grave et lente.</div></div>';
   $('jcorps').innerHTML=h;

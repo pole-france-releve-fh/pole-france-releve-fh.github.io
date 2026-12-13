@@ -293,7 +293,8 @@ input,select{border:2px solid var(--ink);border-radius:8px}
 .jmcoc{filter:drop-shadow(8px 10px 0 rgba(42,22,48,.25))}
 .jmdr{display:flex;flex-direction:column;gap:14px;padding-bottom:20px}
 .jmbul{position:relative;background:#fff;border:4px solid var(--ink);border-radius:36px;padding:34px 40px 40px;box-shadow:10px 10px 0 var(--ink);cursor:pointer;min-height:280px}
-.jmbul:before{content:'';position:absolute;left:-46px;bottom:70px;width:52px;height:40px;background:#fff;border-left:4px solid var(--ink);border-bottom:4px solid var(--ink);transform:skewY(-28deg);border-radius:0 0 0 8px}
+.jmbul:before{content:'';position:absolute;left:-58px;bottom:58px;width:62px;height:50px;background:var(--ink);clip-path:polygon(100% 0,0 100%,100% 64%)}
+.jmbul:after{content:'';position:absolute;left:-49px;bottom:64.5px;width:53px;height:39px;background:#fff;clip-path:polygon(100% 0,0 100%,100% 64%)}
 .jmnom{position:absolute;top:-22px;left:34px;background:var(--vel);color:#fff;font-family:'Dela',sans-serif;font-size:20px;padding:4px 16px;border:3px solid var(--ink);transform:rotate(-3deg)}
 .jmti{margin:0 0 12px;font-size:40px;line-height:1.1;color:var(--ink)}
 .jmtx{font-size:27px;line-height:1.55;font-weight:700}.jmtx b{color:var(--vel)}
@@ -302,7 +303,7 @@ input,select{border:2px solid var(--ink);border-radius:8px}
 .jsld{display:flex;gap:6px;justify-content:center;margin:0}.jsld button{width:14px;height:14px;padding:0;border:2px solid var(--ink);border-radius:50%;background:#fff}.jsld button.on{background:var(--vel);width:30px;border-radius:8px}
 .jmbt{display:flex;gap:10px;justify-content:center;align-items:center}.jmbt .go{width:auto}
 .jaide{text-align:center;font-size:14px;color:var(--mut)}
-@media(max-width:800px){.jmsc{grid-template-columns:1fr}.jmcoc{width:180px;margin:0 auto -10px}.jmbul:before{display:none}.jmtx{font-size:19px}.jmti{font-size:26px}}
+@media(max-width:800px){.jmsc{grid-template-columns:1fr}.jmcoc{width:180px;margin:0 auto -10px}.jmbul:before,.jmbul:after{display:none}.jmtx{font-size:19px}.jmti{font-size:26px}}
 /* annonces pendant la partie : case de manga avec Cocotte ou le Fouettard */
 .jov.manga .jovc{max-width:820px;font-size:24px;padding:22px 26px;overflow:visible}
 .jann{display:flex;align-items:center;gap:22px;text-align:left}
@@ -404,6 +405,9 @@ body.cat-tel #app{max-width:390px;margin:0 auto;border-left:3px solid var(--ink)
 .jann.poule .jfoutx{color:var(--ink)}
 .jcot{font-family:'Dela',sans-serif;font-size:14px;color:var(--vel);margin:-2px 0 6px;transform:rotate(-2deg)}
 .jann.poule .jnom{background:#d99a00}
+.jarb{grid-column:1/-1;font-size:.85em;color:#6b5300;background:#fff7d6;border-radius:8px;padding:3px 8px;display:flex;align-items:center;gap:6px;justify-content:center}
+.jplan{background:#eef4ff;border:2px solid #c7d7f5;border-radius:10px;padding:8px 10px;margin:8px 0;font-size:.92em;line-height:1.45}.jplan .btn{margin-top:6px}
+.jarbt{border:3px solid #e0b100}
 .jann.video{display:flex;gap:18px;align-items:center;padding:16px 22px 16px 12px;min-height:0}
 .jann.video .jvid{flex:0 0 46%}.jann.video .jbul2{flex:1;text-align:left}
 .jvid video{display:block;width:100%;height:auto;mix-blend-mode:multiply;border-radius:10px;background:#fff}
