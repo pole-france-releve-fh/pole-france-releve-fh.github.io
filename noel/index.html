@@ -576,6 +576,17 @@ video{pointer-events:none}
 .jmpoule.carte{background:none}
 .jmpoule.carte:before{display:none}
 .jmpoule.carte .jpl{filter:drop-shadow(0 0 2px #fff) drop-shadow(2px 3px 0 rgba(42,22,48,.35))!important}
+
+/* 13/12 soir : Cocotte picore discrètement et s'envole quand on approche ; badge Monde en blanc */
+.jmpoule{background:none!important}
+.jmpoule:before{display:none!important}
+.jmpoule .jpl{animation:jmpic 2.8s ease-in-out infinite!important;filter:drop-shadow(0 0 2px #fff) drop-shadow(2px 4px 0 rgba(42,22,48,.3))!important;transform-origin:50% 95%}
+@keyframes jmpic{0%,55%,100%{transform:rotate(0)}62%{transform:rotate(-26deg) translateY(4%)}68%{transform:rotate(-6deg)}74%{transform:rotate(-26deg) translateY(4%)}84%{transform:rotate(0)}}
+.jmpoule.vole{transition:left 1.3s cubic-bezier(.3,0,.3,1),top 1.3s cubic-bezier(.3,0,.3,1)}
+.jmpoule.vole .jpl{animation:jmvol 1.3s ease-in-out!important}
+@keyframes jmvol{0%{transform:translateY(0)}50%{transform:translateY(-130%) rotate(-12deg)}100%{transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.jmpoule .jpl{animation:none!important}}
+.jmbi small{color:#fff!important;-webkit-text-fill-color:#fff;opacity:1}
 </style>
 </head>
 <body>

@@ -143,7 +143,12 @@ async function jeuGlisse(i,a){var e=jeuE(),q=e.equipes[i],de=q.posAff!=null?q.po
 /* la poule court toujours quelques cases devant l'équipe de tête */
 function jmPouleMaj(){var e=jeuE(),cam=document.querySelector('#jmst .jmcam.on')||document.querySelector('#jmst .jmcam');if(!cam||!JEU.g||!e||!e.equipes)return;var o=cam.querySelector('.jmpoule');
   if(e.gagnant!=null){if(o)o.remove();return;}
-  var N=e.cfg.cases,mx=Math.max.apply(null,e.equipes.map(function(q){return q.posAff!=null?q.posAff:q.pos;})),k=Math.min(N,mx+3),p=JEU.g.pos[k];
+  /* Cocotte picore tranquillement sur une case ; si une équipe s'approche à moins de 2 cases, elle s'envole plus loin */
+  var N=e.cfg.cases,mx=Math.max.apply(null,e.equipes.map(function(q){return q.posAff!=null?q.posAff:q.pos;})),K=JEU.cocK,vole=false;
+  if(K==null||K>N||K-mx>12){K=Math.min(N,mx+5+Math.floor(Math.random()*3));}
+  else if(K<N&&K-mx<2){var nk=Math.min(N,mx+5+Math.floor(Math.random()*4));vole=nk!==K;K=nk;}
+  JEU.cocK=K;var kd=K;while(kd>0&&!JEU.g.pos[kd])kd--;if(kd<mx)kd=K;var p=JEU.g.pos[kd];
   if(!p){if(o)o.remove();return;}
-  if(!o){o=document.createElement('div');o.className='jmpoule';o.innerHTML=jeuPoule('fuite');cam.appendChild(o);}
-  var sz=JEU.g.vue<0?85:Math.min(200,JEU.g.s*2.6),p2=JEU.g.pos[Math.min(N,k+1)]||JEU.g.pos[Math.max(0,k-1)];o.classList.toggle('carte',JEU.g.vue<0);o.classList.toggle('g',!!(p2&&p2!==p&&(JEU.g.pos[k+1]?p2.x<p.x:p2.x>p.x)));o.style.fontSize=sz+'px';o.style.width=o.style.height=sz+'px';o.style.left=(p.x-sz/2).toFixed(1)+'px';o.style.top=(p.y-sz*0.95).toFixed(1)+'px';}
+  if(!o){o=document.createElement('div');o.className='jmpoule';o.innerHTML=jeuPoule('face');cam.appendChild(o);}
+  if(vole){o.classList.add('vole');o.innerHTML=jeuPoule('fuite');try{jSon('cot-fuite');}catch(x){}clearTimeout(JEU.cocT);JEU.cocT=setTimeout(function(){o.classList.remove('vole');o.innerHTML=jeuPoule('face');},1400);}
+  var sz=JEU.g.vue<0?44:Math.min(120,JEU.g.s*1.6),p2=JEU.g.pos[Math.min(N,kd+1)]||JEU.g.pos[Math.max(0,kd-1)];o.classList.toggle('carte',JEU.g.vue<0);o.classList.toggle('g',!!(p2&&p2!==p&&(JEU.g.pos[kd+1]?p2.x<p.x:p2.x>p.x)));o.style.width=o.style.height=sz+'px';o.style.left=(p.x-sz/2).toFixed(1)+'px';o.style.top=(p.y-sz*0.95).toFixed(1)+'px';}
