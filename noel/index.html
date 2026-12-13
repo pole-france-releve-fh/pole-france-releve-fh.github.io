@@ -384,7 +384,7 @@ input,select{border:2px solid var(--ink);border-radius:8px}
 .chb-chiffre .jc.jt-jaune span,.chb-chiffre .jc.jt-rouge span,.chb-chiffre .jc.jt-noir span{font-family:'Dela',sans-serif;color:#fff;font-size:calc(var(--s)*.4);line-height:1;letter-spacing:-.04em}
 .chb-chiffre .jc.jt-jaune small,.chb-chiffre .jc.jt-rouge small,.chb-chiffre .jc.jt-noir small{color:#fff;opacity:.6}
 /* catalogue */
-#catb{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:120;display:flex;align-items:center;gap:8px;background:#fff;border:3px solid var(--ink);border-radius:12px;box-shadow:5px 5px 0 var(--ink);padding:6px 8px;max-width:calc(100vw - 16px)}
+#catb{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:2147483000;display:flex;align-items:center;gap:8px;background:#fff;border:3px solid var(--ink);border-radius:12px;box-shadow:5px 5px 0 var(--ink);padding:6px 8px;max-width:calc(100vw - 16px)}
 #catb .go{width:auto;padding:6px 16px}
 .catt{display:flex;align-items:center;gap:8px;min-width:0}.catt b{font-family:'Dela',sans-serif;font-size:22px;color:var(--vel)}.catt span{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46vw}.catt small{color:var(--mut);white-space:nowrap}
 .catl{max-width:620px;max-height:84vh;overflow:auto}
@@ -558,6 +558,19 @@ video{pointer-events:none}
 .jbapt .jchoix{box-shadow:none;border:0;margin:0}
 .jmpoule{background:radial-gradient(circle at 50% 62%,rgba(255,250,220,.85),rgba(255,250,220,0) 62%);border-radius:50%}
 .jmpoule .jpl{filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 3px #fff) drop-shadow(0 0 8px #ffd34d) drop-shadow(3px 6px 0 rgba(42,22,48,.35))!important}
+.jcomp{display:flex;flex-direction:column;gap:6px}.jcomp label{display:flex;gap:8px;align-items:center;font-weight:600}.jcomp input{width:auto}
+.jcav{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.jcav span{display:inline-flex;align-items:center;gap:6px;background:#fef3c7;border-radius:20px;padding:3px 8px}.jcav button{border:0;background:none;font-size:16px;color:#92400e}
+
+/* 13/12 : la Mère Noël tient dans sa carte, le badge Monde ne touche plus le titre */
+.jov .jann.pose:not(.poule){min-height:330px;padding-left:190px;display:flex;flex-direction:column;justify-content:center}
+.jov .jann.pose:not(.poule) .jbul2{flex:0 0 auto;height:auto;min-height:0;margin:auto 0}
+.jann.pose:not(.poule) .jfig{height:auto;top:14px;bottom:0;left:10px}
+.jann.pose:not(.poule) .jfig .jpose{height:100%}
+.jmbi small{margin-bottom:16px}
+
+#catvid{position:fixed;inset:0;z-index:9000;padding-bottom:70px;background:#1b1030;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px}
+#catvid video{max-height:82vh;max-width:92vw;border-radius:14px;box-shadow:0 10px 40px rgba(0,0,0,.5);pointer-events:none}
+#catvid .catvt{color:#fff;font-family:'Dela',sans-serif;font-size:clamp(14px,1.6vw,22px)}
 </style>
 </head>
 <body>

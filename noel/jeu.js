@@ -204,13 +204,17 @@ function jeuCfgDefaut(n){return {tours:11,pistes:10,minutes:4,auto:true,debut:'1
 var JEU_FIXE=18;/* minutes hors tours : tirage, intro, règles, délivrance, podium */
 function jeuMin(h){var m=/^(\d{1,2})[:h](\d{2})$/.exec(String(h||'').trim());return m?(+m[1])*60+(+m[2]):null;}
 function jeuHM(t){t=Math.round(t);return Math.floor(t/60)+'h'+('0'+(t%60)).slice(-2);}
+/* composition des maîtres d'armes (cfg) : coMode 'eq' = une équipe à part (complétée par coRenf tireurs du pôle ; -1 = automatique, à la taille des autres équipes ; coAvec = renforts choisis)
+   ou 'rep' = répartis dans les équipes tirées au sort. Renvoie la taille de l'équipe des maîtres (0 s'il n'y en a pas). */
+function jeuRenfN(n,C,E,c){if(!C||c.coMode==='rep')return 0;var r=c.coRenf==null||c.coRenf<0?Math.max(0,Math.round(n/(E+1))-C):c.coRenf;r=Math.max(r,(c.coAvec||[]).length);return Math.max(0,Math.min(r,n-C-2*E));}
+function jeuCoTaille(n,C,E,c){if(!C||c.coMode==='rep')return 0;return C+jeuRenfN(n,C,E,c);}
 /* répartition des tireurs en E équipes (tailles) + équipe des coachs */
 function jeuTailles(n,C,E){var t=n-C,b=Math.floor(t/E),r=t%E,L=[];for(var i=0;i<E;i++)L.push(b+(i<r?1:0));if(C)L.push(C);return L;}
 /* matchs minimum garantis par personne */
 function jeuMatchsMin(n,C,E,P,tours,mode){var S=jeuSlots(n,P),L=jeuTailles(n,C,E),T=L.length;if(mode==='egal'){var k=S/T;return Math.floor(tours*k/Math.max.apply(null,L));}return Math.floor(S*tours/n);}
 /* toutes les façons d'organiser la partie, de la meilleure à la moins bonne */
-function jeuPlanOptions(n,C,c,A){A=(A||0)-(jeuSpecial()?1:0);var d0=jeuMin(c.debut)||1020,d1=jeuMin(c.fin)||1140,dispo=d1-d0-JEU_FIXE,O=[];if(n<4)return O;
-  for(var P=1;P<=(c.pistesDispo||10);P++)for(var E=2;E<=8;E++){var L=jeuTailles(n,C,E),T=L.length,S=jeuSlots(n,P),moy=(n-C)/E;if(!S||moy<3||moy>7)continue;
+function jeuPlanOptions(n,C0,c,A){A=(A||0)-(jeuSpecial()?1:0);var d0=jeuMin(c.debut)||1020,d1=jeuMin(c.fin)||1140,dispo=d1-d0-JEU_FIXE,O=[];if(n<4)return O;
+  for(var P=1;P<=(c.pistesDispo||10);P++)for(var E=2;E<=8;E++){var C=jeuCoTaille(n,C0,E,c),L=jeuTailles(n,C,E),T=L.length,S=jeuSlots(n,P),moy=(n-C)/E;if(!S||moy<3||moy>7)continue;
     ['moy','egal'].forEach(function(mode){var k=S/T;if(mode==='egal'&&(k!==Math.floor(k)||k>Math.min.apply(null,L)))return;
       for(var M=10;M>=4;M--){var tours=mode==='egal'?Math.ceil(M*Math.max.apply(null,L)/k):Math.ceil(M*n/S),mi=Math.min(6,Math.floor(dispo/tours-JEU_INTER));if(mi<3)continue;
         var mm=jeuMatchsMin(n,C,E,P,tours,mode),arb=n-S+A>=S/2,sc=Math.min(mm,8)*1000+Math.max(0,mm-8)*60+(arb?300:0)+(mode==='egal'?120:0)+Math.min(mi,5)*80-Math.abs(moy-4.5)*30-tours-P;
@@ -225,14 +229,16 @@ function jeuSlots(nbJ,pistes){return 2*Math.min(pistes,Math.floor(nbJ/2));}
 function jeuPlan(nbJ,pistes,mini,dispo){var sl=jeuSlots(nbJ,pistes)||1,tours=Math.ceil(mini*nbJ/sl),min=Math.max(3,Math.min(12,Math.floor((dispo-18)/tours-JEU_INTER)));return {tours:tours,minutes:min};}
 function jeuHeure(h0,m){var t=h0*60+m;return Math.floor(t/60)+'h'+('0'+t%60).slice(-2);}
 /* nombre d'équipes tirées au sort : choisi par le maître du jeu, sinon environ 5 tireurs par équipe (coachs à part) */
-function jeuNbEq(c){var n=jeuNbTireurs();return c.nbEq||Math.max(2,Math.min(8,Math.round(((n||25)-jeuCoachs().length)/5)));}
+function jeuNbEq(c){var n=jeuNbTireurs();return c.nbEq||Math.max(2,Math.min(8,Math.round(((n||25)-(c.coMode==='rep'?0:jeuCoachs().length))/5)));}
 /* arbitres seulement : inscrits, mais dans aucune équipe ; ils arbitrent à chaque tour (cfg.arbs) */
 function jeuArbs(){var I=(JEU.s&&JEU.s.inscrits)||[],A=((jeuE()||{}).cfg||{}).arbs||[];return I.filter(function(j){return A.indexOf(j.nom)>=0;}).map(function(j){return j.nom;});}
 function jeuEstArb(n){return jeuArbs().indexOf(n)>=0;}
 function jeuNbTireurs(){return ((JEU.s&&JEU.s.inscrits)||[]).length-jeuArbs().length;}
 function jeuCoachs(){var I=(JEU.s&&JEU.s.inscrits)||[];return I.filter(function(j){return jeuCoachDe(j.nom)&&!jeuEstArb(j.nom);}).map(function(j){return j.nom;});}
 function jeuSpecial(){var I=(JEU.s&&JEU.s.inscrits)||[];var x=I.filter(function(j){var c=jeuCoachDe(j.nom);return c&&c.spe&&!jeuEstArb(j.nom);})[0];return x?x.nom:'';}
-function jeuCasesPour(cfg,nbJ){var nc=jeuCoachs().length,T=jeuNbEq(cfg)+(nc?1:0),b=jeuSlots(nbJ||25,cfg.pistes)/T;return Math.max(40,Math.round(cfg.tours*(b*3.9+3.5)*0.88/10)*10);}
+function jeuCasesPour(cfg,nbJ){var nc=jeuCoTaille(nbJ||25,jeuCoachs().length,jeuNbEq(cfg),cfg),T=jeuNbEq(cfg)+(nc?1:0),b=jeuSlots(nbJ||25,cfg.pistes)/T;return Math.max(40,Math.round(cfg.tours*(b*3.9+3.5)*0.88/10)*10);}
+function jeuCompoTxt(c,NT){var C=jeuCoachs().length,E=jeuNbEq(c),Ct=jeuCoTaille(NT,C,E,c),L=jeuTailles(NT,Ct,E),Lt=L.slice(0,E),mi=Math.min.apply(null,Lt),mx=Math.max.apply(null,Lt);
+  return E+' équipes tirées au sort de '+(mi===mx?mi:mi+' ou '+mx)+' tireurs'+(c.coMode==='rep'&&C?' (les '+C+' maîtres d\'armes répartis dedans)':'')+(Ct?' + l\'équipe des maîtres d\'armes ('+C+' maître'+(C>1?'s':'')+(Ct>C?' + '+(Ct-C)+' tireur'+(Ct-C>1?'s':'')+' du pôle':'')+')':'');}
 function jeuInscriptionMJ(){
   var s=JEU.s,e=s.etat||(s.etat={phase:'inscription'}),I=s.inscrits||[];e.cfg=e.cfg||jeuCfgDefaut(I.length);var c=e.cfg;
   var AR=jeuArbs(),NT=I.length-AR.length;
@@ -250,12 +256,20 @@ function jeuInscriptionMJ(){
       +'<div class="jcfg" style="margin-top:8px"><label>Début<input id="cDe" value="'+esc(c.debut||'17:00')+'"></label><label>Fin au plus tard<input id="cFi" value="'+esc(c.fin||'19:00')+'"></label><label>Pistes disponibles<input id="cPd" type="number" min="1" max="20" value="'+(c.pistesDispo||10)+'"></label></div>'
       +(O.length?'<div class="jopts">'+O.map(function(o,k){var on=o.P===c.pistes&&o.E===jeuNbEq(c)&&o.tours===c.tours&&o.minutes===c.minutes&&o.mode===(c.mode||'moy');return '<button class="jopt'+(on?' on':'')+'" data-o="'+k+'">'+(k===0?'<span class="jreco">Conseillé</span> ':'')+jeuPlanTexte(o)+'</button>';}).join('')+'</div>':'<div class="mut">Pas assez d\'inscrits pour proposer un plan.</div>')
       +'<div class="mut sm">On compte '+JEU_INTER+' min entre les tours (scores, dé, déplacements) et '+JEU_FIXE+' min pour le tirage, les règles et le podium. Cocotte ne peut être attrapée qu\'aux 2 derniers tours : la partie va toujours jusqu\'au bout, à l\'heure.</div></div>';})()
-    +'<div class="mut sm">'+NT+' tireurs : '+jeuNbEq(c)+' équipes tirées au sort d\'environ '+Math.floor((NT-jeuCoachs().length)/jeuNbEq(c))+' tireurs'+(jeuCoachs().length?' + l\'équipe des coachs':'')+(AR.length?', '+AR.length+' arbitre'+(AR.length>1?'s':'')+' à part':'')+'. Plateau de '+jeuCasesPour(c,NT)+' cases : Cocotte ne peut être attrapée qu\'aux tours '+(c.tours-1)+' et '+c.tours+'.</div>'
+    +'<div class="mut sm">'+NT+' tireurs : '+jeuCompoTxt(c,NT)+(AR.length?', '+AR.length+' arbitre'+(AR.length>1?'s':'')+' à part':'')+'. Plateau de '+jeuCasesPour(c,NT)+' cases : Cocotte ne peut être attrapée qu\'aux tours '+(c.tours-1)+' et '+c.tours+'.</div>'
     +'<button class="go" id="jForm"'+(NT<jeuNbEq(c)*2?' disabled':'')+'>Former les équipes par chapeaux ›</button></div>';
   var CO=jeuCoachs();
-  h+='<div class="jpan"><div class="jh2">🎓 Équipe des coachs</div><div class="mut sm">Toujours ensemble, en plus des '+jeuNbEq(c)+' équipes tirées au sort. Cochez ceux qui sont là.</div><div class="jcoa">'
+  var EQ=jeuNbEq(c),RN=jeuRenfN(NT,CO.length,EQ,c),AV=(c.coAvec||[]).filter(function(n){return I.some(function(j){return j.nom===n;})&&CO.indexOf(n)<0&&AR.indexOf(n)<0;});
+  h+='<div class="jpan"><div class="jh2">🎓 Les maîtres d\'armes</div><div class="mut sm">Cochez ceux qui tirent. Un maître présent qui ne tire pas : touchez 🟨 à côté de son nom dans les inscriptions (il arbitrera seulement).</div><div class="jcoa">'
     +JEU_COACHS.map(function(k,i){var n=CO.filter(function(x){return jeuCoachDe(x)===k;})[0];return '<label class="jcoal'+(n?' on':'')+'"><input type="checkbox" data-co="'+i+'"'+(n?' checked':'')+'>'+(n?jeuAvH(n,'sm','#b8860b'):'<span class="jav sm" style="--c:#475569">·</span>')+'<span>'+esc(k.l)+(k.spe?' <b class="jstar">⭐ règle spéciale</b>':'')+'</span></label>';}).join('')+'</div>'
-    +'<div class="mut sm">⭐ Mathieu Luis part à 3-0 dans tous ses matchs, et chaque touche non valable de son adversaire compte −1 pour l\'adversaire.</div></div>';
+    +'<div class="mut sm">⭐ Mathieu Luis part à 3-0 dans tous ses matchs, et chaque touche non valable de son adversaire compte −1 pour l\'adversaire.</div>'
+    +(CO.length?'<div class="jh3" style="margin-top:12px">Composition</div><div class="jcomp"><label><input type="radio" name="coM" value="eq"'+(c.coMode!=='rep'?' checked':'')+'> Une équipe des maîtres d\'armes</label><label><input type="radio" name="coM" value="rep"'+(c.coMode==='rep'?' checked':'')+'> Maîtres répartis dans les équipes tirées au sort</label></div>'
+      +(c.coMode!=='rep'?'<div class="jcfg" style="margin-top:8px"><label>Renfort de tireurs du pôle<select id="coR"><option value="-1"'+(c.coRenf==null||c.coRenf<0?' selected':'')+'>Automatique ('+jeuRenfN(NT,CO.length,EQ,Object.assign({},c,{coRenf:-1,coAvec:[]}))+')</option>'+[0,1,2,3,4].map(function(k){return '<option value="'+k+'"'+(c.coRenf===k?' selected':'')+'>'+k+'</option>';}).join('')+'</select></label>'
+        +'<label>Renfort choisi (sinon tiré au sort)<select id="coA"><option value="">+ ajouter…</option>'+I.filter(function(j){return CO.indexOf(j.nom)<0&&AR.indexOf(j.nom)<0&&AV.indexOf(j.nom)<0;}).map(function(j){return '<option>'+esc(j.nom)+'</option>';}).join('')+'</select></label></div>'
+        +(AV.length?'<div class="jcav">'+AV.map(function(n){return '<span>'+jeuAvH(n,'sm','#b8860b')+' '+esc(jeuLong(n))+' <button data-cav="'+esc(n)+'">×</button></span>';}).join('')+'</div>':'')
+        +'<div class="mut sm">Équipe des maîtres : '+CO.length+' maître'+(CO.length>1?'s':'')+(RN?' + '+RN+' tireur'+(RN>1?'s':'')+' du pôle'+(RN>AV.length?' ('+(AV.length?AV.length+' choisi'+(AV.length>1?'s':'')+', ':'')+(RN-AV.length)+' tiré'+(RN-AV.length>1?'s':'')+' au sort)':''):'')+'. « Automatique » la met à la taille des autres équipes.</div>'
+      :'<div class="mut sm">Chaque équipe tirée au sort reçoit d\'abord un maître d\'armes (premier chapeau), puis les tireurs.</div>'):'')
+    +'</div>';
   $('jcorps').innerHTML='<div class="jcol2">'+h+'</div>';
   var O0=jeuPlanOptions(NT,jeuCoachs().length,c,AR.length);
   if(c.auto!==false&&O0.length){var o0=O0[0];if(o0.P!==c.pistes||o0.E!==jeuNbEq(c)||o0.tours!==c.tours||o0.minutes!==c.minutes||o0.mode!==c.mode){jeuPlanAppliquer(c,o0);jeuSauver();jeuInscriptionMJ();return;}}
@@ -272,6 +286,10 @@ function jeuInscriptionMJ(){
     else if(!x.checked&&n){runReseau('jeuInscrire',[KEY,null,'',n]).then(function(){s.inscrits=s.inscrits.filter(function(j){return j.nom!==n;});jeuInscriptionMJ();}).catch(function(e){alert(e.message);jeuInscriptionMJ();});}
     else jeuInscriptionMJ();};});
   $('jForm').onclick=function(){jeuFormer();};
+  [].forEach.call(document.querySelectorAll('[name=coM]'),function(x){x.onchange=function(){c.coMode=x.value;jeuSauver();jeuInscriptionMJ();};});
+  if($('coR'))$('coR').onchange=function(){c.coRenf=+this.value;jeuSauver();jeuInscriptionMJ();};
+  if($('coA'))$('coA').onchange=function(){if(!this.value)return;c.coAvec=(c.coAvec||[]).concat([this.value]);jeuSauver();jeuInscriptionMJ();};
+  [].forEach.call(document.querySelectorAll('[data-cav]'),function(b){b.onclick=function(){c.coAvec=(c.coAvec||[]).filter(function(n){return n!==b.dataset.cav;});jeuSauver();jeuInscriptionMJ();};});
 }
 function jeuAjoutMJ(){
   if(!D.tireurs){$('modal').innerHTML='<div class="modal"><div class="card">'+loading('Lecture de la liste des tireurs…')+'</div></div>';runReseau('getData',[KEY]).then(function(d){D.tireurs=d.tireurs||[];jeuAjoutMJ();}).catch(function(e){$('modal').innerHTML='';alert(e.message);});return;}
@@ -312,13 +330,19 @@ function jeuTirer(rg){
   var CO=jeuCoachs(),SP=jeuSpecial(),TOUS=s.inscrits.map(function(j){return {nom:j.nom,av:j.av,surnom:j.surnom,rang:rg[j.nom]||null};});
   /* tri par rang ; les non classés sont mélangés à la fin */
   var AR=jeuArbs(),J=jeuMele(TOUS.filter(function(j){return CO.indexOf(j.nom)<0&&AR.indexOf(j.nom)<0;})).sort(function(a,b){return (a.rang||9999)-(b.rang||9999);});
-  c.nbEq=jeuNbEq(c);var T=c.nbEq,ch=[];for(var i=0;i<J.length;i+=T)ch.push(J.slice(i,i+T));
+  c.nbEq=jeuNbEq(c);var T=c.nbEq,ch=[],rep=c.coMode==='rep'&&CO.length>0,REN=[];
+  /* renforts de l'équipe des maîtres : ceux choisis, puis tirés au sort */
+  if(!rep&&CO.length){var nR=jeuRenfN(J.length+CO.length,CO.length,T,c);(c.coAvec||[]).forEach(function(n){var k=J.findIndex(function(j){return j.nom===n;});if(k>=0&&REN.length<nR){REN.push(n);J.splice(k,1);}});
+    while(REN.length<nR&&J.length>2*T){var k2=jeuRnd(J.length);REN.push(J[k2].nom);J.splice(k2,1);}}
+  /* maîtres répartis : premier chapeau = les maîtres d'armes */
+  if(rep){var M=jeuMele(CO.map(function(n){return TOUS.filter(function(j){return j.nom===n;})[0];}));for(var i0=0;i0<M.length;i0+=T)ch.push(M.slice(i0,i0+T));}
+  for(var i=0;i<J.length;i+=T)ch.push(J.slice(i,i+T));
   var eqs=jeuMele(JEU_EQ).slice(0,T).map(function(x){return {nom:x[0],coul:x[1],emb:x[2],pion:JEU_PION[x[2]],m:[],pos:0,mods:[],joker:0};});e.tid=Date.now();JEU.choix=null;
   var tirage=[];ch.forEach(function(pot,k){var ordre=jeuMele(eqs.map(function(_,i){return i;}));
     /* le dernier chapeau incomplet va d'abord aux équipes les moins nombreuses */
-    if(pot.length<T)ordre.sort(function(a,b){return eqs[a].m.length-eqs[b].m.length;});
+    ordre.sort(function(a,b){return eqs[a].m.length-eqs[b].m.length;});
     jeuMele(pot).forEach(function(j,i){eqs[ordre[i]].m.push(j.nom);tirage.push({ch:k,nom:j.nom,eq:ordre[i]});});});
-  if(CO.length)eqs.push({nom:'Maîtres d\'armes',coul:'#b8860b',emb:'🎓',pion:'p16',m:CO.slice(),pos:0,mods:[],joker:0,fixe:1});
+  if(CO.length&&!rep)eqs.push({nom:'Maîtres d\'armes',coul:'#b8860b',emb:'🎓',pion:'p16',m:CO.concat(REN),pos:0,mods:[],joker:0,fixe:1,renf:REN});
   e.special=SP||'';
   e.joueurs=TOUS;e.arbs=AR;e.equipes=eqs;e.chapeaux=ch.map(function(p){return p.map(function(j){return j.nom;});});e.tirage=tirage;e.phase='equipes';e.anime=1;
   c.cases=jeuCasesPour(c,TOUS.length-AR.length);
@@ -371,7 +395,9 @@ function jeuSlides(){var e=jeuE(),c=e.cfg,T=e.equipes.length,b=jeuBouts(e),nJ=Ma
     ['Nid, infirmerie et renfort','🪶 Englués dans le nid : vos touches comptent moitié au tour suivant. 🩹 Infirmerie des lutins : pas de dé au tour suivant. 🎅 Renfort du Père Noël : un dé en cadeau, tout de suite.'],
     ['L\'embuscade','Si votre pion s\'arrête sur la case d\'une autre équipe, les deux équipes plongent sur Cocotte en même temps ! Duel d\'une touche entre les deux capitaines : le gagnant avance de 3 cases, le perdant recule de 3.'],
     ['Le château de glace','Les dernières cases sont dans mon château de glace : Cocotte s\'y réfugie. Mais elle est rusée : avant le tour '+(c.tours-1)+', si vous arrivez tout en haut, elle s\'envole au dernier moment et vous renvoie 10 cases plus bas ! Elle ne se laisse attraper qu\'aux tours '+(c.tours-1)+' et '+c.tours+'. Et si personne ne l\'a attrapée à la fin, elle tombe épuisée dans les bras de l\'équipe la plus avancée.','malice']];
-  if(co)S.push(['L\'équipe des coachs','Les maîtres d\'armes jouent ensemble : '+co.m.map(function(n){return jeuLong(n);}).join(', ')+'. Ils tirent contre vous comme une équipe normale. Pas de cadeau !','malice']);
+  var MR=e.equipes.filter(function(q){return !q.fixe;}).some(function(q){return q.m.some(function(n){return jeuCoachDe(n);});});
+  if(co)S.push(['L\'équipe des coachs','Les maîtres d\'armes jouent ensemble : '+co.m.filter(function(n){return (co.renf||[]).indexOf(n)<0;}).map(function(n){return jeuLong(n);}).join(', ')+((co.renf||[]).length?', avec '+co.renf.map(function(n){return jeuLong(n);}).join(' et ')+' en renfort':'')+'. Ils tirent contre vous comme une équipe normale. Pas de cadeau !','malice']);
+  else if(MR)S.push(['Les maîtres d\'armes','Les maîtres d\'armes sont répartis dans vos équipes : '+e.equipes.filter(function(q){return q.m.some(function(n){return jeuCoachDe(n);});}).map(function(q){return q.m.filter(function(n){return jeuCoachDe(n);}).map(function(n){return jeuLong(n);}).join(' et ')+' chez les '+q.nom;}).join(', ')+'. Écoutez-les… ou pas !','malice']);
   if(e.special)S.push(['Règles particulières contre '+jeuCourt(e.special),jeuCourt(e.special)+' n\'est pas escrimeur : il part à <b>3-0</b> dans tous ses matchs. Et chaque touche <b>non valable</b> de son adversaire compte <b>−1</b> pour l\'adversaire. Soyez précis !','bisou']);
   S.push(['En garde !','Fair-play, bonne humeur… et rattrapez-moi cette poule ! Joyeux Noël !','joie']);
   return S;}
@@ -519,9 +545,9 @@ function jeuTirage(e){
   var repos=[];e.equipes.forEach(function(q){q.m.forEach(function(n){if(!tirent[n]&&A.indexOf(n)<0)repos.push(n);});});
   /* 4. arbitres : ceux qui se reposent, d'une autre équipe que les deux tireurs, ceux qui ont le moins arbitré d'abord */
   /* les arbitres seulement d'abord (ils sont là pour ça), puis ceux qui se reposent */
-  function estMa(n){var k=jeuEqDe(n);return k>=0&&!!e.equipes[k].fixe;}function parNb(L){return jeuMele(L).sort(function(a,b){return nb(a,'arb')-nb(b,'arb');});}
+  function estMa(n){var k=jeuEqDe(n);return k>=0&&!!e.equipes[k].fixe||!!jeuCoachDe(n);}function parNb(L){return jeuMele(L).sort(function(a,b){return nb(a,'arb')-nb(b,'arb');});}
   /* les maîtres d'armes n'arbitrent qu'en dernier recours ; Mathieu (règle spéciale) jamais */
-  var libres=parNb((e.arbs||[]).filter(function(n){return A.indexOf(n)<0;})).concat(parNb(repos.filter(function(n){return !estMa(n);}))).concat(parNb(repos.filter(function(n){return estMa(n)&&n!==e.special;})));
+  var libres=parNb((e.arbs||[]).filter(function(n){return A.indexOf(n)<0;})).concat(parNb(repos.filter(function(n){return !estMa(n)&&n!==e.special;}))).concat(parNb(repos.filter(function(n){return estMa(n)&&n!==e.special;})));
   jeuMele(bestM.slice()).forEach(function(m){var k=-1;for(var x=0;x<libres.length;x++){var qe=jeuEqDe(libres[x]);if(qe!==m.ea&&qe!==m.eb){k=x;break;}}if(k<0&&libres.length)k=0;if(k>=0){m.arb=libres[k];libres.splice(k,1);}});
   return {matchs:bestM,repos:repos};
 }

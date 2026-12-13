@@ -30,6 +30,10 @@ async function catEffet(t,f,av){var e=catE();var x=catCase(e,t,f);if(t==='pass')
 
 var CAT_SC=[];
 function catScenes(){CAT_SC=[
+ ['Le teasing (avant le jour J)',null],
+ ['Épisode 1 (dimanche) : « La carte bleue du pôle a été volée » — envoyée par notification',function(){catVid('../teaser/carte-bleue.mp4','Épisode 1 · dimanche soir · notification de l\'appli + sondage WhatsApp');}],
+ ['Épisode 2 (lundi 7h30) : les traces',function(){catVid('videos/cat-teaser2.mp4','Épisode 2 · lundi 7h30');}],
+ ['Épisode 3 (lundi 16h15) : l\'ombre',function(){catVid('videos/cat-teaser3.mp4','Épisode 3 · lundi 16h15, juste avant la révélation');}],
  ['Avant le jeu',null],
  ['Inscriptions (écran du maître du jeu)',function(){var e=catE();JEU.s.etat={phase:'inscription',cfg:e.cfg};vNoel();}],
  ['Vérification du classement national',function(){var e=catE();JEU.s.etat={phase:'inscription',cfg:e.cfg};vNoel();jeuFormer();}],
@@ -72,6 +76,9 @@ function catScenes(){CAT_SC=[
  ['La fin',null],
  ['Cocotte attrapée : POUF ! et l\'œuf d\'or',async function(){var e=catE(),N=e.cfg.cases;e.equipes.forEach(function(q,i){q.pos=100+i*6;});e.equipes[0].pos=N-4;catJeu(e);await jAttendre(600);await jeuMarche(0,N-4,N);e.equipes[0].pos=N;e.gagnant=0;await jeuDelivrance(0);}],
  ['Podium et trophées',function(){var e=catE();e.phase='fin';e.gagnant=0;e.equipes.forEach(function(q,i){q.pos=i?150-i*12:160;});e.stats={};CAT_NOMS.forEach(function(n,i){e.stats[n]={m:6,v:i%6,t:10+(i*7)%20,r:12};});JEU.podium=0;vNoel();}],
+ ['Les récompenses',null],
+ ['Message personnel de la Mère Noël au vainqueur (prénom dit à voix haute, bulles)',function(){var e=catE();e.phase='fin';e.gagnant=0;jeuMessage(e,e.equipes[0].m[0]);}],
+ ['Exemple de vidéo souvenir téléchargée par un vainqueur',function(){catVid('videos/cat-souvenir.mp4','Vidéo souvenir · fabriquée sur le téléphone du vainqueur');}],
  ['Les voix',null],
  ['Banc d\'essai des voix japonaises (doublage de la Mère Noël)',function(){catVoix();}]
 ]);}
@@ -90,10 +97,11 @@ function catVoixTxt(){function f(v,R){var r=R.filter(function(x){return x[1]===v
   return 'Choix en cours (gardé pour tout le catalogue) : <b>Mère Noël</b> = '+esc(f(JEU_VOIX.coc,[['A',1.45,1.04],['B',1.2,1],['C',1,1.05]]))+' ; <b>Fouettard</b> = '+esc(f(JEU_VOIX.fou,[['A',.45,.92],['B',.7,.85],['C',.9,.8]]));}
 /* barre de navigation du catalogue */
 function catNums(){var n=0;return CAT_SC.map(function(x){return x[1]?++n:0;});}
+function catVid(src,txt){var d=document.createElement('div');d.id='catvid';d.innerHTML='<video src="'+src+'" autoplay playsinline loop></video><div class="catvt">'+txt+'</div>';document.body.appendChild(d);var v=d.querySelector('video');var p=v.play();if(p&&p.catch)p.catch(function(){v.muted=true;v.play();});}
 function catAller(i){if(i<0||i>=CAT_SC.length)return;while(CAT_SC[i]&&!CAT_SC[i][1])i++;if(!CAT_SC[i])return;CAT.gen++;CAT.i=i;
   try{if(window.speechSynthesis)speechSynthesis.cancel();}catch(x){}
   [].forEach.call(document.querySelectorAll('.jsuite'),function(x){x.remove();});
-  [].forEach.call(document.querySelectorAll('.jcine,.jsnow'),function(x){x.remove();});clearInterval(JEU.chrono);jOvFerme();if($('modal'))$('modal').innerHTML='';
+  [].forEach.call(document.querySelectorAll('.jcine,.jsnow,#catvid,#jmsg'),function(x){x.remove();});clearInterval(JEU.chrono);jOvFerme();if($('modal'))$('modal').innerHTML='';
   JEU.anim=false;JEU.chronoFin=0;JEU.musFixe=null;JEU.joueur=false;JEU.s.moi='Guy';JEU.s.scores={};JEU.podium=1;document.body.classList.remove('cat-tel');jeuCharbon('sac');
   try{history.replaceState(null,'','#'+catNums()[i]);}catch(x){}
   catBarre();var r=CAT_SC[i][1]();if(r&&r.catch)r.catch(function(){});}
