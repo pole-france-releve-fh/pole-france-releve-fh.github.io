@@ -141,14 +141,25 @@ async function jeuGlisse(i,a){var e=jeuE(),q=e.equipes[i],de=q.posAff!=null?q.po
 /* chaque nouvel affichage de la partie repart de la carte */
 (function(){var p0=jeuPartie;jeuPartie=function(){if(!JEU.anim){JEU.vue=-1;JEU.vueLibre=0;}return p0.apply(this,arguments);};})();
 /* la poule court toujours quelques cases devant l'équipe de tête */
+/* Cocotte animée (vidéos Runway détourées) : picore au repos ; quand une équipe arrive à moins de 2 cases, elle glousse puis saute de case en case */
+var JM_COC={picore:'poule/cocotte-picore.webp',saut:'poule/cocotte-saut.webp',glousse:'poule/cocotte-glousse.webp'};
+(function(){for(var k in JM_COC){var im=new Image();im.src=JM_COC[k];}})();
+function jmCocAnim(o,n){var im=o.querySelector('img');if(im&&im.dataset.n!==n){im.src=JM_COC[n];im.dataset.n=n;}}
+function jmCocPlace(o,idx){var e=jeuE();if(!o||!e||!JEU.g)return false;var N=e.cfg.cases,kd=idx;while(kd>0&&!JEU.g.pos[kd])kd--;var p=JEU.g.pos[kd];if(!p){o.style.display='none';return false;}o.style.display='';
+  var sz=JEU.g.vue<0?48:Math.min(130,JEU.g.s*1.75),w=sz*1.15,p2=JEU.g.pos[Math.min(N,kd+1)]||JEU.g.pos[Math.max(0,kd-1)];
+  o.classList.toggle('carte',JEU.g.vue<0);o.classList.toggle('g',!!(p2&&p2!==p&&(JEU.g.pos[kd+1]?p2.x<p.x:p2.x>p.x)));
+  o.style.width=w+'px';o.style.height=sz+'px';o.style.left=(p.x-w/2).toFixed(1)+'px';o.style.top=(p.y-sz*0.93).toFixed(1)+'px';return true;}
+function jmCocEl(){var cam=document.querySelector('#jmst .jmcam.on')||document.querySelector('#jmst .jmcam');if(!cam)return null;var o=cam.querySelector('.jmpoule');
+  if(!o){o=document.createElement('div');o.className='jmpoule anim';o.innerHTML='<img class="jca" alt="" aria-hidden="true">';cam.appendChild(o);jmCocAnim(o,JEU.cocW?'saut':'picore');}return o;}
+async function jmCocMarche(){if(JEU.cocW)return;JEU.cocW=1;var o=jmCocEl();
+  try{if(o){jmCocAnim(o,'glousse');try{jSon('cot-moque');}catch(x){}}await jAttendre(1300);
+    while(JEU.cocD<JEU.cocK){JEU.cocD++;o=jmCocEl();if(!o)break;jmCocAnim(o,'saut');o.classList.remove('hop');void o.offsetWidth;o.classList.add('hop');jmCocPlace(o,JEU.cocD);await jAttendre(340);}
+  }finally{JEU.cocW=0;o=jmCocEl();if(o){o.classList.remove('hop');jmCocAnim(o,'picore');jmCocPlace(o,JEU.cocD);}}}
 function jmPouleMaj(){var e=jeuE(),cam=document.querySelector('#jmst .jmcam.on')||document.querySelector('#jmst .jmcam');if(!cam||!JEU.g||!e||!e.equipes)return;var o=cam.querySelector('.jmpoule');
   if(e.gagnant!=null){if(o)o.remove();return;}
-  /* Cocotte picore tranquillement sur une case ; si une équipe s'approche à moins de 2 cases, elle s'envole plus loin */
-  var N=e.cfg.cases,mx=Math.max.apply(null,e.equipes.map(function(q){return q.posAff!=null?q.posAff:q.pos;})),K=JEU.cocK,vole=false;
-  if(K==null||K>N||K-mx>12){K=Math.min(N,mx+5+Math.floor(Math.random()*3));}
-  else if(K<N&&K-mx<2){var nk=Math.min(N,mx+5+Math.floor(Math.random()*4));vole=nk!==K;K=nk;}
-  JEU.cocK=K;var kd=K;while(kd>0&&!JEU.g.pos[kd])kd--;if(kd<mx)kd=K;var p=JEU.g.pos[kd];
-  if(!p){if(o)o.remove();return;}
-  if(!o){o=document.createElement('div');o.className='jmpoule';o.innerHTML=jeuPoule('face');cam.appendChild(o);}
-  if(vole){o.classList.add('vole');o.innerHTML=jeuPoule('fuite');try{jSon('cot-fuite');}catch(x){}clearTimeout(JEU.cocT);JEU.cocT=setTimeout(function(){o.classList.remove('vole');o.innerHTML=jeuPoule('face');},1400);}
-  var sz=JEU.g.vue<0?44:Math.min(120,JEU.g.s*1.6),p2=JEU.g.pos[Math.min(N,kd+1)]||JEU.g.pos[Math.max(0,kd-1)];o.classList.toggle('carte',JEU.g.vue<0);o.classList.toggle('g',!!(p2&&p2!==p&&(JEU.g.pos[kd+1]?p2.x<p.x:p2.x>p.x)));o.style.width=o.style.height=sz+'px';o.style.left=(p.x-sz/2).toFixed(1)+'px';o.style.top=(p.y-sz*0.95).toFixed(1)+'px';}
+  var N=e.cfg.cases,mx=Math.max.apply(null,e.equipes.map(function(q){return q.posAff!=null?q.posAff:q.pos;})),K=JEU.cocK;
+  if(K==null||K>N||K-mx>12||JEU.cocD==null||JEU.cocD>K+1){K=Math.min(N,mx+5+Math.floor(Math.random()*3));JEU.cocD=K;}
+  else if(K<N&&K-mx<2){K=Math.min(N,mx+5+Math.floor(Math.random()*4));}
+  JEU.cocK=K;o=jmCocEl();if(!o)return;
+  if(!JEU.cocW)jmCocPlace(o,JEU.cocD);
+  if(JEU.cocD<K&&!JEU.cocW)jmCocMarche();}

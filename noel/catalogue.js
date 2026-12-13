@@ -56,6 +56,8 @@ function catScenes(){CAT_SC=[
  ['Une équipe avance : touches, dé, déplacement',async function(){var e=catE();e.equipes.forEach(function(q,i){q.pos=10+i*4;});catJeu(e);await jAttendre(600);var q=e.equipes[0];
    await jeuAnnonce('<div class="jeqan" style="--c:'+q.coul+'"><span class="jemb">'+jeuEmb(q)+'</span><b>'+esc(q.nom)+'</b><div class="jbig">12 touches</div></div>',1500,q.nom+' : 12 touches','coc:malice');
    var de=await jeuLanceDe('🎲 '+esc(q.nom));await jAttendre(700);var tot=12+de;jOv('<div class="jeqan" style="--c:'+q.coul+'"><span class="jemb">'+jeuEmb(q)+'</span><b>'+esc(q.nom)+'</b><div class="jbig">12 + '+de+' = '+tot+' cases</div></div>');jDire('Plus '+de+'. '+tot+' cases.');await jAttendre(1300);jOvFerme();await jeuMarche(0,q.pos,q.pos+tot);}],
+ ['Cocotte animée : elle picore, glousse quand une équipe approche, puis saute de case en case',async function(){var e=catE();e.equipes.forEach(function(q,i){q.pos=12+i*2;q.posAff=null;});var q=e.equipes[0];q.pos=30;catJeu(e);JEU.cocK=null;JEU.cocD=null;
+   await jAttendre(800);await jeuVue(1);await jAttendre(600);jmPouleMaj();await jAttendre(3500);var K=JEU.cocK||36;await jeuMarche(0,q.pos,K-1);q.pos=K-1;await jAttendre(4000);var K2=JEU.cocK;await jeuMarche(0,q.pos,K2-1);q.pos=K2-1;}],
  ['Les cases spéciales',null],
  ['Guirlande-liane (on grimpe)',function(){return catEffet('echelle');}],
  ['Œuf pourri (on redescend)',function(){return catEffet('tobog');}],
