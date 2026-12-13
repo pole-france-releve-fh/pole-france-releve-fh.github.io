@@ -146,4 +146,4 @@ function jmPouleMaj(){var e=jeuE(),cam=document.querySelector('#jmst .jmcam.on')
   var N=e.cfg.cases,mx=Math.max.apply(null,e.equipes.map(function(q){return q.posAff!=null?q.posAff:q.pos;})),k=Math.min(N,mx+3),p=JEU.g.pos[k];
   if(!p){if(o)o.remove();return;}
   if(!o){o=document.createElement('div');o.className='jmpoule';o.innerHTML=jeuPoule('fuite');cam.appendChild(o);}
-  var sz=JEU.g.vue<0?44:Math.min(120,JEU.g.s*1.6);o.style.width=o.style.height=sz+'px';o.style.left=(p.x-sz/2).toFixed(1)+'px';o.style.top=(p.y-sz*0.95).toFixed(1)+'px';}
+  var sz=JEU.g.vue<0?170:Math.min(200,JEU.g.s*2.6),p2=JEU.g.pos[Math.min(N,k+1)]||JEU.g.pos[Math.max(0,k-1)];o.classList.toggle('g',!!(p2&&p2!==p&&(JEU.g.pos[k+1]?p2.x<p.x:p2.x>p.x)));o.style.fontSize=sz+'px';o.style.width=o.style.height=sz+'px';o.style.left=(p.x-sz/2).toFixed(1)+'px';o.style.top=(p.y-sz*0.95).toFixed(1)+'px';}

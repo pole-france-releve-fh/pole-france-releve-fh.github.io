@@ -530,6 +530,34 @@ body.cat-tel #app{max-width:390px;margin:0 auto;border-left:3px solid var(--ink)
 .jmsgb.on{opacity:1;transform:none}
 .jmsgx{position:absolute;top:12px;right:14px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.85);font-size:26px;line-height:1}
 .jmsgf{position:absolute;left:0;right:0;top:40%;display:none;flex-direction:column;align-items:center;gap:10px}.jmsgf.on{display:flex}.jmsgf .go{width:auto}
+
+/* 13/12 : vidéos plus grandes (réencodées en 1280×720), sans boutons lecture/pause */
+.jov.manga .jovc:has(.jann.video){max-width:min(1500px,96vw)}
+.jann.video .jvid{flex:0 0 62%}
+.jann.video .jbul2{font-size:1.1em}
+.jov.vidov .jovc{max-width:min(1500px,96vw)}
+@media(max-width:560px){.jann.video .jvid{flex:none}}
+video::-webkit-media-controls,video::-webkit-media-controls-panel,video::-webkit-media-controls-play-button,video::-webkit-media-controls-start-playback-button,video::-webkit-media-controls-overlay-play-button{display:none!important;-webkit-appearance:none;opacity:0}
+video{pointer-events:none}
+#jrcM video,.jrcok{pointer-events:auto}
+/* titre du monde lisible */
+.jmtit{font-size:clamp(16px,2vw,28px);background:var(--vel,#c4122f);padding:6px 18px;border-radius:30px;border:3px solid var(--ink);-webkit-text-stroke:0;box-shadow:4px 4px 0 var(--ink);top:12px;right:12px}
+.jmbi small{font-size:clamp(20px,3vw,40px);padding:4px 22px}
+/* Cocotte qui fuit sur le plateau */
+.jmpoule .jpl{animation:jmcourt .32s ease-in-out infinite alternate!important;filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 2px #fff) drop-shadow(3px 6px 0 rgba(42,22,48,.35));transform-origin:50% 100%}
+.jmpoule.g .jpl{scale:-1 1}
+@keyframes jmcourt{from{transform:translateY(0) rotate(5deg)}to{transform:translateY(-16%) rotate(-7deg)}}
+.jmpoule:after{content:'';position:absolute;left:18%;right:18%;bottom:-4%;height:12%;border-radius:50%;background:rgba(42,22,48,.28);filter:blur(2px);z-index:-1}
+.jmpoule:before{content:'Cot !';position:absolute;left:62%;top:-22%;font-family:'Dela',sans-serif;font-size:max(12px,22%);color:#fff;-webkit-text-stroke:4px var(--ink);paint-order:stroke fill;white-space:nowrap;opacity:0;animation:jmcot 4.5s infinite}
+@keyframes jmcot{0%,72%,100%{opacity:0;transform:translateY(4px) scale(.7)}76%,92%{opacity:1;transform:none}}
+
+.jsuite{position:fixed;right:22px;bottom:22px;z-index:100000;background:#fff;color:var(--ink,#2a1630);border:3px solid var(--ink,#2a1630);border-radius:30px;padding:10px 20px;font-family:'Dela',sans-serif;font-size:20px;box-shadow:5px 5px 0 var(--ink,#2a1630);animation:jsuite 1.2s ease-in-out infinite;pointer-events:none}
+@keyframes jsuite{50%{transform:translateX(6px)}}
+#jClic.on{background:#fef3c7}
+.jeq.clic{cursor:pointer;transition:transform .15s}.jeq.clic:hover{transform:translateY(-3px)}
+.jbapt .jchoix{box-shadow:none;border:0;margin:0}
+.jmpoule{background:radial-gradient(circle at 50% 62%,rgba(255,250,220,.85),rgba(255,250,220,0) 62%);border-radius:50%}
+.jmpoule .jpl{filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 3px #fff) drop-shadow(0 0 8px #ffd34d) drop-shadow(3px 6px 0 rgba(42,22,48,.35))!important}
 </style>
 </head>
 <body>

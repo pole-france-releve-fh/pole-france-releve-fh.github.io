@@ -21,7 +21,7 @@ var JEU_CASES={n:{i:'',l:'Case'},chance:{i:'🎁',l:'Cadeau de la Mère Noël',c
 /* Cocotte (la « poule de Noël ») : illustration découpée en morceaux (corps, bras à l'épée, tête) pour l'animer ; coordonnées dans une image de 750 × 1000 */
 var COC={tete:[277,0,172,164],bras:[127,162,189,838],pt:[393.75,162.5],pb:[287.5,181.25],bo:[395,133.5],ye:[[377,100.5],[415.5,105]]};
 /* fin de tour : Cocotte nargue l'équipe de tête, la Mère Noël traduit ({e} = équipe de tête) */
-var JEU_FOU=['Cot cot ! Elle dit que les {e} courent comme des pingouins.','Elle vous a laissé un œuf, les {e}… Ne l\'ouvrez surtout pas.','Elle dit : « Même pas cap de m\'attraper, les {e} ! »','Elle vient de faire caca sur mon tablier. Merci, Cocotte. Courage, les {e} !','Elle fait des grimaces aux {e} depuis le pont !','Elle a mangé le goûter des lutins. Tout le goûter. Rattrapez-la, les {e} !','Les {e}, elle vous trouve presque rapides. Presque.','Elle s\'est déguisée en boule de Noël. Regardez bien les sapins, les {e} !','Cot cot codêêêt ! Ça veut dire : « trop lents, les {e} ! »','Elle ralentit devant les {e}… Non, c\'était un piège.','Je la vois, je la vois ! Elle est juste devant les {e} !','Dernier tour ! C\'est maintenant ou jamais, les {e} !'];
+var JEU_FOU=['Cot cot ! Elle dit que les {e} courent comme des pingouins.','Elle vous a laissé un œuf, les {e}… Ne l\'ouvrez surtout pas.','Elle dit : « Même pas cap de m\'attraper, les {e} ! »','Elle vient de picorer mon bonnet de Noël. Rattrapez-la, les {e} !','Elle fait des grimaces aux {e} depuis le pont !','Elle a mangé le goûter des lutins. Tout le goûter. Rattrapez-la, les {e} !','Les {e}, elle vous trouve presque rapides. Presque.','Elle s\'est déguisée en boule de Noël. Regardez bien les sapins, les {e} !','Cot cot codêêêt ! Ça veut dire : « trop lents, les {e} ! »','Elle ralentit devant les {e}… Non, c\'était un piège.','Je la vois, je la vois ! Elle est juste devant les {e} !','Dernier tour ! C\'est maintenant ou jamais, les {e} !'];
 var JEU_PEN={jaune:3,rouge:6,noir:10};
 /* voix (synthèse du navigateur) : réglables ; nom = voix française choisie (sinon la première) */
 var JEU_VOIX={coc:{pitch:1.35,rate:1.12,nom:''},fou:{pitch:.45,rate:.92,nom:''},mj:{pitch:1,rate:1,nom:''}};
@@ -124,6 +124,13 @@ function jDireTTS(txt,qui){qui=String(qui||'').split(':')[0];var T=String(txt).r
     if(!JEU.son||!window.speechSynthesis){jParle(true,qui);setTimeout(f,Math.min(est,6000));return;}
     try{var u=new SpeechSynthesisUtterance(jJapon(T)),VR=JEU_VOIX[qui]||JEU_VOIX.mj;u.lang='ja-JP';u.rate=VR.rate;u.pitch=VR.pitch;u.onstart=function(){jParle(true,qui);};u.onend=u.onerror=f;var FR=jVoixJa();if(!FR.length){jParle(true,qui);setTimeout(f,Math.min(est,6000));return;}var v=FR.filter(function(x){return VR.nom&&x.name===VR.nom;})[0]||FR[0];if(v)u.voice=v;speechSynthesis.cancel();speechSynthesis.speak(u);setTimeout(f,est+4000);}catch(e){f();}});}
 function jAttendre(ms){return new Promise(function(ok){setTimeout(ok,ms);});}
+/* pause de lecture : en mode « au clic », on attend un clic (ou Espace / Entrée / →) ; en mode auto, le délai, qu'un clic peut écourter */
+JEU.clic=(function(){try{return localStorage.getItem('noel_clic')!=='0';}catch(x){return true;}})();
+function jPause(ms){return new Promise(function(ok){var fini=false,t0=Date.now(),h=null,to=null;
+  function f(ev){if(fini)return;if(ev){if(ev.type==='keydown'&&[' ','Enter','ArrowRight'].indexOf(ev.key)<0)return;if(Date.now()-t0<400)return;if(ev.target&&ev.target.closest&&ev.target.closest('.jbt,#catb,.modal'))return;if(ev.type==='keydown')ev.preventDefault();}
+    fini=true;clearTimeout(to);document.removeEventListener('pointerdown',f,true);document.removeEventListener('keydown',f,true);if(h)h.remove();ok();}
+  if(JEU.clic&&!JEU.test){h=document.createElement('div');h.className='jsuite';h.textContent='Cliquez pour continuer ▶';document.body.appendChild(h);}else to=setTimeout(f,ms);
+  document.addEventListener('pointerdown',f,true);document.addEventListener('keydown',f,true);});}
 
 /* ---------- vue ---------- */
 function vNoel(){
@@ -134,10 +141,11 @@ function vNoel(){
   document.body.classList.toggle('jecran',JEU.ecran);
   var h='<div class="jeu'+(JEU.ecran?' big':'')+'">';
   h+='<div class="jtop"><div class="jtit">Attrapez Cocotte ! <span>Le jeu de l\'oie de Noël du Pôle France Relève</span></div>';
-  if(jeuMJ())h+='<div class="jbt"><button class="btn sm" id="jSon" title="Son">'+(JEU.son?'🔊':'🔇')+'</button><button class="btn sm'+(JEU.mus&&JEU.son?'':' off')+'" id="jMus" title="Musique">🎵</button><button class="btn sm" id="jEcr">'+(JEU.ecran?'Quitter le grand écran':'⛶ Grand écran')+'</button>'+(ph!=='inscription'?'<button class="btn sm" id="jMenu">⋯</button>':'')+'</div>';
+  if(jeuMJ())h+='<div class="jbt"><button class="btn sm" id="jSon" title="Son">'+(JEU.son?'🔊':'🔇')+'</button><button class="btn sm'+(JEU.mus&&JEU.son?'':' off')+'" id="jMus" title="Musique">🎵</button><button class="btn sm'+(JEU.clic?' on':'')+'" id="jClic" title="Les animations attendent un clic pour continuer">'+(JEU.clic?'👆 Au clic':'⏩ Auto')+'</button><button class="btn sm" id="jEcr">'+(JEU.ecran?'Quitter le grand écran':'⛶ Grand écran')+'</button>'+(ph!=='inscription'?'<button class="btn sm" id="jMenu">⋯</button>':'')+'</div>';
   h+='</div><div id="jcorps"></div></div><div id="jov" class="jov hide"></div>';
   $('app').innerHTML=h;
   if($('jSon'))$('jSon').onclick=function(){JEU.son=!JEU.son;vNoel();};
+  if($('jClic'))$('jClic').onclick=function(){JEU.clic=!JEU.clic;try{localStorage.setItem('noel_clic',JEU.clic?'1':'0');}catch(x){}this.textContent=JEU.clic?'👆 Au clic':'⏩ Auto';this.classList.toggle('on',JEU.clic);};
   if($('jMus'))$('jMus').onclick=function(){if(!JEU.son){JEU.son=true;JEU.mus=true;}else JEU.mus=!JEU.mus;try{localStorage.setItem('noel_mus',JEU.mus?'1':'0');}catch(x){}vNoel();};
   if($('jEcr'))$('jEcr').onclick=function(){JEU.ecran=!JEU.ecran;try{if(JEU.ecran&&document.documentElement.requestFullscreen)document.documentElement.requestFullscreen();else if(!JEU.ecran&&document.fullscreenElement)document.exitFullscreen();}catch(x){}vNoel();};
   if($('jMenu'))$('jMenu').onclick=jeuMenuMJ;
@@ -151,8 +159,8 @@ function vNoel(){
 }
 function jeuPollOn(){if(JEU.poll)return;JEU.poll=setInterval(jeuPoll,jeuMJ()?5000:6000);}
 /* choix du nom et du pion faits sur les téléphones (scores['eq|<tirage>-<équipe>'] = [nom, pion, par]) */
-function jeuChoixApplique(e,s){if(!e||!e.equipes||!s||!s.scores)return false;var ch=false;e.equipes.forEach(function(q,i){var c=s.scores['eq|'+(e.tid||0)+'-'+i];if(!c)return;if(c[0]&&c[0]!==q.nom){q.nom=c[0];ch=true;}if(c[1]&&c[1]!==q.pion){q.pion=c[1];ch=true;}});return ch;}
-function jeuChoixFait(e,i){var s=JEU.s;return !!(s&&s.scores&&s.scores['eq|'+(e.tid||0)+'-'+i]);}
+function jeuChoixApplique(e,s){if(!e||!e.equipes||!s||!s.scores)return false;var ch=false;e.equipes.forEach(function(q,i){var c=s.scores['eq|'+(e.tid||0)+'-'+i];if(!c||q.mj)return;if(c[0]&&c[0]!==q.nom){q.nom=c[0];ch=true;}if(c[1]&&c[1]!==q.pion){q.pion=c[1];ch=true;}});return ch;}
+function jeuChoixFait(e,i){var s=JEU.s;return !!(e.equipes[i]&&e.equipes[i].mj)||!!(s&&s.scores&&s.scores['eq|'+(e.tid||0)+'-'+i]);}
 function jeuPoll(){
   if(VIEW!=='noel'){clearInterval(JEU.poll);JEU.poll=null;jMusique('');document.body.classList.remove('jecran');return;}
   if(document.hidden||JEU.anim||JEU.req)return;JEU.req=1;
@@ -201,7 +209,7 @@ function jeuTailles(n,C,E){var t=n-C,b=Math.floor(t/E),r=t%E,L=[];for(var i=0;i<
 /* matchs minimum garantis par personne */
 function jeuMatchsMin(n,C,E,P,tours,mode){var S=jeuSlots(n,P),L=jeuTailles(n,C,E),T=L.length;if(mode==='egal'){var k=S/T;return Math.floor(tours*k/Math.max.apply(null,L));}return Math.floor(S*tours/n);}
 /* toutes les façons d'organiser la partie, de la meilleure à la moins bonne */
-function jeuPlanOptions(n,C,c,A){A=A||0;var d0=jeuMin(c.debut)||1020,d1=jeuMin(c.fin)||1140,dispo=d1-d0-JEU_FIXE,O=[];if(n<4)return O;
+function jeuPlanOptions(n,C,c,A){A=(A||0)-(jeuSpecial()?1:0);var d0=jeuMin(c.debut)||1020,d1=jeuMin(c.fin)||1140,dispo=d1-d0-JEU_FIXE,O=[];if(n<4)return O;
   for(var P=1;P<=(c.pistesDispo||10);P++)for(var E=2;E<=8;E++){var L=jeuTailles(n,C,E),T=L.length,S=jeuSlots(n,P),moy=(n-C)/E;if(!S||moy<3||moy>7)continue;
     ['moy','egal'].forEach(function(mode){var k=S/T;if(mode==='egal'&&(k!==Math.floor(k)||k>Math.min.apply(null,L)))return;
       for(var M=10;M>=4;M--){var tours=mode==='egal'?Math.ceil(M*Math.max.apply(null,L)/k):Math.ceil(M*n/S),mi=Math.min(6,Math.floor(dispo/tours-JEU_INTER));if(mi<3)continue;
@@ -321,11 +329,12 @@ function jeuMembre(n){var j=jeuJ(n);return '<div class="jmb">'+jeuAvH(n)+'<span>
 function jeuEquipesMJ(){
   var e=jeuE();
   jeuChoixApplique(e,JEU.s);var nc=e.equipes.filter(function(q,i){return jeuChoixFait(e,i);}).length;
-  var h='<div class="jh2">Les équipes <span class="mut" style="font-size:.6em">tirage par chapeaux d\'après le classement national senior</span></div><div id="jpots" class="jpots"></div>'+(e.anime?'':'<div class="jchx">📱 Sur leur téléphone, les équipes choisissent leur nom et leur pion. <b>'+nc+' / '+e.equipes.length+'</b> équipes ont choisi.</div>')+jeuEquipesHtml(e.anime)+((e.arbs||[]).length?'<div class="jchx">🟨 Arbitres (ne tirent pas) : '+e.arbs.map(function(n){return jeuAvH(n,'sm')+' '+esc(jeuCourt(n));}).join(' · ')+'</div>':'')
-    +'<div class="row wrap" style="gap:8px;margin-top:12px"><button class="btn" id="jRe">↻ Refaire le tirage</button><button class="btn" id="jEch">⇄ Échanger deux tireurs</button><button class="btn" id="jNoms">✎ Noms des équipes</button><button class="go" id="jReg" style="width:auto">Présenter les règles ›</button></div>';
+  var h='<div class="jh2">Les équipes <span class="mut" style="font-size:.6em">tirage par chapeaux d\'après le classement national senior</span></div><div id="jpots" class="jpots"></div>'+(e.anime?'':'<div class="jchx">✎ Cliquez sur une équipe pour choisir son nom et son pion. <b>'+nc+' / '+e.equipes.length+'</b> équipes baptisées.</div>')+jeuEquipesHtml(e.anime)+((e.arbs||[]).length?'<div class="jchx">🟨 Arbitres (ne tirent pas) : '+e.arbs.map(function(n){return jeuAvH(n,'sm')+' '+esc(jeuCourt(n));}).join(' · ')+'</div>':'')
+    +'<div class="row wrap" style="gap:8px;margin-top:12px"><button class="btn" id="jRe">↻ Refaire le tirage</button><button class="btn" id="jEch">⇄ Échanger deux tireurs</button><button class="btn" id="jNoms">✎ Nom et pion des équipes</button><button class="go" id="jReg" style="width:auto">Présenter les règles ›</button></div>';
   $('jcorps').innerHTML=h;
   $('jRe').onclick=function(){if(confirm('Refaire le tirage au sort des équipes ?'))jeuFormer();};
-  $('jEch').onclick=jeuEchange;$('jNoms').onclick=jeuNomsEq;
+  $('jEch').onclick=jeuEchange;$('jNoms').onclick=function(){var k=e.equipes.findIndex(function(q,i){return !jeuChoixFait(e,i);});jeuBaptiserMJ(k<0?0:k);};
+  if(!e.anime)[].forEach.call(document.querySelectorAll('.jeq'),function(el,i){el.classList.add('clic');el.title='Choisir le nom et le pion';el.onclick=function(){jeuBaptiserMJ(i);};});
   $('jReg').onclick=function(){jeuChoixApplique(e,JEU.s);jeuIntro().then(function(){e.phase='regles';JEU.slide=0;JEU.lu=0;jeuSauver();vNoel();});};
   if(e.anime)jeuTirageAnim();
 }
@@ -351,7 +360,7 @@ function jeuNomsEq(){var e=jeuE();
 
 /* ---------- 3. règles (diapositives lues à voix haute) ---------- */
 function jeuSlides(){var e=jeuE(),c=e.cfg,T=e.equipes.length,b=jeuBouts(e),nJ=Math.max(1,e.equipes.reduce(function(a,q){return a+q.m.length;},0)),co=e.equipes.filter(function(q){return q.fixe;})[0],S=[
-    ['Au secours !','Cocotte, ma poule de Noël, s\'est enfuie avec l\'œuf d\'or de Noël… et la carte bleue du pôle est cachée dedans ! Sans elle, pas de restaurant ce soir. '+T+' équipes, '+c.tours+' tours : la première équipe qui l\'attrape tout en haut du château, case '+c.cases+', sauve le restaurant et gagne.','larmes'],
+    ['Au secours !','Cocotte, ma poule de Noël, s\'est enfuie avec l\'œuf d\'or de Noël… et la carte bleue du pôle est cachée dedans ! Sans elle, pas de restaurant ce soir. '+(co?(T-1)+' équipes et l\'équipe des maîtres d\'armes':T+' équipes')+', '+c.tours+' tours : la première équipe qui l\'attrape tout en haut du château, case '+c.cases+', sauve le restaurant et gagne.','larmes'],
     ['Des matchs en 5 touches','À chaque tour, on tire en même temps sur les '+c.pistes+' pistes, '+c.minutes+' minutes maximum. Il n\'y a pas de place pour tout le monde à chaque tour : ceux qui ont fait le moins de matchs sont appelés d\'abord, les autres arbitrent. À la fin, chacun aura tiré au moins '+(function(){var S=jeuSlots(nJ,c.pistes);if(c.mode==='egal'){var mx=Math.max.apply(null,e.equipes.map(function(q){return q.m.length;}));return Math.floor(c.tours*(S/T)/mx);}return Math.floor(S*c.tours/nJ);})()+' matchs. Votre piste, votre adversaire et votre arbitre s\'affichent ici et sur votre téléphone.'],
     ['Vos touches vous font avancer','On additionne toutes les touches mises par votre équipe pendant le tour '+(c.mode==='egal'?'(toutes les équipes ont le même nombre de matchs à chaque tour)':'(si une équipe a tiré plus de matchs qu\'une autre ce tour-là, on prend sa moyenne de touches par match, pour que ce soit juste)')+'. Puis on lance le dé : touches + dé = le nombre de cases à parcourir derrière Cocotte.'],
     ['Saisissez votre score','À la fin de votre match, entrez le score dans l\'appli. Le maître du jeu vérifie tout à l\'écran avant de faire avancer les pions.'],
@@ -454,7 +463,7 @@ function jeuIntroPose(n){var c=document.querySelector('.jci-coc');if(c)c.innerHT
 async function jeuDelivrance(i){JEU.musFixe='-';jeuMusAuto();try{return await jeuDelivrance0(i);}finally{JEU.musFixe=null;jeuMusAuto();}}
 async function jeuDelivrance0(i){var e=jeuE(),q=e.equipes[i];jeuBoardDessin();
   jSon('pouf');jOv('<div class="jkrak">POUF !</div>','manga krak');await jAttendre(1100);
-  jOv(jeuVidH('anim-touche','grand'),'manga vidov');jSon('cot-effroi');await jAttendre(5200);
+  jOv(jeuVidH('anim-touche','grand'),'manga vidov');jSon('cot-effroi');await jPause(5200);
   jOv('<div class="jattr"><img src="poule/attrapee-scene.webp" alt=""><div class="jattt"><b>Attrapée !</b><span>Les '+esc(q.nom)+' ont attrapé Cocotte !</span></div></div>','manga attr');JEU.musFixe='victoire';jeuMusAuto();jSon('fanfare');jeuConfettis();jDire('Attrapée !');await jAttendre(4200);
   jSon('resto');
   await jeuAnnonce('<div class="jovt">✨ L\'œuf d\'or !</div><div>Cocotte rend l\'œuf d\'or… et dedans, la carte bleue du pôle ! Ce soir, c\'est restaurant !</div>',3400,'L\'œuf d\'or ! Et dedans, la carte bleue du pôle ! Ce soir, c\'est restaurant !','poule:oeufdor');
@@ -510,7 +519,9 @@ function jeuTirage(e){
   var repos=[];e.equipes.forEach(function(q){q.m.forEach(function(n){if(!tirent[n]&&A.indexOf(n)<0)repos.push(n);});});
   /* 4. arbitres : ceux qui se reposent, d'une autre équipe que les deux tireurs, ceux qui ont le moins arbitré d'abord */
   /* les arbitres seulement d'abord (ils sont là pour ça), puis ceux qui se reposent */
-  var libres=jeuMele((e.arbs||[]).filter(function(n){return A.indexOf(n)<0;})).sort(function(a,b){return nb(a,'arb')-nb(b,'arb');}).concat(jeuMele(repos).sort(function(a,b){return nb(a,'arb')-nb(b,'arb');}));
+  function estMa(n){var k=jeuEqDe(n);return k>=0&&!!e.equipes[k].fixe;}function parNb(L){return jeuMele(L).sort(function(a,b){return nb(a,'arb')-nb(b,'arb');});}
+  /* les maîtres d'armes n'arbitrent qu'en dernier recours ; Mathieu (règle spéciale) jamais */
+  var libres=parNb((e.arbs||[]).filter(function(n){return A.indexOf(n)<0;})).concat(parNb(repos.filter(function(n){return !estMa(n);}))).concat(parNb(repos.filter(function(n){return estMa(n)&&n!==e.special;})));
   jeuMele(bestM.slice()).forEach(function(m){var k=-1;for(var x=0;x<libres.length;x++){var qe=jeuEqDe(libres[x]);if(qe!==m.ea&&qe!==m.eb){k=x;break;}}if(k<0&&libres.length)k=0;if(k>=0){m.arb=libres[k];libres.splice(k,1);}});
   return {matchs:bestM,repos:repos};
 }
@@ -624,13 +635,13 @@ async function jeuLanceDe(lib){var v=jeuRnd(6)+1;jOv('<div class="jovt">'+lib+'<
   $('jdb').classList.add('tombe');$('jdsh').classList.add('tombe');setTimeout(function(){jSon('pas');},700);setTimeout(function(){jSon('pas');},1150);
   await jAttendre(1900);var x=$('jdv');if(x)x.textContent=v;return v;}
 function jeuCarte(type,qi){var e=jeuE(),pi=e.pioche[type];if(!pi.length)pi=e.pioche[type]=jeuMele((type==='chance'?JEU_CHANCE:JEU_PISTE).map(function(_,i){return i;}));return (type==='chance'?JEU_CHANCE:JEU_PISTE)[pi.shift()];}
-async function jeuMontreCarte(type,c,q){jSon(type==='chance'?'cadeau':'farce');jOv('<div class="jcarte '+type+'"><div class="jcin"><div class="jcd">'+(type==='chance'?'🎁':'🐔')+'</div><div class="jcf"><div class="jck">'+(type==='chance'?'Cadeau de la Mère Noël':'Farce de Cocotte')+'</div><div class="jctx">'+esc(c.t).replace(/(\d)-(\d)/g,'$1&#8209;$2')+'</div><div class="jcq" style="color:'+q.coul+'">'+jeuEmb(q)+' '+esc(q.nom)+'</div></div></div></div>');await jAttendre(60);var x=document.querySelector('.jcarte');if(x)x.classList.add('tourne');jDire(c.t);await jAttendre(3600);}
+async function jeuMontreCarte(type,c,q){jSon(type==='chance'?'cadeau':'farce');jOv('<div class="jcarte '+type+'"><div class="jcin"><div class="jcd">'+(type==='chance'?'🎁':'🐔')+'</div><div class="jcf"><div class="jck">'+(type==='chance'?'Cadeau de la Mère Noël':'Farce de Cocotte')+'</div><div class="jctx">'+esc(c.t).replace(/(\d)-(\d)/g,'$1&#8209;$2')+'</div><div class="jcq" style="color:'+q.coul+'">'+jeuEmb(q)+' '+esc(q.nom)+'</div></div></div></div>');await jAttendre(60);var x=document.querySelector('.jcarte');if(x)x.classList.add('tourne');jDire(c.t);await jPause(3600);}
 /* petites vidéos Runway (dossier videos/) jouées dans les annonces, selon qui parle et sa pose */
 var JEU_VID={'poule:fiente':['anim-fiente1','anim-fiente2','anim-fiente3'],'poule:fiente:jaune':'anim-fiente3','poule:fiente:rouge':'anim-fiente2','poule:fiente:noir':'anim-fiente1','poule:oeuf':'anim-oeuf-pourri','poule:moque':'anim-nargue','poule:oeufdor':'anim-oeuf-dor','coc:colere':'mn-colere','coc:larmes':'mn-pleure','coc:joie':'mn-rit','coc:bisou':'mn-bisou','coc:patine':'mn-patine','coc:surprise':'mn-cherche'};
 function jeuVid(qui){var v=JEU_VID[qui];if(!v)return '';return typeof v==='string'?v:v[jeuRnd(v.length)];}
 function jeuVidH(n,cl){return '<div class="jvid '+(cl||'')+'"><video src="videos/'+n+'.mp4" autoplay muted playsinline preload="auto"></video></div>';}
 function jeuVidPrecharge(){if(JEU.vidPre)return;JEU.vidPre=1;var L=['anim-touche'];Object.keys(JEU_VID).forEach(function(k){L=L.concat(JEU_VID[k]);});L.forEach(function(n){var l=document.createElement('link');l.rel='prefetch';l.href='videos/'+n+'.mp4';document.head.appendChild(l);});}
-async function jeuAnnonce(html,ms,dire,qui){qui=qui||'';var f=qui.indexOf('poule')===0,fp=f?(qui.split(':')[1]||'rit'):'',po=!f&&qui.indexOf('coc:')===0?qui.slice(4):'',vd=jeuVid(qui);if(vd)ms=Math.max(ms||0,4800);jOv('<div class="jann'+(f?' poule':'')+(vd?' video':(po||f?' pose':''))+'">'+(vd?jeuVidH(vd):f?'<div class="jfig">'+jeuPoule(fp)+'</div>':po?'<div class="jfig">'+jeuPose(po)+'</div>':'<div class="jbust">'+jeuCocotte()+'</div>')+'<div class="jbul2"><div class="jnom">'+(f?'Cocotte, la poule de Noël':'La Mère Noël')+'</div>'+(f?'<div class="jcot">Cot cot codêêêt !</div>':'')+html+'</div></div>','manga'+(f?' poule':''));if(f&&JEU.son&&JEU_SONOK[JEU_COT[fp]])jAudio(JEU_COT[fp]);if(dire)jDire(dire,'coc');await jAttendre(ms||2200);}
+async function jeuAnnonce(html,ms,dire,qui){qui=qui||'';var f=qui.indexOf('poule')===0,fp=f?(qui.split(':')[1]||'rit'):'',po=!f&&qui.indexOf('coc:')===0?qui.slice(4):'',vd=jeuVid(qui);if(vd)ms=Math.max(ms||0,4800);jOv('<div class="jann'+(f?' poule':'')+(vd?' video':(po||f?' pose':''))+'">'+(vd?jeuVidH(vd):f?'<div class="jfig">'+jeuPoule(fp)+'</div>':po?'<div class="jfig">'+jeuPose(po)+'</div>':'<div class="jbust">'+jeuCocotte()+'</div>')+'<div class="jbul2"><div class="jnom">'+(f?'Cocotte, la poule de Noël':'La Mère Noël')+'</div>'+(f?'<div class="jcot">Cot cot codêêêt !</div>':'')+html+'</div></div>','manga'+(f?' poule':''));if(f&&JEU.son&&JEU_SONOK[JEU_COT[fp]])jAudio(JEU_COT[fp]);if(dire)jDire(dire,'coc');await jPause(ms||2200);}
 function jeuPen(q){if(q.joker){q.joker=0;return true;}return false;}
 async function jeuDeplacements(){
   if(JEU.anim)return;var e=jeuE(),t=e.tour,N=e.cfg.cases,P=e.plateau,R=jeuTotaux(e);JEU.anim=true;
@@ -639,8 +650,8 @@ async function jeuDeplacements(){
   try{for(var oi=0;oi<ordre.length;oi++){var i=ordre[oi];if(t.fait.indexOf(i)>=0)continue;var q=e.equipes[i],r=R[i],dep=q.pos,ev=[];
     if(VIEW!=='noel')break;
     await jeuAnnonce('<div class="jeqan" style="--c:'+q.coul+'"><span class="jemb">'+jeuEmb(q)+'</span><b>'+esc(q.nom)+'</b><div class="jbig">'+r.av+' touches'+(r.x2?' (×2)':r.demi?' (÷2)':'')+'</div></div>',1500,q.nom+' : '+r.av+' touches','coc:malice');
-    var de=0;if(r.sansde){await jeuAnnonce('<div class="jovt">🩹 Infirmerie des lutins</div><div>Pas de dé pour '+esc(q.nom)+'</div>',1500,'','coc:larmes');}else{de=await jeuLanceDe('🎲 '+esc(q.nom));await jAttendre(700);if(r.de2){var d2=await jeuLanceDe('🎲 Deuxième dé');de+=d2;await jAttendre(600);}}
-    var tot=r.av+de;jOv('<div class="jeqan" style="--c:'+q.coul+'"><span class="jemb">'+jeuEmb(q)+'</span><b>'+esc(q.nom)+'</b><div class="jbig">'+r.av+' + '+de+' = '+tot+' cases</div></div>');jDire('Plus '+de+'. '+tot+' cases.');await jAttendre(1300);jOvFerme();
+    var de=0;if(r.sansde){await jeuAnnonce('<div class="jovt">🩹 Infirmerie des lutins</div><div>Pas de dé pour '+esc(q.nom)+'</div>',1500,'','coc:larmes');}else{de=await jeuLanceDe('🎲 '+esc(q.nom));await jPause(700);if(r.de2){var d2=await jeuLanceDe('🎲 Deuxième dé');de+=d2;await jAttendre(600);}}
+    var tot=r.av+de;jOv('<div class="jeqan" style="--c:'+q.coul+'"><span class="jemb">'+jeuEmb(q)+'</span><b>'+esc(q.nom)+'</b><div class="jbig">'+r.av+' + '+de+' = '+tot+' cases</div></div>');jDire('Plus '+de+'. '+tot+' cases.');await jPause(1300);jOvFerme();
     var a=Math.min(N,dep+tot);await jeuMarche(i,dep,a);q.pos=a;ev.push('+'+tot);
     if(a<N)await jeuEffet(i,ev,0);
     if(q.pos>=N-20&&q.pos<N&&!q.donjon){q.donjon=1;jSon('cot-peur');await jeuAnnonce('<div class="jovt">Elle est presque coincée !</div><div>Cocotte se réfugie dans mon château… Plus que <b>'+(N-q.pos)+' cases</b> pour les '+esc(q.nom)+' !</div>',3600,'Elle est presque coincée ! Plus que '+(N-q.pos)+' cases pour les '+q.nom+' !','coc:surprise');}
@@ -757,6 +768,17 @@ function jeuChoixHtml(e,qi){var q=e.equipes[qi],C=JEU.choix&&JEU.choix.qi===qi&&
    +'<div class="jh3">Le nom</div><input id="jcxI" maxlength="32" value="'+esc(C.nom)+'" placeholder="Nom de l\'équipe"><div class="jcxprop">'+prop.map(function(n){return '<button data-nom="'+esc(n)+'"'+(n===C.nom?' class="on"':'')+'>'+esc(n)+'</button>';}).join('')+'</div>'
    +'<div class="jh3">Le pion</div>'+[['p','Figurines'],['m','Figurines manga <small class="mut">(elles tournent sur elles-mêmes)</small>']].map(function(G){return '<div class="jh4">'+G[1]+'</div><div class="jcxpions">'+JEU_PIONS.filter(function(p){return p[0][0]===G[0];}).map(function(p){var pris=X.P[p[0]];return '<button data-p="'+p[0]+'"'+(pris?' disabled title="Pris par '+esc(pris)+'"':'')+(p[0]===C.pion?' class="on"':'')+'><img src="pions/'+p[0]+'.webp" alt="" loading="lazy"><small>'+esc(pris?'Pris':p[1])+'</small></button>';}).join('')+'</div>';}).join('')
    +'<button class="go" id="jcxOk">'+(fait?'Modifier':'Valider le nom et le pion')+'</button><div id="jcxM" class="msg"></div></div>';}
+/* le maître du jeu baptise une équipe sur l'ordinateur (même écran que sur les téléphones) */
+function jeuBaptiserMJ(qi){var e=jeuE(),q=e.equipes[qi];if(!q)return;JEU.choix=null;
+  var h=jeuChoixHtml(e,qi).replace(/<div class="jh2">[^<]*<\/div><div class="mut">[^<]*<\/div>/,'<div class="jh2">'+jeuEmb(q)+' '+esc(q.nom)+'</div><div class="mut">Équipe : '+q.m.map(function(n){return esc(jeuCourt(n));}).join(', ')+'</div>').replace('id="jcxOk">'+(jeuChoixFait(e,qi)?'Modifier':'Valider le nom et le pion'),'id="jcxOk">Enregistrer');
+  var nx=e.equipes.length>1?'<button class="btn" id="jcxNx">Équipe suivante ›</button>':'';
+  $('modal').innerHTML='<div class="modal"><div class="card jbapt" style="max-width:min(1100px,96vw)"><div class="row sp"><span></span><button class="btn sm" id="jcxX">Fermer</button></div>'+h+'<div class="row" style="gap:8px;justify-content:center;margin-top:8px">'+nx+'</div></div></div>';
+  jeuChoixBrancher(e,qi);var C=JEU.choix;
+  $('jcxX').onclick=function(){$('modal').innerHTML='';JEU.choix=null;};
+  function enr(){var nom=(C.nom||'').trim(),M=$('jcxM');if(!nom){M.className='msg err';M.textContent='Donnez un nom à l\'équipe.';return false;}var X=jeuChoixPris(e,qi);if(X.N[nom.toLowerCase()]){M.className='msg err';M.textContent='Ce nom est déjà pris par une autre équipe.';return false;}if(X.P[C.pion]){M.className='msg err';M.textContent='Ce pion est déjà pris par une autre équipe.';return false;}
+    q.nom=nom;q.pion=C.pion;q.mj=1;jSon('cloche');jeuSauver();return true;}
+  $('jcxOk').onclick=function(){if(enr()){$('modal').innerHTML='';JEU.choix=null;vNoel();}};
+  if($('jcxNx'))$('jcxNx').onclick=function(){if(enr()){jeuBaptiserMJ((qi+1)%e.equipes.length);}};}
 function jeuChoixBrancher(e,qi){var C=JEU.choix;
   $('jcxI').oninput=function(){C.nom=this.value;$('jcxN').textContent=this.value;[].forEach.call(document.querySelectorAll('.jcxprop button'),function(b){b.classList.toggle('on',b.dataset.nom===C.nom);});};
   [].forEach.call(document.querySelectorAll('.jcxprop button'),function(b){b.onclick=function(){C.nom=b.dataset.nom;$('jcxI').value=C.nom;$('jcxN').textContent=C.nom;[].forEach.call(document.querySelectorAll('.jcxprop button'),function(x){x.classList.toggle('on',x===b);});};});
