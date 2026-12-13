@@ -15,7 +15,15 @@ var JM={
   ov:[[[532,862],[588,885],[670,848],[733,878],[640,930],[705,962],[883,872]],[[962,860],[1010,832],[932,790],[1003,760],[1100,805],[1165,770],[983,687]],[[893,667],[852,645],[930,605],[873,578],[775,620],[708,588],[885,507]],[[1095,545],[1137,527],[1067,490],[1130,462],[1230,505],[1283,473],[1105,387]],[[1030,367],[977,343],[1060,303],[993,277],[893,320],[833,287],[1013,202]],[[1220,240],[1273,220],[1200,180],[1257,157],[1360,197],[1403,170],[1350,147]]],
   /* la cage : Cocotte + barreaux découpés dans l'image (pour qu'elle soit derrière) */
   cage:{6:{bar:'carte/barreaux6.png',bx:950,by:70,bw:192,bh:242,cx:1046,cb:298,ch:188},0:{bar:'carte/barreaux0.png',bx:1268,by:0,bw:74,bh:62,cx:1305,cb:57,ch:46}},
-  IW:2000,IH:1125
+  IW:2000,IH:1125,
+  /* première arrivée d'une équipe dans un monde : la bêtise de Cocotte, la phrase de la Mère Noël, sa pose */
+  scenes:[null,
+    ['🍎 Mes tartes !','Cocotte a picoré toutes mes tartes aux pommes, et elle file vers le canyon ! Courez !','colere'],
+    ['🍭 Le toboggan en sucre d\'orge','Elle glisse sur les sucres d\'orge géants comme sur un toboggan… Elle s\'amuse, en plus, cette petite peste !','boude'],
+    ['🌋 Des œufs durs brûlants !','Elle fait cuire ses œufs sur la lave et vous les lance ! Ne la laissez pas s\'approcher du volcan !','larmes'],
+    ['⛄ Cache-cache dans la neige','Elle s\'est cachée parmi les bonshommes de neige, avec une carotte sur le bec. Lequel est Cocotte ? Celui qui glousse, là !','malice'],
+    ['⛸️ Pirouettes sur le lac','Elle patine en faisant des pirouettes… Elle patine mieux que moi !','patine'],
+    ['🏰 Retour au château !','Elle est rentrée à la maison ! Coincez-la tout en haut, vite, avant qu\'elle ne ressorte !','surprise']]
 };
 (function(){var D=JM.det.map(jmLong);JM.lg=D;JM.tot=D.reduce(function(a,b){return a+b;},0);
   [0,1,2,3,4,5].forEach(function(k){var u=new Image();u.src=JM.img[k];});var c=new Image();c.src='carte/carte.webp';})();
@@ -57,9 +65,9 @@ function jmCouche(vue,cl){var e=jeuE(),N=e.cfg.cases,P=e.plateau,pos=jmPos(N,vue
     h+='<div class="jmc jt-'+t+(i%10===0?' dix':'')+'" id="jc'+(ov?'o':'')+i+'" style="left:'+p.x.toFixed(1)+'px;top:'+p.y.toFixed(1)+'px;'+(T.c?'--cb:'+T.c:'')+'" title="'+esc((i?'Case '+i+' · ':'')+T.l)+'">'
       +(montre&&num!==''?'<small>'+num+'</small>':'')+(t==='arr'?'<span>⭐</span>':T.i&&t!=='n'&&t!=='dep'?'<span>'+T.i+'</span>':'')+(T.k&&!cache&&!ov?'<em>'+T.k+'</em>':'')+(i===0&&!ov?'<b class="jmdep">Départ</b>':'')+'</div>';});
   /* la cage de Cocotte */
-  var g=ov?JM.cage[0]:vue===5?JM.cage[6]:null;
+  var g=null;/* (nouveau scénario : Cocotte n'est plus en cage, elle court sur la carte) */
   if(g){var libre=e.gagnant!=null&&!JEU.anim,pw=g.ch*463/820;
-    h+='<div class="jcage jmcage'+(libre?' libre':'')+'" style="left:0;top:0;width:0;height:0"><img class="jmcoc" src="cocote/'+(libre?'joie':'pleure')+'.webp" alt="" style="left:'+(g.cx-pw/2)+'px;top:'+(g.cb-g.ch)+'px;height:'+g.ch+'px"><img class="jmbar" src="'+g.bar+'" alt="" style="left:'+g.bx+'px;top:'+g.by+'px;width:'+g.bw+'px;height:'+g.bh+'px"></div>';}
+    h+='<div class="jcage jmcage'+(libre?' libre':'')+'" style="left:0;top:0;width:0;height:0"><img class="jmcgcoc" src="cocote/'+(libre?'joie':'pleure')+'.webp" alt="" style="left:'+(g.cx-pw/2)+'px;top:'+(g.cb-g.ch)+'px;height:'+g.ch+'px"><img class="jmbar" src="'+g.bar+'" alt="" style="left:'+g.bx+'px;top:'+g.by+'px;width:'+g.bw+'px;height:'+g.bh+'px"></div>';}
   return h+'</div>';}
 
 /* le plateau : JEU.vue = -1 (carte) ou 0..5 (un monde) */
@@ -73,6 +81,7 @@ function jeuBoardDessin(){
   e.equipes.forEach(function(q,i){var d=document.createElement('div');d.className='jpi';d.id='jpi'+i;d.style.setProperty('--c',q.coul);d.innerHTML='<div class="jpo"></div><div class="jpk"><span>'+q.emb+'</span></div>';cam.appendChild(d);});
   var pa=e.equipes.map(function(q){return JEU.anim&&q.posAff!=null?q.posAff:q.pos;});e.equipes.forEach(function(q,i){q.posAff=null;});
   e.equipes.forEach(function(q,i){jeuPionPlace(i,pa[i],true);});
+  jmPouleMaj();
   /* le maître du jeu peut toucher un monde pour le regarder de près */
   $('jmst').onclick=function(ev){if(JEU.anim)return;if(JEU.vue>=0){if(ev.target.id==='jmret'||!ev.target.closest('.jmc')){JEU.vueLibre=0;jeuVue(-1);}return;}
     var r=this.getBoundingClientRect(),k=jmCam(jmCadre(-1),T.W,T.H),x=(ev.clientX-r.left-k.tx)/k.sc,y=(ev.clientY-r.top-k.ty)/k.sc,best=-1,bd=1e9;
@@ -121,13 +130,20 @@ function jmBandeau(w){var b=$('jmban');if(!b)return;b.innerHTML=jmBanHtml(w);b.c
 async function jeuMarche(i,de,a){if(de===a)return;var pas=a>de?1:-1,n=Math.abs(a-de),dt=n>25?90:n>12?130:180;
   await jeuVue(jeuMondeDe(de));var el=$('jpi'+i);
   for(var p=de+pas;pas>0?p<=a:p>=a;p+=pas){var w=jeuMondeDe(p);
-    if(w!==JEU.vue){await jeuVue(w,w>JEU.vue?w:null);}
-    el=$('jpi'+i);if(el)el.style.setProperty('--dt',dt+'ms');jeuPionPlace(i,p);if(el){el.classList.remove('hop');void el.offsetWidth;el.classList.add('hop');}jSon('pas');await jAttendre(dt);}
+    if(w!==JEU.vue){var avant=w>JEU.vue;await jeuVue(w,avant?w:null);var E=jeuE();E.mondeVu=E.mondeVu||{};if(avant&&w>0&&!E.mondeVu[w]){E.mondeVu[w]=1;var M=JM.scenes[w];await jeuAnnonce('<div class="jovt">'+M[0]+'</div><div>'+M[1]+'</div>',Math.max(3200,M[1].length*62),M[1],'coc:'+M[2]);jOvFerme();}}
+    el=$('jpi'+i);if(el)el.style.setProperty('--dt',dt+'ms');jeuPionPlace(i,p);jmPouleMaj();if(el){el.classList.remove('hop');void el.offsetWidth;el.classList.add('hop');}jSon('pas');await jAttendre(dt);}
   el=$('jpi'+i);if(el)el.classList.remove('hop');}
 async function jeuGlisse(i,a){var e=jeuE(),q=e.equipes[i],de=q.posAff!=null?q.posAff:q.pos,w0=jeuMondeDe(de),w1=jeuMondeDe(a);
   await jeuVue(w0===w1?w0:-1);var el=$('jpi'+i);if(el){el.classList.remove('hop');el.classList.add('vole');}jeuPionPlace(i,a);await jAttendre(1100);el=$('jpi'+i);if(el)el.classList.remove('vole');
   if(w0!==w1){await jAttendre(250);await jeuVue(w1,w1);}}
-/* la délivrance se joue devant le château */
+/* on attrape Cocotte devant le château */
 (function(){var d0=jeuDelivrance;jeuDelivrance=async function(i){await jeuVue(5);return d0(i);};})();
 /* chaque nouvel affichage de la partie repart de la carte */
 (function(){var p0=jeuPartie;jeuPartie=function(){if(!JEU.anim){JEU.vue=-1;JEU.vueLibre=0;}return p0.apply(this,arguments);};})();
+/* la poule court toujours quelques cases devant l'équipe de tête */
+function jmPouleMaj(){var e=jeuE(),cam=document.querySelector('#jmst .jmcam.on')||document.querySelector('#jmst .jmcam');if(!cam||!JEU.g||!e||!e.equipes)return;var o=cam.querySelector('.jmpoule');
+  if(e.gagnant!=null){if(o)o.remove();return;}
+  var N=e.cfg.cases,mx=Math.max.apply(null,e.equipes.map(function(q){return q.posAff!=null?q.posAff:q.pos;})),k=Math.min(N,mx+3),p=JEU.g.pos[k];
+  if(!p){if(o)o.remove();return;}
+  if(!o){o=document.createElement('div');o.className='jmpoule';o.innerHTML=jeuPoule('fuite');cam.appendChild(o);}
+  var sz=JEU.g.vue<0?44:Math.min(120,JEU.g.s*1.6);o.style.width=o.style.height=sz+'px';o.style.left=(p.x-sz/2).toFixed(1)+'px';o.style.top=(p.y-sz*0.95).toFixed(1)+'px';}
