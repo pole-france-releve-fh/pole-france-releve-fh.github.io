@@ -9,7 +9,7 @@ var JEU_AV=['a01','a02','a03','a04','a05','a06','a07','a08','a09','a10','a11','a
 var JEU_EQ=[['Rennes de la Riposte','#c4122f','🦌'],['Lutins en Garde','#1f8a4c','🧝'],['Casse-Noisettes de la Parade','#7a1f2b','💂'],['Bonshommes de la Fente','#1f6fd1','⛄'],['Sapins de la Contre-Attaque','#0f766e','🎄'],['Étoiles du Coulé','#d99a00','⭐'],['Pingouins Patinando','#ea580c','🐧'],['Ours de la Prime','#475569','🐻‍❄️'],['Anges de l\'Octave','#0891b2','👼'],['Grelots du Battement','#a16207','🔔'],['Traîneaux de la Flèche','#9f1239','🛷'],['Sucres d\'Orge Corps-à-Corps','#db2777','🍭'],['Biscuits de la Botte Secrète','#92400e','🍪'],['Chaussettes de la Prise de Fer','#4d7c0f','🧦'],['Pères Noël du Coup Double','#7a3fc4','🎅']];
 
 /* pions 3D (pions/p01..p16.webp, même ordre que JEU_EQ, p16 = maîtres d'armes) */
-var JEU_PION={};JEU_EQ.forEach(function(x,i){JEU_PION[x[2]]='p'+(i<9?'0':'')+(i+1);});JEU_PION['🎓']='p16';
+var JEU_PION={};JEU_EQ.forEach(function(x,i){var k=(i<9?'0':'')+(i+1);JEU_PION[x[2]]=(k==='09'?'p':'m')+k;});JEU_PION['🎓']='m16';
 var JEU_PIONS=[['p01','Renne'],['p02','Lutin'],['p03','Casse-noisette'],['p04','Bonhomme de neige'],['p05','Sapin'],['p06','Étoile'],['p07','Pingouin'],['p08','Ours polaire'],['p09','Ange'],['p10','Grelot'],['p11','Traîneau'],['p12','Sucre d\'orge'],['p13','Biscuit'],['p14','Chaussette'],['p15','Père Noël'],['p16','Vieux maître'],
   ['m01','Renne'],['m02','Lutin'],['m03','Casse-noisette'],['m04','Bonhomme de neige'],['m05','Sapin'],['m06','Étoile'],['m07','Pingouin'],['m08','Ourse polaire'],['m10','Grelot'],['m11','Traîneau'],['m12','Sucre d\'orge'],['m13','Biscuit masqué'],['m14','Chaussette'],['m15','Père Noël'],['m16','Vieux maître']];
 /* figurines manga : une vidéo où elles tournent sur elles-mêmes (videos/tour-mXX.mp4) */
@@ -342,12 +342,13 @@ function jeuTirer(rg){
   /* maîtres répartis : premier chapeau = les maîtres d'armes */
   if(rep){var M=jeuMele(CO.map(function(n){return TOUS.filter(function(j){return j.nom===n;})[0];}));for(var i0=0;i0<M.length;i0+=T)ch.push(M.slice(i0,i0+T));}
   for(var i=0;i<J.length;i+=T)ch.push(J.slice(i,i+T));
-  var eqs=jeuMele(JEU_EQ).slice(0,T).map(function(x){return {nom:x[0],coul:x[1],emb:x[2],pion:JEU_PION[x[2]],m:[],pos:0,mods:[],joker:0};});e.tid=Date.now();JEU.choix=null;
+  var eqs=jeuMele(JEU_EQ).slice(0,T).map(function(x){return {nom:x[0],coul:x[1],emb:x[2],pion:JEU_PION[x[2]],m:[],pos:0,mods:[],joker:0};});
+  (function(){var M=JEU_PIONS.filter(function(p){return /^m(0\d|1[0-5])$/.test(p[0]);}).map(function(p){return p[0];}),pris={};eqs.forEach(function(q){if(/^m/.test(q.pion))pris[q.pion]=1;});eqs.forEach(function(q){if(!/^m/.test(q.pion)){var l=M.filter(function(p){return !pris[p];})[0];if(l){q.pion=l;pris[l]=1;}}});})();e.tid=Date.now();JEU.choix=null;
   var tirage=[];ch.forEach(function(pot,k){var ordre=jeuMele(eqs.map(function(_,i){return i;}));
     /* le dernier chapeau incomplet va d'abord aux équipes les moins nombreuses */
     ordre.sort(function(a,b){return eqs[a].m.length-eqs[b].m.length;});
     jeuMele(pot).forEach(function(j,i){eqs[ordre[i]].m.push(j.nom);tirage.push({ch:k,nom:j.nom,eq:ordre[i]});});});
-  if(CO.length&&!rep)eqs.push({nom:'Maîtres d\'armes',coul:'#b8860b',emb:'🎓',pion:'p16',m:CO.concat(REN),pos:0,mods:[],joker:0,fixe:1,renf:REN});
+  if(CO.length&&!rep)eqs.push({nom:'Maîtres d\'armes',coul:'#b8860b',emb:'🎓',pion:'m16',m:CO.concat(REN),pos:0,mods:[],joker:0,fixe:1,renf:REN});
   e.special=SP||'';
   e.joueurs=TOUS;e.arbs=AR;e.equipes=eqs;e.chapeaux=ch.map(function(p){return p.map(function(j){return j.nom;});});e.tirage=tirage;e.phase='equipes';e.anime=1;
   c.cases=jeuCasesPour(c,TOUS.length-AR.length);
@@ -800,7 +801,7 @@ function jeuChoixHtml(e,qi){var q=e.equipes[qi],C=JEU.choix&&JEU.choix.qi===qi&&
   return '<div class="jpan jchoix" style="--c:'+q.coul+'"><div class="jh2">'+(fait?'Votre équipe est baptisée ✓':'Baptisez votre équipe !')+'</div><div class="mut">Un seul membre de l\'équipe suffit. Vous pouvez changer d\'avis tant que les règles ne sont pas finies.</div>'
    +'<div class="jcxapr"><span id="jcxV">'+jeuPionGrand(C.pion)+'</span><b id="jcxN">'+esc(C.nom)+'</b></div>'
    +'<div class="jh3">Le nom</div><input id="jcxI" maxlength="32" value="'+esc(C.nom)+'" placeholder="Nom de l\'équipe"><div class="jcxprop">'+prop.map(function(n){return '<button data-nom="'+esc(n)+'"'+(n===C.nom?' class="on"':'')+'>'+esc(n)+'</button>';}).join('')+'</div>'
-   +'<div class="jh3">Le pion</div>'+[['p','Figurines'],['m','Figurines manga <small class="mut">(elles tournent sur elles-mêmes)</small>']].map(function(G){return '<div class="jh4">'+G[1]+'</div><div class="jcxpions">'+JEU_PIONS.filter(function(p){return p[0][0]===G[0];}).map(function(p){var pris=X.P[p[0]];return '<button data-p="'+p[0]+'"'+(pris?' disabled title="Pris par '+esc(pris)+'"':'')+(p[0]===C.pion?' class="on"':'')+'><img src="pions/'+p[0]+'.webp" alt="" loading="lazy"><small>'+esc(pris?'Pris':p[1])+'</small></button>';}).join('')+'</div>';}).join('')
+   +'<div class="jh3">Le pion</div>'+[['m','']].map(function(G){return (G[1]?'<div class="jh4">'+G[1]+'</div>':'')+'<div class="jcxpions">'+JEU_PIONS.filter(function(p){return p[0][0]===G[0];}).map(function(p){var pris=X.P[p[0]];return '<button data-p="'+p[0]+'"'+(pris?' disabled title="Pris par '+esc(pris)+'"':'')+(p[0]===C.pion?' class="on"':'')+'><img src="pions/'+p[0]+'.webp" alt="" loading="lazy"><small>'+esc(pris?'Pris':p[1])+'</small></button>';}).join('')+'</div>';}).join('')
    +'<button class="go" id="jcxOk">'+(fait?'Modifier':'Valider le nom et le pion')+'</button><div id="jcxM" class="msg"></div></div>';}
 /* le maître du jeu baptise une équipe sur l'ordinateur (même écran que sur les téléphones) */
 function jeuBaptiserMJ(qi){var e=jeuE(),q=e.equipes[qi];if(!q)return;JEU.choix=null;
@@ -872,7 +873,7 @@ async function jeuRecompFilm(e,moi,q){var M=$('jrcM'),B=$('jrcGo');function dit(
   try{var T=jeuRecompTxt(e,moi,q),W=720,H=1280,cv=document.createElement('canvas');cv.width=W;cv.height=H;var x=cv.getContext('2d');
     function vid(n){var v=document.createElement('video');v.src='videos/'+n+'.mp4';v.muted=true;v.playsInline=true;v.preload='auto';return v;}
     function img(src){var i=new Image();i.src=src;return i;}
-    var VM=vid('mn-message');VM.muted=false;var V=[vid('mn-bisou')],pion=img('pions/'+(jeuPionDe(q)||'p16')+'.webp'),avn=jeuJ(moi).av,av=/^a\d\d$/.test(avn||'')?img('avatars/'+avn+'.webp'):null;
+    var VM=vid('mn-message');VM.muted=false;var V=[vid('mn-bisou')],pion=img('pions/'+(jeuPionDe(q)||'m16')+'.webp'),avn=jeuJ(moi).av,av=/^a\d\d$/.test(avn||'')?img('avatars/'+avn+'.webp'):null;
     await Promise.all(V.concat([VM]).map(function(v){return jeuCharge(v,'canplaythrough');}).concat([pion].concat(av?[av]:[]).map(function(i){return i.complete?0:jeuCharge(i,'load');})));
     var stream=cv.captureStream(30),AC=null,au=null;
     try{AC=new (window.AudioContext||window.webkitAudioContext)();au=new Audio('musique/victoire.mp3');var so=AC.createMediaElementSource(au),de=AC.createMediaStreamDestination();so.connect(de);try{var sv=AC.createMediaElementSource(VM);sv.connect(de);sv.connect(AC.destination);}catch(x7){VM.muted=true;}de.stream.getAudioTracks().forEach(function(t){stream.addTrack(t);});}catch(x2){au=null;VM.muted=true;}
