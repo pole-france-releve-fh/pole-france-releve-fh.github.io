@@ -749,10 +749,8 @@ function jeuPodium(){var e=jeuE(),L=e.equipes.map(function(q,i){return {q:q,i:i}
 /* ---------- téléphones des tireurs ---------- */
 function jeuTel(){
   var s=JEU.s,e=s.etat,moi=s.moi,ins=(s.inscrits||[]).filter(function(j){return j.nom===moi;})[0],ph=e?e.phase:'inscription',h='';
-  var clos=Date.now()>=new Date(2026,11,14,12,0).getTime();
-  if(!ins&&ph==='inscription'&&clos&&!JEU.chAv){$('jcorps').innerHTML=h+'<div class="jpan jc1"><div class="jh2">Les inscriptions sont closes</div><div class="mut">Elles se terminaient lundi à midi. Si vous souhaitez quand même participer, prévenez Guy.</div></div>';return;}
   if(!ins&&ph==='inscription'||JEU.chAv){var cur=ins||{av:'',surnom:''},av=JEU.avSel||cur.av;
-    h+='<div class="jpan"><div class="jh2">'+(ins?'Mon inscription':'Inscrivez-vous !')+'</div><div class="mut">Lundi 14 décembre, 16h30 : grand jeu par équipes, avec des matchs en 5 touches, maîtres d\'armes compris. <b>Inscriptions jusqu\'à midi.</b></div><div class="jmoi">Vous : <b>'+esc(jeuLong(moi))+'</b></div><div class="mut">Choisissez votre avatar :</div><div class="javs">'+JEU_AV.map(function(a){return '<button class="'+(a===av?'on':'')+'" data-a="'+a+'">'+jeuAvImg(a)+'</button>';}).join('')+'</div>'
+    h+='<div class="jpan"><div class="jh2">'+(ins?'Mon inscription':'Inscrivez-vous !')+'</div><div class="mut">Lundi 14 décembre, 16h30 : grand jeu par équipes, avec des matchs en 5 touches, maîtres d\'armes compris. <b>Inscriptions jusqu\'à 16h.</b></div><div class="jmoi">Vous : <b>'+esc(jeuLong(moi))+'</b></div><div class="mut">Choisissez votre avatar :</div><div class="javs">'+JEU_AV.map(function(a){return '<button class="'+(a===av?'on':'')+'" data-a="'+a+'">'+jeuAvImg(a)+'</button>';}).join('')+'</div>'
       +'<span class="lab">Surnom (facultatif)</span><input id="jSur" maxlength="14" value="'+esc(cur.surnom||'')+'" placeholder="Aucun"><div class="mut jnomj">Dans le jeu (équipes, matchs, arbitres), vous apparaîtrez sous le nom : <b id="jNomJ"></b></div><button class="go" id="jIns">'+(ins?'Enregistrer':'Je m\'inscris')+'</button><div class="msg" id="jInsM"></div></div>';
     $('jcorps').innerHTML=h;
     var majN=function(){var v=$('jSur').value.trim(),sv=ins?ins.surnom:null;if(ins)ins.surnom='';var c=v||jeuCourt(moi);if(ins)ins.surnom=sv;$('jNomJ').textContent=c;};$('jSur').oninput=majN;majN();
