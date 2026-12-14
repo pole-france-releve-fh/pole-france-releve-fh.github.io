@@ -62,7 +62,7 @@ var JEU_PISTE=[
 
 function jeuE(){return JEU.s&&JEU.s.etat;}
 /* vidéo d'introduction, en plein écran, avant de commencer */
-function jeuVideoIntro(){var o=document.createElement('div');o.id='jvintro';o.innerHTML='<video src="videos/intro.mp4?v=1" autoplay playsinline controls></video><button title="Fermer">✕</button>';document.body.appendChild(o);
+function jeuVideoIntro(){var o=document.createElement('div');o.id='jvintro';o.innerHTML='<video src="videos/intro.mp4?v=2" autoplay playsinline controls></video><button title="Fermer">✕</button>';document.body.appendChild(o);
   var v=o.querySelector('video'),fin=function(){try{v.pause();}catch(e){}o.remove();document.removeEventListener('keydown',k);JEU.musFixe=null;jeuMusAuto();};function k(e){if(e.key==='Escape')fin();}
   JEU.musFixe='-';jeuMusAuto();v.onended=fin;o.querySelector('button').onclick=fin;document.addEventListener('keydown',k);try{o.requestFullscreen&&!document.fullscreenElement&&o.requestFullscreen();}catch(e){}}
 function jeuMJ(){return !!(JEU.s&&(JEU.s.mj!=null?JEU.s.mj:JEU.s.staff))&&!JEU.joueur;}
