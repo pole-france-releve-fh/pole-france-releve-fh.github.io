@@ -484,9 +484,9 @@ async function jeuIntro(){
     o.classList.add('fou');sfx('COT COT !');jSon('carte');await jAttendre(900);
     await bulle('jcbf','Cot cot codêêêt ! (Attrapez-moi si vous pouvez !)','coc');if(stop)return;
     o.classList.add('fuite');jSon('cot-fuite');sfx('ZOOOUM !');await jAttendre(1400);if(stop)return;
-    jeuIntroPose('colere');await bulle('jcbc','Elle est partie avec l\'œuf d\'or de Noël ! Sans la carte bleue, pas de restaurant ce soir !','coc');if(stop)return;
-    await bulle('jcbc','Équipes, traversez les six mondes et rattrapez-la avant le château. Méfiez-vous : c\'est la poule la plus farceuse du royaume !','coc');if(stop)return;
-    o.classList.add('titre');jSon('fanfare');jDire('Attrapez Cocotte ! Rattrapez-la avant le château, et sauvez le restaurant !');
+    jeuIntroPose('boude');await bulle('jcbc','Elle est partie avec l\'œuf d\'or de Noël ! Sans la carte bleue, pas de restaurant ce soir !','coc');if(stop)return;
+    jeuIntroPose('malice');await bulle('jcbc','Équipes, traversez les six mondes et rattrapez-la avant le château. Méfiez-vous : c\'est la poule la plus farceuse du royaume !','coc');if(stop)return;
+    o.classList.add('titre');jeuIntroPose('patine');jSon('fanfare');jDire('Attrapez Cocotte ! Rattrapez-la avant le château, et sauvez le restaurant !');
   })();
   return attendu;}
 function jeuIntroFou(n){var c=document.querySelector('.jci-fou');if(c)c.innerHTML=jeuPoule(n,'pop');}
