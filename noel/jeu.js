@@ -61,6 +61,10 @@ var JEU_PISTE=[
   {t:'Au prochain tour, un de vos tireurs (au choix de l\'équipe) tire main faible.',c:'Un tireur main faible'}];
 
 function jeuE(){return JEU.s&&JEU.s.etat;}
+/* vidéo d'introduction, en plein écran, avant de commencer */
+function jeuVideoIntro(){var o=document.createElement('div');o.id='jvintro';o.innerHTML='<video src="videos/intro.mp4?v=1" autoplay playsinline controls></video><button title="Fermer">✕</button>';document.body.appendChild(o);
+  var v=o.querySelector('video'),fin=function(){try{v.pause();}catch(e){}o.remove();document.removeEventListener('keydown',k);JEU.musFixe=null;jeuMusAuto();};function k(e){if(e.key==='Escape')fin();}
+  JEU.musFixe='-';jeuMusAuto();v.onended=fin;o.querySelector('button').onclick=fin;document.addEventListener('keydown',k);try{o.requestFullscreen&&!document.fullscreenElement&&o.requestFullscreen();}catch(e){}}
 function jeuMJ(){return !!(JEU.s&&(JEU.s.mj!=null?JEU.s.mj:JEU.s.staff))&&!JEU.joueur;}
 /* avatars déjà pris par d'autres (un avatar par personne) */
 function jeuAvPris(sauf){var P={};((JEU.s&&JEU.s.inscrits)||[]).forEach(function(j){if(j.nom!==sauf&&j.av)P[j.av]=j.nom;});return P;}
@@ -148,7 +152,7 @@ function vNoel(){
   var h='<div class="jeu'+(JEU.ecran?' big':'')+'">';
   var secret=!jeuMJ()&&ph==='inscription';try{document.title=secret?'Mission de Noël · Pôle France Relève':'Attrapez Cocotte ! · Jeu de Noël du Pôle France Relève';}catch(x){}
   h+='<div class="jtop"><div class="jtit">'+(secret?'Mission de Noël <span>Pôle France Relève · lundi 14 décembre, 16h30</span>':'Attrapez Cocotte ! <span>Le jeu de l\'oie de Noël du Pôle France Relève</span>')+'</div>';
-  if(jeuMJ())h+='<div class="jbt"><button class="btn sm" id="jSon" title="Son">'+(JEU.son?'🔊':'🔇')+'</button><button class="btn sm'+(JEU.mus&&JEU.son?'':' off')+'" id="jMus" title="Musique">🎵</button><button class="btn sm'+(JEU.clic?' on':'')+'" id="jClic" title="Les animations attendent un clic pour continuer">'+(JEU.clic?'👆 Au clic':'⏩ Auto')+'</button><button class="btn sm" id="jEcr">'+(JEU.ecran?'Quitter le grand écran':'⛶ Grand écran')+'</button>'+(ph!=='inscription'?'<button class="btn sm" id="jMenu">⋯</button>':'')+'</div>';
+  if(jeuMJ())h+='<div class="jbt"><button class="btn sm" id="jSon" title="Son">'+(JEU.son?'🔊':'🔇')+'</button><button class="btn sm'+(JEU.mus&&JEU.son?'':' off')+'" id="jMus" title="Musique">🎵</button><button class="btn sm'+(JEU.clic?' on':'')+'" id="jClic" title="Les animations attendent un clic pour continuer">'+(JEU.clic?'👆 Au clic':'⏩ Auto')+'</button><button class="btn sm" id="jEcr">'+(JEU.ecran?'Quitter le grand écran':'⛶ Grand écran')+'</button>'+(ph==='inscription'||ph==='equipes'?'<button class="btn sm" id="jIntroV" title="Vidéo d\'introduction">🎬 Intro</button>':'')+(ph!=='inscription'?'<button class="btn sm" id="jMenu">⋯</button>':'')+'</div>';
   h+='</div><div id="jcorps"></div></div><div id="jov" class="jov hide"></div>';
   $('app').innerHTML=h;
   if($('jSon'))$('jSon').onclick=function(){JEU.son=!JEU.son;vNoel();};
@@ -156,6 +160,7 @@ function vNoel(){
   if($('jMus'))$('jMus').onclick=function(){if(!JEU.son){JEU.son=true;JEU.mus=true;}else JEU.mus=!JEU.mus;try{localStorage.setItem('noel_mus',JEU.mus?'1':'0');}catch(x){}vNoel();};
   if($('jEcr'))$('jEcr').onclick=function(){JEU.ecran=!JEU.ecran;try{if(JEU.ecran&&document.documentElement.requestFullscreen)document.documentElement.requestFullscreen();else if(!JEU.ecran&&document.fullscreenElement)document.exitFullscreen();}catch(x){}vNoel();};
   if($('jMenu'))$('jMenu').onclick=jeuMenuMJ;
+  if($('jIntroV'))$('jIntroV').onclick=jeuVideoIntro;
   if(!jeuMJ())return jeuTel();
   if(ph==='inscription')jeuInscriptionMJ();
   else if(ph==='equipes')jeuEquipesMJ();
