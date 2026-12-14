@@ -12,7 +12,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="PFR Fleuret">
-<script>window.APP_V='pfr-v79';</script>
+<script>window.APP_V='pfr-v80';</script>
 
 <base target="_top">
 <meta charset="utf-8">
@@ -1157,7 +1157,7 @@ function render(){
   window.scrollTo(0,0);
 }
 /* jeu de Noël (14/12) : appli à part, même compte ; lien affiché jusqu'au 15/12, à Guy seulement (surprise) */
-function noelBandeau(){if(!(D&&D.user&&D.user.admin)||today()>'2026-12-15'||['jour','moi','semaine'].indexOf(VIEW)<0||!$('app')||$('noelB'))return;var u=(window.PFR_TEST?'../noel/?test=1':'noel/');$('app').insertAdjacentHTML('afterbegin','<a id="noelB" class="noelb" href="'+u+'"><span>🎄</span><div><b>Jeu de Noël</b><small>Lundi 14 décembre, 16h30 · visible par vous seul</small></div><i>›</i></a>');}
+function noelBandeau(){if(!(D&&D.user&&(D.user.admin||['Staff','Tireur','Coach'].indexOf(D.user.role)>=0))||today()>'2026-12-14'||['jour','moi','semaine'].indexOf(VIEW)<0||!$('app')||$('noelB'))return;var u=(window.PFR_TEST?'../noel/?test=1':'noel/');$('app').insertAdjacentHTML('afterbegin','<a id="noelB" class="noelb" href="'+u+'"><span>🎄</span><div><b>'+(D.user.admin?'Jeu de Noël':'Mission de Noël')+'</b><small>'+(new Date().getHours()<12?'Inscrivez-vous avant midi · ':'')+'Lundi 14 décembre, 16h30</small></div><i>›</i></a>');}
 
 /* ---------------- DISPONIBILITÉS + PLANIFICATION DES LEÇONS ---------------- */
 var JD=['Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi'],T0=7*60,T1=21*60;
