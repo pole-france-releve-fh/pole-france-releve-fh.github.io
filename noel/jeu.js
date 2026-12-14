@@ -76,7 +76,10 @@ function jeuTitre(x){return String(x).toLowerCase().replace(/(^|[\s\-'])([a-zà-
 function jeuLong(nom){var c=jeuCoachDe(nom);if(c)return c.l;var p=jeuNP(nom);return (p.prenom?p.prenom+' ':'')+p.nom||String(nom);}
 /* nom court sur les pistes et le plateau : « Thibaut G. », complet si deux personnes ont le même (« Maxime Despois » / « Maxime Dubreuil ») */
 function jeuCourtBrut(nom){var c=jeuCoachDe(nom);if(c)return c.l.split(' ')[0];var p=jeuNP(nom);if(!p.prenom)return jeuTitre(p.nom);return p.prenom+(p.nom?' '+p.nom.charAt(0)+'.':'');}
-function jeuCourt(nom){var j=jeuJ(nom);if(j.surnom)return j.surnom;var b=jeuCourtBrut(nom),T=(JEU.s&&JEU.s.inscrits)||[];if(T.some(function(x){return x.nom!==nom&&!x.surnom&&jeuCourtBrut(x.nom)===b;})){var p=jeuNP(nom);return p.prenom+' '+jeuTitre(p.nom);}return b;}
+function jeuNomU(n){return String(jeuNP(n).nom||'').toUpperCase().replace(/[^A-ZÀ-Ÿ]/g,'');}
+function jeuCourt(nom){var j=jeuJ(nom);if(j.surnom)return j.surnom;if(jeuCoachDe(nom))return jeuCourtBrut(nom);var p=jeuNP(nom);if(!p.prenom)return jeuTitre(p.nom);
+  var U=jeuNomU(nom),P=p.prenom.toLowerCase(),T=((JEU.s&&JEU.s.inscrits)||[]).filter(function(x){return x.nom!==nom&&!x.surnom&&!jeuCoachDe(x.nom)&&jeuNP(x.nom).prenom.toLowerCase()===P;}).map(function(x){return jeuNomU(x.nom);});
+  var k=1;while(k<U.length&&T.some(function(o){return o.slice(0,k)===U.slice(0,k);}))k++;return p.prenom+(U?' '+U.slice(0,k):'');}
 function jeuEqDe(nom){var e=jeuE();if(!e||!e.equipes)return -1;for(var i=0;i<e.equipes.length;i++)if(e.equipes[i].m.indexOf(nom)>=0)return i;return -1;}
 function jeuAvH(nom,cl,coul){var j=jeuJ(nom),i=jeuEqDe(nom),c=coul||(i>=0?jeuE().equipes[i].coul:'#94a3b8');return '<span class="jav '+(cl||'')+'" style="--c:'+c+'">'+jeuAvImg(j.av)+'</span>';}
 function jeuAvImg(a){return /^a\d\d$/.test(a||'')?'<img src="avatars/'+a+'.webp" alt="" loading="lazy">':esc(a||'🤺');}
@@ -140,7 +143,8 @@ function vNoel(){
   setTimeout(jeuMusAuto,0);
   document.body.classList.toggle('jecran',JEU.ecran);
   var h='<div class="jeu'+(JEU.ecran?' big':'')+'">';
-  h+='<div class="jtop"><div class="jtit">Attrapez Cocotte ! <span>Le jeu de l\'oie de Noël du Pôle France Relève</span></div>';
+  var secret=JEU.joueur&&ph==='inscription';try{document.title=secret?'Mission de Noël · Pôle France Relève':'Attrapez Cocotte ! · Jeu de Noël du Pôle France Relève';}catch(x){}
+  h+='<div class="jtop"><div class="jtit">'+(secret?'Mission de Noël <span>Pôle France Relève · lundi 14 décembre, 16h30</span>':'Attrapez Cocotte ! <span>Le jeu de l\'oie de Noël du Pôle France Relève</span>')+'</div>';
   if(jeuMJ())h+='<div class="jbt"><button class="btn sm" id="jSon" title="Son">'+(JEU.son?'🔊':'🔇')+'</button><button class="btn sm'+(JEU.mus&&JEU.son?'':' off')+'" id="jMus" title="Musique">🎵</button><button class="btn sm'+(JEU.clic?' on':'')+'" id="jClic" title="Les animations attendent un clic pour continuer">'+(JEU.clic?'👆 Au clic':'⏩ Auto')+'</button><button class="btn sm" id="jEcr">'+(JEU.ecran?'Quitter le grand écran':'⛶ Grand écran')+'</button>'+(ph!=='inscription'?'<button class="btn sm" id="jMenu">⋯</button>':'')+'</div>';
   h+='</div><div id="jcorps"></div></div><div id="jov" class="jov hide"></div>';
   $('app').innerHTML=h;
@@ -243,7 +247,7 @@ function jeuInscriptionMJ(){
   var s=JEU.s,e=s.etat||(s.etat={phase:'inscription'}),I=s.inscrits||[];e.cfg=e.cfg||jeuCfgDefaut(I.length);var c=e.cfg;
   var AR=jeuArbs(),NT=I.length-AR.length;
   var h='<div class="jpan"><div class="jh2">Inscriptions <span class="jcnt">'+NT+'</span>'+(AR.length?' <span class="jcnt jcarb">+ '+AR.length+' 🟨</span>':'')+'</div><div class="mut">Inscrivez les participants avec « + Inscrire quelqu\'un » (un avatar leur est donné au hasard).</div><div class="jins">'
-    +I.map(function(j){var ab=AR.indexOf(j.nom)>=0;return '<div class="jin'+(ab?' jinarb':'')+'">'+jeuAvH(j.nom,'',ab?'#a16207':'#1f3f94')+'<div><b>'+esc(jeuLong(j.nom))+'</b><small>'+(ab?'🟨 arbitre seulement':esc(j.surnom||''))+'</small></div><button class="jab'+(ab?' on':'')+'" data-ab="'+esc(j.nom)+'" title="'+(ab?'Remettre comme tireur':'Arbitre seulement (ne tire pas, n\'est dans aucune équipe)')+'">🟨</button><button class="jx" data-x="'+esc(j.nom)+'" title="Retirer">×</button></div>';}).join('')+'</div>'
+    +I.map(function(j){var ab=AR.indexOf(j.nom)>=0;return '<div class="jin'+(ab?' jinarb':'')+'">'+jeuAvH(j.nom,'',ab?'#a16207':'#1f3f94')+'<div><b>'+esc(jeuLong(j.nom))+'</b><small>'+(ab?'🟨 arbitre seulement':(j.surnom?'« '+esc(j.surnom)+' » <button class="jsx" data-sx="'+esc(j.nom)+'" title="Effacer ce surnom">effacer</button>':esc(jeuCourt(j.nom))))+'</small></div><button class="jab'+(ab?' on':'')+'" data-ab="'+esc(j.nom)+'" title="'+(ab?'Remettre comme tireur':'Arbitre seulement (ne tire pas, n\'est dans aucune équipe)')+'">🟨</button><button class="jx" data-x="'+esc(j.nom)+'" title="Retirer">×</button></div>';}).join('')+'</div>'
     +'<div class="mut sm" style="margin-top:6px">🟨 sur une personne : arbitre seulement. Elle ne tire pas, n\'est dans aucune équipe et arbitre à chaque tour.</div>'
     +'<button class="btn sm" id="jAdd">+ Inscrire quelqu\'un</button></div>';
   h+='<div class="jpan"><div class="jh2">Réglages</div><div class="jcfg">'
@@ -278,6 +282,7 @@ function jeuInscriptionMJ(){
   ['cDe','cFi','cPd'].forEach(function(id){$(id).onchange=function(){if(jeuMin($('cDe').value)!=null)c.debut=$('cDe').value.trim();if(jeuMin($('cFi').value)!=null)c.fin=$('cFi').value.trim();c.pistesDispo=Math.max(1,+$('cPd').value||10);jeuSauver();jeuInscriptionMJ();};});
   function cfgLire(){c.auto=false;c.nbEq=+$('cEq').value;c.tours=Math.max(1,+$('cTo').value||12);c.pistes=Math.max(1,+$('cPi').value||10);c.minutes=Math.max(1,+$('cMi').value||10);jeuSauver();jeuInscriptionMJ();}
   ['cEq','cTo','cPi','cMi'].forEach(function(id){$(id).onchange=cfgLire;});
+  [].forEach.call(document.querySelectorAll('[data-sx]'),function(b){b.onclick=function(){var n=b.dataset.sx,j=s.inscrits.filter(function(x){return x.nom===n;})[0];if(!j||!confirm('Effacer le surnom « '+j.surnom+' » ?'))return;runReseau('jeuInscrire',[KEY,j.av,'',n]).then(function(){j.surnom='';jeuInscriptionMJ();}).catch(function(e){alert(e.message);});};});
   [].forEach.call(document.querySelectorAll('[data-x]'),function(b){b.onclick=function(){if(!confirm('Retirer '+b.dataset.x+' du jeu ?'))return;runReseau('jeuInscrire',[KEY,null,'',b.dataset.x]).then(function(){s.inscrits=s.inscrits.filter(function(j){return j.nom!==b.dataset.x;});jeuInscriptionMJ();});};});
   [].forEach.call(document.querySelectorAll('[data-ab]'),function(b){b.onclick=function(){var n=b.dataset.ab,A=c.arbs||(c.arbs=[]),k=A.indexOf(n);if(k>=0)A.splice(k,1);else A.push(n);jeuSauver();jeuInscriptionMJ();};});
   $('jAdd').onclick=jeuAjoutMJ;
@@ -743,16 +748,19 @@ function jeuPodium(){var e=jeuE(),L=e.equipes.map(function(q,i){return {q:q,i:i}
 /* ---------- téléphones des tireurs ---------- */
 function jeuTel(){
   var s=JEU.s,e=s.etat,moi=s.moi,ins=(s.inscrits||[]).filter(function(j){return j.nom===moi;})[0],ph=e?e.phase:'inscription',h='';
+  var clos=Date.now()>=new Date(2026,11,14,12,0).getTime();
+  if(!ins&&ph==='inscription'&&clos&&!JEU.chAv){$('jcorps').innerHTML=h+'<div class="jpan jc1"><div class="jh2">Les inscriptions sont closes</div><div class="mut">Elles se terminaient lundi à midi. Si vous souhaitez quand même participer, prévenez Guy.</div></div>';return;}
   if(!ins&&ph==='inscription'||JEU.chAv){var cur=ins||{av:'',surnom:''},av=JEU.avSel||cur.av;
-    h+='<div class="jpan"><div class="jh2">'+(ins?'Mon avatar':'Inscrivez-vous !')+'</div><div class="mut">Lundi 14 décembre, 16h30 : grand jeu de l\'oie de Noël, par équipes, avec des matchs en 5 touches. Choisissez votre avatar :</div><div class="javs">'+JEU_AV.map(function(a){return '<button class="'+(a===av?'on':'')+'" data-a="'+a+'">'+jeuAvImg(a)+'</button>';}).join('')+'</div>'
-      +'<span class="lab">Votre surnom pour le jeu (facultatif)</span><input id="jSur" maxlength="20" value="'+esc(cur.surnom||'')+'" placeholder="'+esc(jeuCourt(moi))+'"><button class="go" id="jIns">'+(ins?'Enregistrer':'Je m\'inscris')+'</button><div class="msg" id="jInsM"></div></div>';
+    h+='<div class="jpan"><div class="jh2">'+(ins?'Mon inscription':'Inscrivez-vous !')+'</div><div class="mut">Lundi 14 décembre, 16h30 : grand jeu par équipes, avec des matchs en 5 touches, maîtres d\'armes compris. <b>Inscriptions jusqu\'à midi.</b></div><div class="jmoi">Vous : <b>'+esc(jeuLong(moi))+'</b></div><div class="mut">Choisissez votre avatar :</div><div class="javs">'+JEU_AV.map(function(a){return '<button class="'+(a===av?'on':'')+'" data-a="'+a+'">'+jeuAvImg(a)+'</button>';}).join('')+'</div>'
+      +'<span class="lab">Surnom (facultatif)</span><input id="jSur" maxlength="14" value="'+esc(cur.surnom||'')+'" placeholder="Aucun"><div class="mut jnomj">Dans le jeu (équipes, matchs, arbitres), vous apparaîtrez sous le nom : <b id="jNomJ"></b></div><button class="go" id="jIns">'+(ins?'Enregistrer':'Je m\'inscris')+'</button><div class="msg" id="jInsM"></div></div>';
     $('jcorps').innerHTML=h;
+    var majN=function(){var v=$('jSur').value.trim(),sv=ins?ins.surnom:null;if(ins)ins.surnom='';var c=v||jeuCourt(moi);if(ins)ins.surnom=sv;$('jNomJ').textContent=c;};$('jSur').oninput=majN;majN();
     [].forEach.call(document.querySelectorAll('.javs button'),function(b){b.onclick=function(){JEU.avSel=b.dataset.a;[].forEach.call(document.querySelectorAll('.javs button'),function(x){x.classList.toggle('on',x===b);});};});
     $('jIns').onclick=function(){var a=JEU.avSel||cur.av;if(!a){$('jInsM').className='msg err';$('jInsM').textContent='Choisissez un avatar.';return;}var b=this;b.disabled=true;
       runReseau('jeuInscrire',[KEY,a,$('jSur').value.trim()]).then(function(){JEU.chAv=false;JEU.avSel=null;s.inscrits=(s.inscrits||[]).filter(function(j){return j.nom!==moi;}).concat([{nom:moi,av:a,surnom:$('jSur').value.trim()}]);jSon('cloche');vNoel();}).catch(function(x){b.disabled=false;$('jInsM').className='msg err';$('jInsM').textContent=x.message;});};
     return;}
-  if(ph==='inscription'){h+='<div class="jpan jc1">'+jeuAvH(moi,'xl','#1f3f94')+'<div class="jh2">Vous êtes inscrit !</div><div class="mut">'+esc(ins.surnom||jeuCourt(moi))+' · rendez-vous lundi 14 décembre à 16h30. Les équipes seront tirées au sort par chapeaux (classement national senior).</div><button class="btn sm" id="jChg">Changer d\'avatar</button></div>'
-     +'<div class="jpan"><div class="jh2">Déjà inscrits <span class="jcnt">'+s.inscrits.length+'</span></div><div class="jins">'+s.inscrits.map(function(j){return '<div class="jin">'+jeuAvH(j.nom,'','#1f3f94')+'<div><b>'+esc(j.surnom||jeuCourt(j.nom))+'</b></div></div>';}).join('')+'</div></div>';
+  if(ph==='inscription'){h+='<div class="jpan jc1">'+jeuAvH(moi,'xl','#1f3f94')+'<div class="jh2">Vous êtes inscrit !</div><div class="mut">Dans le jeu : <b>'+esc(jeuCourt(moi))+'</b> · rendez-vous lundi 14 décembre à 16h30, en tenue, avec masque et fleuret. Les équipes seront tirées au sort sur place.</div><button class="btn sm" id="jChg">Modifier mon avatar ou mon surnom</button></div>'
+     +'<div class="jpan"><div class="jh2">Déjà inscrits <span class="jcnt">'+s.inscrits.length+'</span></div><div class="jins">'+s.inscrits.map(function(j){return '<div class="jin">'+jeuAvH(j.nom,'','#1f3f94')+'<div><b>'+esc(jeuCourt(j.nom))+'</b></div></div>';}).join('')+'</div></div>';
     $('jcorps').innerHTML=h;$('jChg').onclick=function(){JEU.chAv=true;vNoel();};return;}
   jeuChoixApplique(e,s);var qi=jeuEqDe(moi),q=qi>=0?e.equipes[qi]:null;
   if(q)h+='<div class="jpan jmyeq" style="--c:'+q.coul+'"><div class="jeqh"><span class="jemb">'+jeuEmb(q)+'</span><b>'+esc(q.nom)+'</b>'+(e.plateau?'<span class="jcase">case '+q.pos+' / '+e.cfg.cases+'</span>':'')+'</div><div class="jmbs">'+q.m.map(function(n){return '<span>'+jeuAvH(n,'sm')+' '+esc(jeuCourt(n))+'</span>';}).join('')+'</div></div>';
