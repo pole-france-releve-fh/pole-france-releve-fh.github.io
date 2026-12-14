@@ -1,0 +1,22 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Il est dans la salle</title><meta name="robots" content="noindex">
+<style>
+@font-face{font-family:Dela;src:url(../dela.woff2)}
+html,body{margin:0;min-height:100%;background:radial-gradient(circle at 50% 20%,#22336e,#0d1533 70%);color:#fff;font:17px/1.5 system-ui,-apple-system,sans-serif}
+main{max-width:720px;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) 18px 40px;text-align:center}
+h1{font-family:Dela,sans-serif;font-weight:400;font-size:34px;margin:6px 0 14px}
+.v{position:relative;border-radius:18px;overflow:hidden;box-shadow:0 18px 50px #0008;background:#000}
+video{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
+.son{position:absolute;inset:auto 12px 12px auto;background:#fff;color:#0d1533;border:0;border-radius:30px;padding:9px 16px;font-weight:700;font-size:15px}
+p{margin:16px 0 0;color:#dfe6ff}
+b{color:#ffd34d}
+.wa{margin-top:18px;background:#ffffff14;border:1px solid #ffffff30;border-radius:14px;padding:12px 14px}
+a.ret{display:inline-block;margin-top:22px;color:#cfd8ff}
+</style></head><body><main>
+<h1>🌑 Il est dans la salle</h1>
+<div class="v"><video id="v" src="ombre.mp4" autoplay muted playsinline loop></video><button class="son" id="s">🔊 Activer le son</button></div>
+<p>Une ombre a traversé la salle d'armes… avec la carte bleue du pôle. <b>Rendez-vous dans la salle, tout de suite.</b></p>
+<a class="ret" href="../../">‹ Retour à l'appli</a>
+</main><script>
+var v=document.getElementById('v'),s=document.getElementById('s');
+s.onclick=function(){v.muted=!v.muted;if(!v.muted){v.currentTime=0;v.play();}s.textContent=v.muted?'🔊 Activer le son':'🔇 Couper le son';};
+</script></body></html>
