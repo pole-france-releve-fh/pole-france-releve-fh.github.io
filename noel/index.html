@@ -631,9 +631,9 @@ function opts(list,ph,sel){return (ph!=null?'<option value="">'+ph+'</option>':'
 function runReseau(fn,a){return fetch(API_URL,{method:'POST',body:JSON.stringify({action:'api',fn:fn,args:a})}).then(function(r){if(!r.ok)throw new Error('Serveur injoignable ('+r.status+')');return r.json();}).then(function(j){if(j&&j.erreur)throw new Error(j.erreur);return j?j.ok:null;});}
 function run(fn){return runReseau(fn,[].slice.call(arguments,1));}
 </script>
-<script src="jeu.js"></script>
+<script src="jeu.js?v=5"></script>
 <script src="plateau.js"></script>
-<script>if(REJ)window.RJ_RUN=runReseau;if(CATA||REJ)document.write('<script src="catalogue.js"><\/script>');if(REJ)document.write('<script src="rejeu.js"><\/script>');</script>
+<script>if(REJ)window.RJ_RUN=runReseau;if(CATA||REJ)document.write('<script src="catalogue.js?v=5"><\/script>');if(REJ)document.write('<script src="rejeu.js?v=5"><\/script>');</script>
 <script>
 (function(){
   if(TEST)document.title='TEST · '+document.title;

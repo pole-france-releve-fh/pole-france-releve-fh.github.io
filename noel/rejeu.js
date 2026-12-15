@@ -56,11 +56,17 @@ function rjTitre(h,i){var R=RJ.P.etat,q=R.equipes[i],r=h.res[i],N=R.cfg.cases,ev
   if(r.de===0)t.unshift('pas de dé');if(r.de>6)t.unshift('dé double ('+r.de+')');
   if(r.b>=N)t.push('Cocotte attrapée !');
   return q.nom+' : '+(t.join(' · ')||('+'+(r.b-r.a)+' cases'));}
-var RJ_SAISIE=[1,2,4];
+var RJ_SAISIE=[1];
+var RJ_SC1=[[5,4],[2,5],[0,5],[5,1],[5,2],[2,5],[5,2],[5,4],[4,5]];
 /* matchs d'un tour : retrouvés dans l'ordre des rencontres (9 par tour, rangés par piste) */
 function rjMatchs(n){var R=RJ.P.etat;if(n===R.tour.n)return R.tour.matchs;var noms=R.joueurs.map(function(j){return j.nom;}),V=Object.keys(R.vus||{}).slice((n-1)*9,n*9);
   function eq(x){for(var i=0;i<R.equipes.length;i++)if(R.equipes[i].m.indexOf(x)>=0)return i;return 0;}
   return V.map(function(v,k){var a=noms.filter(function(x){return v.indexOf(x+'-')===0&&noms.indexOf(v.slice(x.length+1))>=0;})[0]||'',b=v.slice(a.length+1);return {a:a,b:b,ea:eq(a),eb:eq(b),p:k+1};});}
+async function rjEcran(h,M,sc,note){var R=RJ.P.etat,e=rjEtat(h,rjOrdre(h)[0]),T=JSON.parse(JSON.stringify(R.tour));T.n=h.n;T.matchs=M;T.etape='scores';T.sc=[];e.tour=T;JEU.s.scores={};jeuScoresOv();
+  [].forEach.call(document.querySelectorAll('.jscr input'),function(x){x.readOnly=true;});['jscOk','jscX'].forEach(function(id){var b=$(id);if(b)b.style.display='none';});
+  var m=$('jscM');if(m&&note)m.innerHTML='<span class="mut">'+esc(note)+'</span>';
+  for(var k=0;k<sc.length;k++){await jAttendre(k?1300:1800);var r=document.querySelector('.jscr[data-k="'+k+'"]');if(!r)return;r.querySelector('[data-s=a]').value=sc[k][0];r.querySelector('[data-s=b]').value=sc[k][1];r.classList.add('neuf');jSon('blip');}
+  await jAttendre(800);if(m)m.innerHTML=(note?'<span class="mut">'+esc(note)+'</span><br>':'')+'Les 9 scores sont saisis : place au contrôle des totaux, puis aux dés.';}
 function rjHeure(t){return String(t).slice(0,5).replace(':','h');}
 function rjSaisie(h){var R=RJ.P.etat,e=rjEtat(h,rjOrdre(h)[0]),M=rjMatchs(h.n),S=RJ.P.scores||{},tel=0;
   var L=M.map(function(m,k){var v=S[h.n+'|'+k];if(v)tel++;return '<div class="rjsl'+(v?' tel':'')+'"><span class="jpno">P'+m.p+'</span><span class="jsn" style="--c:'+e.equipes[m.ea].coul+'">'+jeuAvH(m.a,'sm')+esc(jeuCourt(m.a))+'</span><span class="rjvs">⚔</span><span class="jsn" style="--c:'+e.equipes[m.eb].coul+'">'+jeuAvH(m.b,'sm')+esc(jeuCourt(m.b))+'</span><small>'+(v?'📱 <b>'+v[0]+' à '+v[1]+'</b>, saisi par '+esc(jeuCourt(v[2]))+' à '+rjHeure(RJ.heures[h.n+'|'+k]||'')+'':'🖥 grand écran')+'</small></div>';}).join('');
@@ -75,17 +81,16 @@ function rjScenes(){var R=RJ.P.etat,N=R.cfg.cases,S=[];
   S.push(['Avant le jeu',null]);
   S.push(['Le film d\'introduction : le Père Noël au Japon',function(){JEU.musFixe='-';jeuMusAuto();catVid('videos/intro.mp4?v=2','Le film d\'introduction');}]);
   S.push(['La Mère Noël et Cocotte : l\'histoire',async function(){var e=catE();e.phase='regles';JEU.slide=0;JEU.lu=1;vNoel();await jeuIntro();}]);
-  S.push(['Les règles du jeu (touchez la bulle ou « Suivant »)',function(){var e=catE();e.phase='regles';JEU.slide=0;JEU.lu=0;vNoel();}]);
+  S.push(['Les règles du jeu, lues par la Mère Noël',async function(){var e=catE();e.phase='regles';JEU.lu=0;var L=jeuSlides();JEU.slide=0;vNoel();document.onkeydown=null;
+    for(var k=0;k<L.length;k++){if(k){JEU.slide=k;jeuRegles();document.onkeydown=null;}var g=CAT.gen;await jDire(L[k][0]+'. '+L[k][1],'coc');if(g!==CAT.gen)return;await jAttendre(1500);}}]);
   S.push(['Le tirage au sort des équipes, par chapeaux',function(){var e=catE();e.phase='equipes';e.anime=1;e.equipes.forEach(function(q){if(!q.fixe)q.m=[];});vNoel();}]);
   S.push(['Les six équipes',function(){var e=catE();e.phase='equipes';e.anime=0;vNoel();}]);
   R.hist.forEach(function(h){
     S.push(['Tour '+h.n,null]);
     if(h.n===1)S.push(['Tour 1 : les pistes, puis le chrono de 5 minutes',async function(){var e=rjEtat(h,rjOrdre(h)[0]);e.tour.matchs=rjMatchs(1);e.tour.etape='matchs';jeuPistesOv();await jAttendre(5000);jeuChrono();}]);
-    if(RJ_SAISIE.indexOf(h.n)>=0&&h.n!==R.tour.n)S.push(['Tour '+h.n+' : la saisie des scores',function(){rjSaisie(h);}]);
+    if(RJ_SAISIE.indexOf(h.n)>=0&&h.n!==R.tour.n)S.push(['Tour '+h.n+' : la saisie des scores au grand écran',function(){return rjEcran(h,rjMatchs(h.n),RJ_SC1,'Scores reconstitués d\'après les totaux du tour (le détail des matchs n\'était pas conservé).');}]);
     if(h.n===R.tour.n)S.push(['Tour '+h.n+' : les pistes et les matchs',function(){var e=rjEtat(h,rjOrdre(h)[0]);e.tour=JSON.parse(JSON.stringify(R.tour));e.tour.etape='matchs';e.tour.sc=[];jeuPistesOv();}]);
-    if(h.n===R.tour.n)S.push(['Tour '+h.n+' : la saisie des scores au grand écran',async function(){var e=rjEtat(h,rjOrdre(h)[0]),T=JSON.parse(JSON.stringify(R.tour)),sc=T.sc;e.tour=T;T.etape='scores';T.sc=[];JEU.s.scores={};jeuScoresOv();
-      for(var k=0;k<sc.length;k++){await jAttendre(k?1300:1800);var r=document.querySelector('.jscr[data-k="'+k+'"]');if(!r)return;r.querySelector('[data-s=a]').value=sc[k][0];r.querySelector('[data-s=b]').value=sc[k][1];r.classList.add('neuf');jSon('blip');}
-      await jAttendre(800);var m=$('jscM');if(m)m.innerHTML='Les 9 scores sont saisis : place au contrôle des totaux, puis aux dés.';}]);
+    if(h.n===R.tour.n)S.push(['Tour '+h.n+' : la saisie des scores au grand écran',function(){return rjEcran(h,R.tour.matchs,R.tour.sc,'');}]);
     var fini=false;rjOrdre(h).forEach(function(i){var r=h.res[i];if(fini)return;if(r.b>=N)fini=true;if(r.ev.length<2&&r.de!==0&&r.de<=6&&r.b<N)return;
       S.push([rjTitre(h,i),async function(){var e=rjEtat(h,i);await jAttendre(900);await rjJoue(e,h,i);}]);});
     if(h.n<R.tour.n)S.push(['Tour '+h.n+' : le récapitulatif',async function(){var e=rjEtat(h,null,true);await jAttendre(700);
@@ -111,7 +116,7 @@ function rjDemarre(){
     JEU.s.etat=base;CAT.base=JSON.stringify(base);JEU.son=false;JEU.clic=false;JEU.mus=true;clearInterval(JEU.poll);JEU.poll=1;
     jeuSauver=function(){return Promise.resolve();};
     CAT_SC=rjScenes();catListe=rjListe;
-    var st=document.createElement('style');st.textContent='.rjst{display:flex;flex-direction:column;gap:6px;text-align:left}.rjsl{display:grid;grid-template-columns:44px 1fr 22px 1fr minmax(150px,1.3fr);gap:8px;align-items:center;padding:5px 8px;border-radius:10px;background:#f8fafc}.rjsl.tel{background:#eef2ff}.rjsl.neuf{animation:pop .4s;background:#ecfdf5}.rjsl small{color:#475569}.rjvs{text-align:center;opacity:.6}.rjsl .jsn.r{justify-content:flex-start}.rjrw{display:flex;flex-direction:column;gap:8px;text-align:left;max-width:560px;margin:0 auto}.rjry{display:grid;grid-template-columns:110px 1fr;gap:12px;align-items:baseline;padding:8px 12px;border-radius:10px;background:#f8fafc}.rjry b{font-size:1.15em}@media(max-width:600px){.rjsl{grid-template-columns:30px 1fr 14px 1fr;font-size:.85em}.rjsl small{grid-column:1/-1}}.jtop .jbt,.jstep,#jVite,.row.wrap:has(#jRe){display:none!important}';document.head.appendChild(st);
+    document.body.classList.add('rjlock');var st=document.createElement('style');st.textContent='body.rjlock *{pointer-events:none!important}body.rjlock #catb,body.rjlock #catb *,body.rjlock #modal,body.rjlock #modal *,body.rjlock #catvid video{pointer-events:auto!important}.jmbt,.jsld,.jaide,.jsuite{display:none!important}.rjst{display:flex;flex-direction:column;gap:6px;text-align:left}.rjsl{display:grid;grid-template-columns:44px 1fr 22px 1fr minmax(150px,1.3fr);gap:8px;align-items:center;padding:5px 8px;border-radius:10px;background:#f8fafc}.rjsl.tel{background:#eef2ff}.rjsl.neuf{animation:pop .4s;background:#ecfdf5}.rjsl small{color:#475569}.rjvs{text-align:center;opacity:.6}.rjsl .jsn.r{justify-content:flex-start}.rjrw{display:flex;flex-direction:column;gap:8px;text-align:left;max-width:560px;margin:0 auto}.rjry{display:grid;grid-template-columns:110px 1fr;gap:12px;align-items:baseline;padding:8px 12px;border-radius:10px;background:#f8fafc}.rjry b{font-size:1.15em}@media(max-width:600px){.rjsl{grid-template-columns:30px 1fr 14px 1fr;font-size:.85em}.rjsl small{grid-column:1/-1}}.jtop .jbt,.jstep,#jVite,.row.wrap:has(#jRe){display:none!important}';document.head.appendChild(st);
     var h=parseInt((location.hash||'').slice(1),10)||1,Nn=catNums(),k=Nn.indexOf(h);
     $('app').innerHTML='';VIEW='noel';var e0=catE();e0.phase='equipes';vNoel();
     $('modal').innerHTML='<div class="modal"><div class="card" style="max-width:520px;text-align:center"><h3 style="margin-top:0">Attrapez Cocotte ! · Rejeu de la partie</h3><p>Les temps forts de la partie du lundi 14 décembre, rejoués dans le jeu, scène par scène : le teasing, l\'histoire, les règles, le tirage, chaque coup marquant des '+R.hist.length+' tours, jusqu\'à la victoire.</p><p class="mut sm">Allumez le son. Boutons en bas : ‹ › pour passer d\'une scène à l\'autre (ou les touches Page précédente / Page suivante), « Rejouer », « Liste ».</p><button class="go" id="catGo">Commencer ›</button></div></div>';
@@ -141,3 +146,7 @@ catVid=function(src,txt){var d=document.createElement('div');d.id='catvid';d.inn
 (function(){var cb=catBarre;catBarre=function(){cb();var b=$('catb');if(!b||$('rjSon'))return;var x=document.createElement('button');x.className='btn sm';x.id='rjSon';x.title='Son';
   function maj(){x.textContent=JEU.son?'🔊':'🔇';}maj();x.onclick=function(){JEU.son=!JEU.son;JEU.mus=JEU.son;rjDeverrouille();if(!JEU.son){try{speechSynthesis.cancel();}catch(e){}}jeuMusAuto();var v=document.querySelector('#catvid video');if(v){v.muted=!JEU.son;if(JEU.son)v.play().catch(function(){});}maj();};
   b.insertBefore(x,$('catR'));};})();
+
+window.addEventListener('keydown',function(ev){if(!CAT.base)return;var t=ev.target;if(t&&/INPUT|SELECT|TEXTAREA/.test(t.tagName))return;
+  var k=ev.key;ev.stopImmediatePropagation();if($('modal').innerHTML)return;
+  if(k==='ArrowRight'||k==='PageDown'){ev.preventDefault();$('catN')&&$('catN').click();}else if(k==='ArrowLeft'||k==='PageUp'){ev.preventDefault();$('catP')&&$('catP').click();}else if(k===' '){ev.preventDefault();}},true);
