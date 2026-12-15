@@ -3,7 +3,7 @@
  * Les données viennent du serveur (clé de l'appareil) ; rien n'est enregistré.
  * S'appuie sur la barre de navigation du catalogue (catalogue.js).
  * ===================================================================== */
-var RJ={P:null};var RJ_BAN={};
+var RJ={P:null,heures:{'1|0':'17:33:26','1|3':'17:33:47','2|5':'17:43:28','4|1':'18:08:17'}};var RJ_BAN={};
 var RJ_FORCE=[];(function(){var o=jeuRnd;jeuRnd=function(n){if(RJ_FORCE.length)return RJ_FORCE.shift();return o(n);};})();
 function rjCourt(q){return q.nom;}
 /* position de chaque équipe juste avant le déplacement de l'équipe i au tour h */
@@ -56,19 +56,36 @@ function rjTitre(h,i){var R=RJ.P.etat,q=R.equipes[i],r=h.res[i],N=R.cfg.cases,ev
   if(r.de===0)t.unshift('pas de dé');if(r.de>6)t.unshift('dé double ('+r.de+')');
   if(r.b>=N)t.push('Cocotte attrapée !');
   return q.nom+' : '+(t.join(' · ')||('+'+(r.b-r.a)+' cases'));}
+var RJ_SAISIE=[1,2,4];
+/* matchs d'un tour : retrouvés dans l'ordre des rencontres (9 par tour, rangés par piste) */
+function rjMatchs(n){var R=RJ.P.etat;if(n===R.tour.n)return R.tour.matchs;var noms=R.joueurs.map(function(j){return j.nom;}),V=Object.keys(R.vus||{}).slice((n-1)*9,n*9);
+  function eq(x){for(var i=0;i<R.equipes.length;i++)if(R.equipes[i].m.indexOf(x)>=0)return i;return 0;}
+  return V.map(function(v,k){var a=noms.filter(function(x){return v.indexOf(x+'-')===0&&noms.indexOf(v.slice(x.length+1))>=0;})[0]||'',b=v.slice(a.length+1);return {a:a,b:b,ea:eq(a),eb:eq(b),p:k+1};});}
+function rjHeure(t){return String(t).slice(0,5).replace(':','h');}
+function rjSaisie(h){var R=RJ.P.etat,e=rjEtat(h,rjOrdre(h)[0]),M=rjMatchs(h.n),S=RJ.P.scores||{},tel=0;
+  var L=M.map(function(m,k){var v=S[h.n+'|'+k];if(v)tel++;return '<div class="rjsl'+(v?' tel':'')+'"><span class="jpno">P'+m.p+'</span><span class="jsn" style="--c:'+e.equipes[m.ea].coul+'">'+jeuAvH(m.a,'sm')+esc(jeuCourt(m.a))+'</span><span class="rjvs">⚔</span><span class="jsn" style="--c:'+e.equipes[m.eb].coul+'">'+jeuAvH(m.b,'sm')+esc(jeuCourt(m.b))+'</span><small>'+(v?'📱 <b>'+v[0]+' à '+v[1]+'</b>, saisi par '+esc(jeuCourt(v[2]))+' à '+rjHeure(RJ.heures[h.n+'|'+k]||'')+'':'🖥 grand écran')+'</small></div>';}).join('');
+  jOv('<div class="jovt">Tour '+h.n+' · la saisie des scores</div><div class="rjst">'+L+'</div><div class="mut" style="margin-top:10px">'+(tel?tel+' score'+(tel>1?'s':'')+' envoyé'+(tel>1?'s':'')+' depuis un téléphone, le reste tapé par le maître du jeu sur le grand écran.':'Tous les scores tapés sur le grand écran.')+'</div>','large');
+  [].forEach.call(document.querySelectorAll('.rjsl.tel'),function(x,k){setTimeout(function(){x.classList.add('neuf');jSon('blip');},900+k*700);});}
+function rjRythme(){var R=RJ.P.etat,H=RJ.heures,T={};Object.keys(H).forEach(function(k){var n=k.split('|')[0];if(!T[n]||H[k]<T[n])T[n]=H[k];});
+  var tot=0,nb=0;Object.keys(R.stats||{}).forEach(function(k){tot+=R.stats[k].t||0;nb+=R.stats[k].m||0;});
+  var lig=Object.keys(T).sort(function(a,b){return a-b;}).map(function(n){return '<div class="rjry"><b>Tour '+n+'</b><span>premier score reçu à '+rjHeure(T[n])+'</span></div>';}).join('');
+  var nTel=Object.keys(RJ.P.scores||{}).length,qui={};Object.keys(RJ.P.scores||{}).forEach(function(k){var w=jeuCourt(RJ.P.scores[k][2]);qui[w]=(qui[w]||0)+1;});
+  jOv('<div class="jovt">⏱ Le rythme de la soirée</div><div class="rjrw"><div class="rjry"><b>'+R.cfg.debut.replace(':','h')+'</b><span>début prévu du jeu</span></div>'+lig+'<div class="rjry"><b>'+R.hist.length+' tours</b><span>de '+R.cfg.minutes+' minutes de chrono chacun, soit '+(R.hist.length*R.cfg.minutes)+' minutes d\'escrime</span></div><div class="rjry"><b>'+(R.hist.length*R.tour.matchs.length)+' matchs</b><span>sur '+R.cfg.pistes+' pistes, '+tot+' touches mises en tout</span></div><div class="rjry"><b>'+nTel+' scores</b><span>saisis sur un téléphone ('+Object.keys(qui).map(function(w){return esc(w)+' : '+qui[w];}).join(', ')+'), tous les autres au grand écran</span></div></div><div class="mut" style="margin-top:10px">Entre deux tours : environ 10 à 12 minutes (chrono, saisie, dés et animations).</div>','large');jSon('cloche');}
 function rjScenes(){var R=RJ.P.etat,N=R.cfg.cases,S=[];
   S.push(['Avant le jeu',null]);
-  S.push(['Épisode 1 du teaser : la carte bleue du pôle a disparu',function(){catVid('../teaser/carte-bleue.mp4','Épisode 1 · dimanche soir');}]);
-  S.push(['Épisode 2 du teaser : des traces près de la salle',function(){catVid('videos/cat-teaser2.mp4','Épisode 2 · lundi matin');}]);
-  S.push(['Épisode 3 du teaser : une ombre dans la salle',function(){catVid('videos/cat-teaser3.mp4','Épisode 3 · lundi 16h15');}]);
-  S.push(['Le film d\'introduction : le Père Noël au Japon',function(){catVid('videos/intro.mp4?v=2','Le film d\'introduction');}]);
+  S.push(['Le film d\'introduction : le Père Noël au Japon',function(){JEU.musFixe='-';jeuMusAuto();catVid('videos/intro.mp4?v=2','Le film d\'introduction');}]);
   S.push(['La Mère Noël et Cocotte : l\'histoire',async function(){var e=catE();e.phase='regles';JEU.slide=0;JEU.lu=1;vNoel();await jeuIntro();}]);
   S.push(['Les règles du jeu (touchez la bulle ou « Suivant »)',function(){var e=catE();e.phase='regles';JEU.slide=0;JEU.lu=0;vNoel();}]);
   S.push(['Le tirage au sort des équipes, par chapeaux',function(){var e=catE();e.phase='equipes';e.anime=1;e.equipes.forEach(function(q){if(!q.fixe)q.m=[];});vNoel();}]);
   S.push(['Les six équipes',function(){var e=catE();e.phase='equipes';e.anime=0;vNoel();}]);
   R.hist.forEach(function(h){
     S.push(['Tour '+h.n,null]);
+    if(h.n===1)S.push(['Tour 1 : les pistes, puis le chrono de 5 minutes',async function(){var e=rjEtat(h,rjOrdre(h)[0]);e.tour.matchs=rjMatchs(1);e.tour.etape='matchs';jeuPistesOv();await jAttendre(5000);jeuChrono();}]);
+    if(RJ_SAISIE.indexOf(h.n)>=0&&h.n!==R.tour.n)S.push(['Tour '+h.n+' : la saisie des scores',function(){rjSaisie(h);}]);
     if(h.n===R.tour.n)S.push(['Tour '+h.n+' : les pistes et les matchs',function(){var e=rjEtat(h,rjOrdre(h)[0]);e.tour=JSON.parse(JSON.stringify(R.tour));e.tour.etape='matchs';e.tour.sc=[];jeuPistesOv();}]);
+    if(h.n===R.tour.n)S.push(['Tour '+h.n+' : la saisie des scores au grand écran',async function(){var e=rjEtat(h,rjOrdre(h)[0]),T=JSON.parse(JSON.stringify(R.tour)),sc=T.sc;e.tour=T;T.etape='scores';T.sc=[];JEU.s.scores={};jeuScoresOv();
+      for(var k=0;k<sc.length;k++){await jAttendre(k?1300:1800);var r=document.querySelector('.jscr[data-k="'+k+'"]');if(!r)return;r.querySelector('[data-s=a]').value=sc[k][0];r.querySelector('[data-s=b]').value=sc[k][1];r.classList.add('neuf');jSon('blip');}
+      await jAttendre(800);var m=$('jscM');if(m)m.innerHTML='Les 9 scores sont saisis : place au contrôle des totaux, puis aux dés.';}]);
     var fini=false;rjOrdre(h).forEach(function(i){var r=h.res[i];if(fini)return;if(r.b>=N)fini=true;if(r.ev.length<2&&r.de!==0&&r.de<=6&&r.b<N)return;
       S.push([rjTitre(h,i),async function(){var e=rjEtat(h,i);await jAttendre(900);await rjJoue(e,h,i);}]);});
     if(h.n<R.tour.n)S.push(['Tour '+h.n+' : le récapitulatif',async function(){var e=rjEtat(h,null,true);await jAttendre(700);
@@ -77,6 +94,7 @@ function rjScenes(){var R=RJ.P.etat,N=R.cfg.cases,S=[];
   S.push(['La fin',null]);
   S.push(['Le podium et les trophées',function(){var e=catE();e.stats=R.stats;e.phase='fin';e.gagnant=R.gagnant;e.equipes.forEach(function(q,i){q.pos=R.equipes[i].pos;});JEU.podium=0;vNoel();}]);
   S.push(['Le message secret de la Mère Noël aux vainqueurs',function(){var e=catE();e.phase='fin';e.gagnant=R.gagnant;var q=e.equipes[R.gagnant];e.equipes.unshift(e.equipes.splice(R.gagnant,1)[0]);e.gagnant=0;jeuMessage(e,q.m[0]);}]);
+  S.push(['Le rythme de la soirée : chronos et saisies',function(){rjRythme();}]);
   S.push(['L\'enquête : le score de 9 à 2',function(){var e=rjEtat(R.hist[R.hist.length-1],null,true);var m=(R.tour.matchs||[]).map(function(x,k){return [x,R.tour.sc[k]];}).filter(function(z){return z[1]&&Math.max(z[1][0],z[1][1])>5;})[0];
     if(!m){jOv('<div class="jovt">Aucun score suspect</div>');return;}var x=m[0],s=m[1];
     jOv('<div class="jovt">🔎 Pièce à conviction</div><div style="margin:8px 0">Tour '+R.tour.n+', piste '+x.p+' · match en 5 touches</div><div class="jvsl">'+jeuAvH(x.a,'lg')+'<span style="font-size:2.4em;font-weight:900">'+s[0]+' – '+s[1]+'</span>'+jeuAvH(x.b,'lg')+'</div><div style="margin-top:8px"><b>'+esc(jeuLong(x.a))+'</b> ('+esc(R.equipes[x.ea].nom)+') contre <b>'+esc(jeuLong(x.b))+'</b> ('+esc(R.equipes[x.eb].nom)+')</div><div class="mut" style="margin-top:10px">Neuf touches dans un match qui s\'arrête à cinq. Avec un 5 à 2, les '+esc(R.equipes[x.ea].nom)+' s\'arrêtaient case 128… et Cocotte revenait aux Casse-Noisettes de la Parade.</div>','large');jSon('farce');}]);
@@ -90,10 +108,10 @@ function rjDemarre(){
     
     var base=JSON.parse(JSON.stringify(R));base.gagnant=null;base.equipes.forEach(function(q){q.pos=0;q.posAff=null;q.mods=[];q.joker=0;delete q.donjon;});
     base.tour={n:1,matchs:[],sc:[],etape:'fini',fait:[],res:{},mods:[[],[],[],[],[],[]],repos:[]};base.phase='jeu';base.anime=0;base.stats={};
-    JEU.s.etat=base;CAT.base=JSON.stringify(base);JEU.son=false;JEU.clic=false;clearInterval(JEU.poll);JEU.poll=1;
+    JEU.s.etat=base;CAT.base=JSON.stringify(base);JEU.son=false;JEU.clic=false;JEU.mus=true;clearInterval(JEU.poll);JEU.poll=1;
     jeuSauver=function(){return Promise.resolve();};
     CAT_SC=rjScenes();catListe=rjListe;
-    var st=document.createElement('style');st.textContent='.jtop .jbt,.jstep,#jVite,.row.wrap:has(#jRe){display:none!important}';document.head.appendChild(st);
+    var st=document.createElement('style');st.textContent='.rjst{display:flex;flex-direction:column;gap:6px;text-align:left}.rjsl{display:grid;grid-template-columns:44px 1fr 22px 1fr minmax(150px,1.3fr);gap:8px;align-items:center;padding:5px 8px;border-radius:10px;background:#f8fafc}.rjsl.tel{background:#eef2ff}.rjsl.neuf{animation:pop .4s;background:#ecfdf5}.rjsl small{color:#475569}.rjvs{text-align:center;opacity:.6}.rjsl .jsn.r{justify-content:flex-start}.rjrw{display:flex;flex-direction:column;gap:8px;text-align:left;max-width:560px;margin:0 auto}.rjry{display:grid;grid-template-columns:110px 1fr;gap:12px;align-items:baseline;padding:8px 12px;border-radius:10px;background:#f8fafc}.rjry b{font-size:1.15em}@media(max-width:600px){.rjsl{grid-template-columns:30px 1fr 14px 1fr;font-size:.85em}.rjsl small{grid-column:1/-1}}.jtop .jbt,.jstep,#jVite,.row.wrap:has(#jRe){display:none!important}';document.head.appendChild(st);
     var h=parseInt((location.hash||'').slice(1),10)||1,Nn=catNums(),k=Nn.indexOf(h);
     $('app').innerHTML='';VIEW='noel';var e0=catE();e0.phase='equipes';vNoel();
     $('modal').innerHTML='<div class="modal"><div class="card" style="max-width:520px;text-align:center"><h3 style="margin-top:0">Attrapez Cocotte ! · Rejeu de la partie</h3><p>Les temps forts de la partie du lundi 14 décembre, rejoués dans le jeu, scène par scène : le teasing, l\'histoire, les règles, le tirage, chaque coup marquant des '+R.hist.length+' tours, jusqu\'à la victoire.</p><p class="mut sm">Allumez le son. Boutons en bas : ‹ › pour passer d\'une scène à l\'autre (ou les touches Page précédente / Page suivante), « Rejouer », « Liste ».</p><button class="go" id="catGo">Commencer ›</button></div></div>';
