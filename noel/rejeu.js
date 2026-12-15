@@ -127,7 +127,7 @@ var RJ_AU=window.Audio,RJ_POOL=[];
 function rjSilence(){var n=800,b=new ArrayBuffer(44+n),v=new DataView(b),w=function(o,s){for(var i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i));};
   w(0,'RIFF');v.setUint32(4,36+n,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,8000,true);v.setUint16(32,1,true);v.setUint16(34,8,true);w(36,'data');v.setUint32(40,n,true);for(var i=0;i<n;i++)v.setUint8(44+i,128);
   return URL.createObjectURL(new Blob([b],{type:'audio/wav'}));}
-function rjDeverrouille(){try{if(JSND&&JSND.resume)JSND.resume();}catch(x){}
+function rjDeverrouille(){try{if(navigator.audioSession)navigator.audioSession.type='playback';}catch(x){}try{if(JSND&&JSND.resume)JSND.resume();}catch(x){}
   if(RJ_POOL.length)return;var s=rjSilence();
   for(var k=0;k<10;k++){var a=new RJ_AU();a.src=s;a._libre=true;a.addEventListener('ended',function(){if(!this.loop)this._libre=true;});a.addEventListener('pause',function(){var t=this;setTimeout(function(){if(t.paused)t._libre=true;},50);});var p=a.play();if(p&&p.catch)p.catch(function(){});RJ_POOL.push(a);}
   try{if(window.speechSynthesis){var u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u);}}catch(x){}}
@@ -136,3 +136,8 @@ window.Audio=function(src){var a=RJ_POOL.filter(function(x){return x._libre&&x.p
 document.addEventListener('pointerdown',rjDeverrouille,true);document.addEventListener('keydown',rjDeverrouille,true);
 /* vidéos : si le navigateur refuse le son, on laisse les commandes pour l'activer d'un toucher */
 catVid=function(src,txt){var d=document.createElement('div');d.id='catvid';d.innerHTML='<video src="'+src+'" autoplay playsinline controls></video><div class="catvt">'+txt+'</div>';document.body.appendChild(d);var v=d.querySelector('video');var p=v.play();if(p&&p.catch)p.catch(function(){v.muted=true;v.play().catch(function(){});d.querySelector('.catvt').innerHTML=esc(txt)+' · <b>touchez 🔊 pour le son</b>';});};
+
+/* bouton son dans la barre du bas (les boutons du jeu sont masqués dans le rejeu) */
+(function(){var cb=catBarre;catBarre=function(){cb();var b=$('catb');if(!b||$('rjSon'))return;var x=document.createElement('button');x.className='btn sm';x.id='rjSon';x.title='Son';
+  function maj(){x.textContent=JEU.son?'🔊':'🔇';}maj();x.onclick=function(){JEU.son=!JEU.son;JEU.mus=JEU.son;rjDeverrouille();if(!JEU.son){try{speechSynthesis.cancel();}catch(e){}}jeuMusAuto();var v=document.querySelector('#catvid video');if(v){v.muted=!JEU.son;if(JEU.son)v.play().catch(function(){});}maj();};
+  b.insertBefore(x,$('catR'));};})();
