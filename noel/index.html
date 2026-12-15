@@ -621,6 +621,7 @@ var API_URL='https://script.google.com/macros/s/'+(TEST?'AKfycbwEJZdvaUq8P9VKiMk
 var KEY=Q.get('k')||'';if(KEY){try{localStorage.setItem('pfr_k',KEY);}catch(e){}try{history.replaceState(null,'',location.pathname+(TEST?'?test=1':''));}catch(e){}}
 if(!KEY){try{KEY=localStorage.getItem('pfr_k')||'';}catch(e){}}
 var CATA=Q.get('catalogue')==='1';if(CATA)KEY='demo';
+var REJ=Q.get('rejeu')==='1'&&!CATA;
 var VIEW='noel',D={tireurs:null};
 function $(id){return document.getElementById(id);}
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
@@ -632,13 +633,13 @@ function run(fn){return runReseau(fn,[].slice.call(arguments,1));}
 </script>
 <script src="jeu.js"></script>
 <script src="plateau.js"></script>
-<script>if(CATA)document.write('<script src="catalogue.js"><\/script>');</script>
+<script>if(REJ)window.RJ_RUN=runReseau;if(CATA||REJ)document.write('<script src="catalogue.js"><\/script>');if(REJ)document.write('<script src="rejeu.js"><\/script>');</script>
 <script>
 (function(){
   if(TEST)document.title='TEST · '+document.title;
   if(!KEY){$('app').innerHTML='<div class="jsl"><div class="jsli">🎄</div><div class="jslt">Jeu de l\'oie de Noël</div><div class="jslx">Ouvrez d\'abord l\'appli du pôle sur ce téléphone (avec votre lien personnel), puis touchez « 🎄 Jeu de Noël ».</div><a class="go" style="margin-top:20px;text-decoration:none" href="../">Ouvrir l\'appli du pôle</a></div>';return;}
   if(Q.get('joueur')==='1')JEU.joueur=true;
-  if(CATA){document.title='Catalogue · '+document.title;catDemarre();}else vNoel();
+  if(CATA){document.title='Catalogue · '+document.title;catDemarre();}else if(REJ){document.title='Rejeu · '+document.title;rjDemarre();}else vNoel();
   window.addEventListener('resize',function(){if(JEU.anim)return;var e=jeuE();if(e&&e.phase==='jeu'&&$('jboard'))jeuBoardDessin();});
   document.addEventListener('fullscreenchange',function(){if(!document.fullscreenElement&&JEU.ecran){JEU.ecran=false;vNoel();}});
 })();
