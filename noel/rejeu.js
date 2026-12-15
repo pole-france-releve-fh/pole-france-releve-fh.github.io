@@ -3,7 +3,7 @@
  * Les données viennent du serveur (clé de l'appareil) ; rien n'est enregistré.
  * S'appuie sur la barre de navigation du catalogue (catalogue.js).
  * ===================================================================== */
-var RJ={P:null};var RJ_BAN={'Negroni':1,'Darmazboub':1,'Samy Ritlakouy':1};
+var RJ={P:null};var RJ_BAN={};
 var RJ_FORCE=[];(function(){var o=jeuRnd;jeuRnd=function(n){if(RJ_FORCE.length)return RJ_FORCE.shift();return o(n);};})();
 function rjCourt(q){return q.nom;}
 /* position de chaque équipe juste avant le déplacement de l'équipe i au tour h */
