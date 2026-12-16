@@ -12,7 +12,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="PFR Fleuret">
-<script>window.APP_V='pfr-test-v81';window.PFR_TEST=true;</script>
+<script>window.APP_V='pfr-test-v82';window.PFR_TEST=true;</script>
 
 <base target="_top">
 <meta charset="utf-8">
@@ -2175,7 +2175,10 @@ function saveSeanceAll(){
 /* ================= AUJOURD'HUI (écran d'accueil du staff) ================= */
 var JOUR={c:{}};
 function estEscrime(q){return /ASSAUT|ASSO|FONDA|DOUBLETTE|MATCH|POULE|COMPET/.test(norm(q));}
-function nomCourt(n){var t=(D.tireurs||[]).filter(function(x){return x.nom+' '+x.prenom===n;})[0];return t?t.prenom+' '+String(t.nom).charAt(0)+'.':String(n).replace(/ \(invité\)$/,'');}
+var NC_={};function nomCourt(n){var t=(D.tireurs||[]).filter(function(x){return x.nom+' '+x.prenom===n;})[0];if(!t)return String(n).replace(/ \(invité\)$/,'');
+  var k=n+'|'+(D.tireurs||[]).length;if(NC_[k])return NC_[k];var P=norm(t.prenom),N=String(t.nom),M=(D.tireurs||[]).filter(function(x){return x!==t&&norm(x.prenom)===P;}).map(function(x){return String(x.nom).toUpperCase();}),l=1;
+  while(l<N.length&&M.some(function(m){return m.slice(0,l)===N.toUpperCase().slice(0,l);}))l++;
+  return NC_[k]=t.prenom+' '+(l>1?N.toUpperCase().slice(0,l):N.charAt(0))+'.';}
 var MEMO_T=[['absence','Absence'],['medical','Médical'],['scolaire','Scolaire'],['lecon','Leçon'],['tache','Tâche'],['note','Note']];
 var MEMO_IC={absence:'🚫',medical:'🩺',scolaire:'📚',lecon:'🎯',tache:'☑️',note:'📝'};
 function memoLib(t){var x=MEMO_T.filter(function(p){return p[0]===t;})[0];return x?x[1]:t;}
@@ -2989,7 +2992,7 @@ function escStats(t,list){
   return list.map(function(n){var s=S[n];s.vm=s.m?s.v/s.m:0;s.ind=s.td-s.tr;s.ab=ab[n]||'';return s;}).sort(function(x,y){return (!!x.ab)-(!!y.ab)||y.vm-x.vm||y.ind-x.ind||y.td-x.td;});
 }
 function escContrat(t,s){var o=t.obj;if(!o||!o.type||o.type==='aucun')return '';var v=o.type==='touches'?s.td:o.type==='indice'?s.ind:s.v;return v>=Number(o.v)?'<span style="color:var(--ok);font-weight:800">✔</span>':'<span class="mut">✘</span>';}
-function escObjTxt(t){var o=t.obj;if(!o||!o.type||o.type==='aucun')return '';return 'Contrat : '+(o.type==='touches'?o.v+' touches données sur le tour':o.type==='indice'?'indice ≥ '+o.v:o.v+' victoires');}
+function escObjTxt(t){var o=t.obj;if(!o||!o.type||o.type==='aucun')return '';return 'Contrat : '+(o.type==='touches'?o.v+' touches données sur la phase':o.type==='indice'?'indice ≥ '+o.v:o.v+' victoires');}
 /* Ordre des matchs d'une poule (tourniquet) */
 function escOrdre(g){var p=g.slice();if(p.length%2)p.push(null);var n=p.length,o=[];for(var r=0;r<n-1;r++){for(var i=0;i<n/2;i++){var a=p[i],b=p[n-1-i];if(a&&b)o.push([a,b]);}p.splice(1,0,p.pop());}return o;}
 function seedOrder(P){var o=[1,2];while(o.length<P){var n=o.length*2,x=[];o.forEach(function(s){x.push(s);x.push(n+1-s);});o=x;}return o;}
@@ -3055,7 +3058,7 @@ function escSave(){if(!ESC)return;if($('escS'))$('escS').textContent='Enregistre
 function escDraw(){
   var e=ESC,st=e.st,t=st.tours[e.sel];
   var h='<div class="modal escm"><div class="card"><div class="row sp"><div><div class="mut sm" style="font-weight:800;text-transform:uppercase;letter-spacing:.1em"><i class="ic ic-swords"></i>Assauts</div><h3 style="margin:2px 0 0">'+esc(e.titre)+'</h3></div><div class="row" style="gap:6px"><span class="mut sm" id="escS"></span><button class="btn sm" id="escAp">✓ Appel</button><button class="btn sm" id="escX">Fermer</button></div></div>';
-  h+='<div class="vtabs">'+st.tours.map(function(x,i){return '<button data-tour="'+i+'" class="'+(i===e.sel?'on':'')+'">'+esc(x.nom)+'</button>';}).join('')+'<button data-tour="-1" class="'+(e.sel<0?'on':'')+'">+ Tour</button></div><div id="escB"></div></div></div>';
+  h+='<div class="vtabs">'+st.tours.map(function(x,i){return '<button data-tour="'+i+'" class="'+(i===e.sel?'on':'')+'">'+esc(String(x.nom).replace(/^Tour /,'Phase '))+'</button>';}).join('')+'<button data-tour="-1" class="'+(e.sel<0?'on':'')+'">+ Phase</button></div><div id="escB"></div></div></div>';
   $('modal').innerHTML=h;
   $('escAp').onclick=function(){escVersAppel();};
   $('escX').onclick=function(){clearTimeout(escTimer);if(ESC)run('saveModule',KEY,ESC.idS,ESC.date,ESC.st).catch(function(){});$('modal').innerHTML='';ESC=null;if(VIEW==='jour')vJour();else if(VIEW==='seances')vSeances();};
@@ -3071,7 +3074,7 @@ function escNouveauTour(){
   if(NT.type==='controle'){escNouveauControle();return;}
   function rang(a,b){var ia=src.indexOf(a),ib=src.indexOf(b);return (ia<0?999:ia)-(ib<0?999:ib);}
   var tousN=Object.keys(NT.sel).sort(rang),liste=tousN.filter(function(n){return NT.sel[n];}),T=NT.type;
-  var h='<div class="sec" style="margin-top:6px">Nouveau tour '+(st.tours.length+1)+'</div><div class="grid g3"><div><span class="lab">Formule</span><select id="ntT">'+optv(ESC_TYPES,T)+'</select></div>';
+  var h='<div class="sec" style="margin-top:6px">Nouvelle phase '+(st.tours.length+1)+'</div><div class="grid g3"><div><span class="lab">Formule</span><select id="ntT">'+optv(ESC_TYPES,T)+'</select></div>';
   if(T==='equipes'){
     h+='<div><span class="lab">Équipes de</span><select id="ntTa">'+optv([[2,'2 tireurs (4 relais)'],[3,'3 tireurs (9 relais)']],NT.taille)+'</select></div><div><span class="lab">Touches par relais</span><select id="ntIn">'+optv([[3,'3'],[4,'4'],[5,'5']],NT.inc)+'</select></div><div><span class="lab">Rencontres</span><select id="ntFo">'+optv([['poule','Poule (tout le monde se rencontre)'],['tableau','Tableau à élimination directe']],NT.form)+'</select></div><div><span class="lab">Composition</span><select id="ntCo">'+optv([['serpentin','Équilibrée (serpentin)'],['niveau','Par niveau'],['hasard','Au hasard']],NT.compo)+'</select></div>';
     if(NT.form==='tableau')h+='<div><span class="lab">Places</span><select id="ntRp">'+optv([['aucun','Sans match de 3e place'],['3e','Match pour la 3e place']],NT.rp==='judo'?'3e':NT.rp)+'</select></div>';
@@ -3084,7 +3087,7 @@ function escNouveauTour(){
   }
   h+='</div><div class="mut sm" id="ntInfo" style="margin:6px 0"></div>';
   h+='<div class="sec">Tireurs ('+liste.length+') · '+(prev?'dans l\'ordre du classement du '+esc(prev.nom):'présents de la séance')+'</div><div class="ntl">'+tousN.map(function(n){return '<label class="ntc"><input type="checkbox" data-nt="'+esc(n)+'"'+(NT.sel[n]?' checked':'')+'> '+esc(nomCourt(n))+(rangsCourt(n)?' <small class="mut">'+esc(rangsCourt(n))+'</small>':'')+'</label>';}).join('')+'</div><div class="row wrap" style="margin-top:8px"><select id="ntAdd" style="width:auto">'+opts(noms().filter(function(n){return NT.sel[n]==null;}),'+ ajouter un tireur (retard, partenaire…)')+'</select></div>';
-  h+='<button class="go" id="ntGo">Créer le tour</button>';
+  h+='<button class="go" id="ntGo">Créer la phase</button>';
   $('escB').innerHTML=h;
   function info(){var n=liste.length,k=Number(NT.nb),x='';
     if(T==='poules')x=k&&n?taillesPoules(n,k)+' · '+escRepartir(liste,k,NT.mode).reduce(function(s,g){return s+g.length*(g.length-1)/2;},0)+' matchs':'Indiquez le nombre de poules.';
@@ -3105,7 +3108,7 @@ function escNouveauTour(){
   $('ntAdd').onchange=function(){if(this.value){NT.sel[this.value]=true;(NT.retard=NT.retard||{})[this.value]=true;escNouveauTour();}};
   $('ntGo').onclick=function(){
     if(liste.length<2){alert('Il faut au moins 2 tireurs.');return;}
-    var t={id:'T'+(st.tours.length+1),nom:'Tour '+(st.tours.length+1),type:T,touches:Number(NT.touches)||15,sc:{},ab:{},retard:{},ordre:liste.slice(),cree:new Date().toISOString()};
+    var t={id:'T'+(st.tours.length+1),nom:'Phase '+(st.tours.length+1),type:T,touches:Number(NT.touches)||15,sc:{},ab:{},retard:{},ordre:liste.slice(),cree:new Date().toISOString()};
     Object.keys(NT.retard||{}).forEach(function(n){if(NT.sel[n]&&st.tours.length)t.retard[n]=true;});
     if(T!=='tableau'&&T!=='equipes'&&NT.obj!=='aucun'){if(!Number(NT.ov)&&NT.ov!=='0'){alert('Indiquez l\'objectif du contrat.');return;}t.obj={type:NT.obj,v:Number(NT.ov)};}
     if((T==='poules'||T==='libre')&&Number(NT.hc))t.hcap=Number(NT.hc);
@@ -3120,7 +3123,7 @@ function escNouveauTour(){
 function escTour(t){
   var e=ESC,tx=t.type==='equipes'?'relais de '+t.relais+' touches · match en '+t.touches:t.touches+' touches';
   if(t.hcap)tx+=' · handicap '+t.hcap+' touches';var ob=escObjTxt(t);if(ob)tx+=' · '+ob;
-  var h='<div class="row wrap" style="gap:6px;margin:4px 0 10px">'+(t.type!=='equipes'?'<button class="mic" id="escMic"><i class="ic ic-mic"></i>Dicter</button>':'')+'<button class="btn sm" id="escCl">Classement du tour</button><button class="btn sm" id="escDel">Supprimer ce tour</button><span class="mut sm">'+esc(tx)+'</span></div>';
+  var h='<div class="row wrap" style="gap:6px;margin:4px 0 10px">'+(t.type!=='equipes'?'<button class="mic" id="escMic"><i class="ic ic-mic"></i>Dicter</button>':'')+'<button class="btn sm" id="escCl">Classement de la phase</button><button class="btn sm" id="escDel">Supprimer cette phase</button><span class="mut sm">'+esc(tx)+'</span></div>';
   if(t.type==='poules')h+=t.groupes.map(function(g,gi){return escPouleHtml(t,g,gi);}).join('');
   else if(t.type==='tableau')h+=escTableauHtml(t);
   else if(t.type==='equipes')h+=escEquipesHtml(t);
@@ -3226,13 +3229,13 @@ function escMenu(t,n){
   if(!ab)h+='<button class="btn kb" data-a="annuler">Abandon · ses matchs sont annulés</button><button class="btn kb" data-a="garder">Abandon · ses matchs sont gardés</button>';else h+='<button class="btn kb" data-a="reprend">Annuler l\'abandon</button>';
   if(t.type==='poules')t.groupes.forEach(function(g,gi){if(g.indexOf(n)<0)h+='<button class="btn kb" data-a="mv'+gi+'">Déplacer en poule '+(gi+1)+'</button>';});
   if(t.type==='equipes')t.equipes.forEach(function(e,gi){if(e.m.indexOf(n)<0)h+='<button class="btn kb" data-a="eq'+gi+'">Passer dans '+esc(e.nom)+'</button>';});
-  h+='<button class="btn kb" data-a="retire">Retirer du tour</button><button class="btn kb" data-a="x">Fermer</button></div></div>';
+  h+='<button class="btn kb" data-a="retire">Retirer de la phase</button><button class="btn kb" data-a="x">Fermer</button></div></div>';
   ov.innerHTML=h;
   [].forEach.call(ov.querySelectorAll('[data-a]'),function(b){b.onclick=function(){var a=b.dataset.a;t.ab=t.ab||{};
     if(a==='annuler'||a==='garder')t.ab[n]=a;else if(a==='reprend')delete t.ab[n];
     else if(a.indexOf('mv')===0){t.groupes.forEach(function(g){var i=g.indexOf(n);if(i>=0)g.splice(i,1);});t.groupes[Number(a.slice(2))].push(n);}
     else if(a.indexOf('eq')===0){t.equipes.forEach(function(e){var i=e.m.indexOf(n);if(i>=0)e.m.splice(i,1);});t.equipes[Number(a.slice(2))].m.push(n);}
-    else if(a==='retire'){if(Object.keys(t.sc||{}).some(function(k){var m=t.sc[k];return m.a===n||m.b===n;})&&!confirm('Ses scores de ce tour seront supprimés. Continuer ?'))return;Object.keys(t.sc||{}).forEach(function(k){var m=t.sc[k];if(m.a===n||m.b===n)delete t.sc[k];});escGroupes(t).forEach(function(g){var i=g.indexOf(n);if(i>=0)g.splice(i,1);});(t.equipes||[]).forEach(function(e){var i=e.m.indexOf(n);if(i>=0)e.m.splice(i,1);});}
+    else if(a==='retire'){if(Object.keys(t.sc||{}).some(function(k){var m=t.sc[k];return m.a===n||m.b===n;})&&!confirm('Ses scores de cette phase seront supprimés. Continuer ?'))return;Object.keys(t.sc||{}).forEach(function(k){var m=t.sc[k];if(m.a===n||m.b===n)delete t.sc[k];});escGroupes(t).forEach(function(g){var i=g.indexOf(n);if(i>=0)g.splice(i,1);});(t.equipes||[]).forEach(function(e){var i=e.m.indexOf(n);if(i>=0)e.m.splice(i,1);});}
     fermer();if(a!=='x'){escTour(t);escSave();}};});
 }
 function escDictee(t){
@@ -3241,7 +3244,7 @@ function escDictee(t){
   var tous=escTous(t);function parse(){return parseDictee($('dT').value,tous).filter(function(m){return tous.indexOf(m.a)>=0&&tous.indexOf(m.b)>=0;});}
   setTimeout(function(){$('dT').focus();},50);$('xD').onclick=fermer;
   $('dT').oninput=function(){var ms=parse();$('dR').textContent=ms.length?'Compris : '+ms.map(function(m){return nomCourt(m.a)+' '+m.sa+' – '+m.sb+' '+nomCourt(m.b);}).join(' · '):'';};
-  $('dOk').onclick=function(){var ms=parse();if(!ms.length){alert('Pas compris : il faut deux tireurs du tour et deux scores.');return;}var seq=t.type==='libre'||t.type==='roi';ms.forEach(function(m,i){escSet(t,m.a,m.b,m.sa,m.sb,seq?'m'+(Date.now()+i):null);if(t.type==='controle')(t.rot||[]).forEach(function(r){r.m.forEach(function(p){if(escKey(p[0],p[1])===escKey(m.a,m.b))t.sc[escKey(m.a,m.b)].f=r.f;});});});fermer();escTour(t);escSave();};
+  $('dOk').onclick=function(){var ms=parse();if(!ms.length){alert('Pas compris : il faut deux tireurs de la phase et deux scores.');return;}var seq=t.type==='libre'||t.type==='roi';ms.forEach(function(m,i){escSet(t,m.a,m.b,m.sa,m.sb,seq?'m'+(Date.now()+i):null);if(t.type==='controle')(t.rot||[]).forEach(function(r){r.m.forEach(function(p){if(escKey(p[0],p[1])===escKey(m.a,m.b))t.sc[escKey(m.a,m.b)].f=r.f;});});});fermer();escTour(t);escSave();};
 }
 /* ================= LIENS ENTRE LES PAGES =================
  * data-ff  : tireur → fiche express (wellness, charge, puis fiche complète)
@@ -3276,11 +3279,7 @@ function scoreDirect(){
   (j?j.creneaux:[]).forEach(function(c){if(!RX.test(norm(c.quoi))||estRecup(c.quoi))return;if((r?r.seances:[]).some(function(x){return x.date===td&&hnum(x.h)===hnum(c.h);}))return;ss.push({id:'',date:td,h:c.h,type:typeDe(c.quoi),lieu:c.lieu,appel:[],aCreer:true});});
   ss.sort(function(a,b){return Math.abs(hnum(a.h)-nowMin())-Math.abs(hnum(b.h)-nowMin());});
   if(!ss.length){scoreMatch(null,[]);return;}
-  var s=ss[0];if(!s.id){scoreMatch(s,ss);return;}$('modal').innerHTML='<div class="modal"><div class="card">'+loading('Séance de '+esc(s.h)+'…')+'</div></div>';
-  run('getModule',KEY,s.id).then(function(st){
-    if(st&&(st.tours||[]).length){escCharger(s.id,s.date,frDate(s.date)+' · '+s.h+' · '+s.type,escPresents(s));return;}
-    scoreMatch(s,ss);
-  }).catch(function(){scoreMatch(s,ss);});
+  scoreMatch(ss[0],ss);
 }
 function nowMin(){var n=new Date();return n.getHours()*60+n.getMinutes();}
 var SM={f:5,mode:'match',w:'',l:'',faits:[],eqA:[],eqB:[],dic:null,photo:null};
@@ -3295,7 +3294,7 @@ function smListe(){
   /* pour la dictée et la photo : les présents d'abord, puis tous les tireurs connus */
   SM.cand=tous.concat(noms().filter(function(n){return tous.indexOf(n)<0;}));
 }
-function smLab(n){var c=nomCourt(n),dbl=SM.tous.filter(function(x){return nomCourt(x)===c;}).length>1,t=tRes(n);return dbl&&t?t.prenom+' '+String(t.nom).slice(0,4)+'.':c;}
+function smLab(n){return nomCourt(n);}
 function drawSM(){
   var s=SM.s,f=SM.f,eq=SM.mode==='equipe',h='<div class="modal"><div class="card asso" style="max-width:620px">';
   h+='<div class="row sp"><h3 style="margin:0"><i class="ic ic-swords"></i>Assauts</h3><button class="btn sm" id="smX">Fermer</button></div>';
@@ -3410,7 +3409,7 @@ function ctlTireur(n){return (D.tireurs||[]).filter(function(x){return x.nom+' '
 function ctlRang(n,src){var t=ctlTireur(n);if(!t)return null;var r=resDe(t),sel=/^sel/.test(src),k=sel?src.slice(3):src,c=r&&r[k];var v=c?Number(String(sel?c.sel:c.clt).replace(/[^\d]/g,'')):NaN;return v>0?v:null;}
 /* rangs d'un tireur dans les classements (CN M17, M20, Senior et sélectifs) */
 function rangsCourt(n){var t=ctlTireur(n);if(!t)return '';var r=resDe(t);if(!r)return '';var o=[];['M17','M20','Senior'].forEach(function(k){var x=r[k];if(!x)return;if(x.clt)o.push((k==='Senior'?'Sr':k)+' '+x.clt);if(x.sel)o.push('Sél.'+k+' '+x.sel);});return o.join(' · ');}
-var CTL_SRC=[['selM20','Classement sélectif M20'],['M20','Classement national M20'],['selM17','Classement sélectif M17'],['M17','Classement national M17'],['Senior','Classement national Senior'],['tour','Classement du tour précédent'],['presents','Ordre actuel (à la main)']];
+var CTL_SRC=[['selM20','Classement sélectif M20'],['M20','Classement national M20'],['selM17','Classement sélectif M17'],['M17','Classement national M17'],['Senior','Classement national Senior'],['tour','Classement de la phase précédente'],['presents','Ordre actuel (à la main)']];
 function ctlTrier(liste,src,prev){
   if(src==='tour'&&prev){var c=escIndivClasse(prev);return liste.slice().sort(function(a,b){var ia=c.indexOf(a),ib=c.indexOf(b);return (ia<0?999:ia)-(ib<0?999:ib);});}
   if(src==='presents')return liste.slice();
@@ -3480,7 +3479,7 @@ function escNouveauControle(){
   if(!NT.ordre||NT.ordreSrc!==NT.src){NT.ordre=ctlTrier(Object.keys(NT.sel),NT.src,prev);NT.ordreSrc=NT.src;}
   Object.keys(NT.sel).forEach(function(n){if(NT.ordre.indexOf(n)<0)NT.ordre.push(n);});
   var L=NT.ordre.filter(function(n){return NT.sel[n];}),n=L.length,seq=ctlSeq(NT.seq),maxP=Math.max(1,Math.floor(n/2));if(!NT.pistes||NT.pistes>maxP)NT.pistesAuto=true;if(NT.pistesAuto)NT.pistes=maxP;var PL=n>=2?ctlPlan(L,Number(NT.nbm)||1,seq,NT.pistes):[],R=PL.length;
-  var h='<div class="sec" style="margin-top:6px">Nouveau tour '+(st.tours.length+1)+' · assauts contrôlés</div><div class="grid g3"><div><span class="lab">Formule</span><select id="ntT">'+optv(ESC_TYPES,'controle')+'</select></div>';
+  var h='<div class="sec" style="margin-top:6px">Nouvelle phase '+(st.tours.length+1)+' · assauts contrôlés</div><div class="grid g3"><div><span class="lab">Formule</span><select id="ntT">'+optv(ESC_TYPES,'controle')+'</select></div>';
   h+='<div><span class="lab">Classer selon</span><select id="ctSrc">'+optv(CTL_SRC.filter(function(x){return x[0]!=='tour'||prev;}),NT.src)+'</select></div>';
   h+='<div><span class="lab">Matchs par tireur</span><input id="ctNb" inputmode="numeric" value="'+esc(NT.nbm)+'"></div>';
   h+='<div><span class="lab">Pistes disponibles</span><input id="ctP" inputmode="numeric" value="'+esc(NT.pistes)+'"></div>';
