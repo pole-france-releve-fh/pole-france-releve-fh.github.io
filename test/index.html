@@ -12,7 +12,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="PFR Fleuret">
-<script>window.APP_V='pfr-test-v82';window.PFR_TEST=true;</script>
+<script>window.APP_V='pfr-test-v83';window.PFR_TEST=true;</script>
 
 <base target="_top">
 <meta charset="utf-8">
@@ -3123,7 +3123,7 @@ function escNouveauTour(){
 function escTour(t){
   var e=ESC,tx=t.type==='equipes'?'relais de '+t.relais+' touches · match en '+t.touches:t.touches+' touches';
   if(t.hcap)tx+=' · handicap '+t.hcap+' touches';var ob=escObjTxt(t);if(ob)tx+=' · '+ob;
-  var h='<div class="row wrap" style="gap:6px;margin:4px 0 10px">'+(t.type!=='equipes'?'<button class="mic" id="escMic"><i class="ic ic-mic"></i>Dicter</button>':'')+'<button class="btn sm" id="escCl">Classement de la phase</button><button class="btn sm" id="escDel">Supprimer cette phase</button><span class="mut sm">'+esc(tx)+'</span></div>';
+  var h='<div class="row wrap" style="gap:6px;margin:4px 0 10px">'+(t.type!=='equipes'?'<button class="asmic" id="escMic" style="flex:0 1 auto;padding:10px 14px"><i class="ic ic-mic"></i><span>Maintenir pour dicter</span></button>':'')+'<button class="btn sm" id="escCl">Classement de la phase</button><button class="btn sm" id="escDel">Supprimer cette phase</button><span class="mut sm">'+esc(tx)+'</span></div>';
   if(t.type==='poules')h+=t.groupes.map(function(g,gi){return escPouleHtml(t,g,gi);}).join('');
   else if(t.type==='tableau')h+=escTableauHtml(t);
   else if(t.type==='equipes')h+=escEquipesHtml(t);
@@ -3132,7 +3132,7 @@ function escTour(t){
   else h+=escLibreHtml(t);
   h+='<div id="escCls"></div>';
   $('escB').innerHTML=h;
-  if($('escMic'))$('escMic').onclick=function(){escDictee(t);};
+  if($('escMic'))micMaintenir($('escMic'),function(txt){escDictee(t,txt);},function(){escDictee(t);});
   $('escCl').onclick=function(){$('escCls').innerHTML=escClassementHtml(t);$('escCls').scrollIntoView({behavior:'smooth'});};
   $('escDel').onclick=function(){if(!confirm('Supprimer '+t.nom+' et ses scores ?'))return;e.st.tours.splice(e.sel,1);e.sel=e.st.tours.length-1;escDraw();escSave();};
   [].forEach.call(document.querySelectorAll('#escB [data-m]'),function(c){c.onclick=function(ev){if(ev)ev.preventDefault();var p=c.dataset.m.split('|');if(t.type==='equipes')escKeypadEq(t,p[0],p[1]);else escKeypad(t,p[0],p[1]);};});
@@ -3238,11 +3238,12 @@ function escMenu(t,n){
     else if(a==='retire'){if(Object.keys(t.sc||{}).some(function(k){var m=t.sc[k];return m.a===n||m.b===n;})&&!confirm('Ses scores de cette phase seront supprimés. Continuer ?'))return;Object.keys(t.sc||{}).forEach(function(k){var m=t.sc[k];if(m.a===n||m.b===n)delete t.sc[k];});escGroupes(t).forEach(function(g){var i=g.indexOf(n);if(i>=0)g.splice(i,1);});(t.equipes||[]).forEach(function(e){var i=e.m.indexOf(n);if(i>=0)e.m.splice(i,1);});}
     fermer();if(a!=='x'){escTour(t);escSave();}};});
 }
-function escDictee(t){
+function escDictee(t,txt){
   var ov=document.createElement('div');ov.id='dic';document.body.appendChild(ov);function fermer(){if(ov.parentNode)ov.parentNode.removeChild(ov);}
   ov.innerHTML='<div class="modal" style="z-index:60"><div class="card" style="max-width:520px"><div class="row sp"><h3 style="margin:0"><i class="ic ic-mic"></i>Dicter · '+esc(t.nom)+'</h3><button class="btn sm" id="xD">Fermer</button></div><div class="mut sm" style="margin:8px 0">Micro du clavier : « Watson Anane 15 12 puis Boumaza Robinet 15 14 ». Le premier nom va avec le premier score.</div><textarea id="dT" rows="3" style="width:100%"></textarea><div id="dR" class="mut sm" style="margin:6px 0"></div><button class="go" id="dOk">Ajouter</button></div></div>';
   var tous=escTous(t);function parse(){return parseDictee($('dT').value,tous).filter(function(m){return tous.indexOf(m.a)>=0&&tous.indexOf(m.b)>=0;});}
-  setTimeout(function(){$('dT').focus();},50);$('xD').onclick=fermer;
+  if(txt){$('dT').value=txt;}else setTimeout(function(){$('dT').focus();},50);$('xD').onclick=fermer;
+  if(txt)setTimeout(function(){$('dT').oninput();},0);
   $('dT').oninput=function(){var ms=parse();$('dR').textContent=ms.length?'Compris : '+ms.map(function(m){return nomCourt(m.a)+' '+m.sa+' – '+m.sb+' '+nomCourt(m.b);}).join(' · '):'';};
   $('dOk').onclick=function(){var ms=parse();if(!ms.length){alert('Pas compris : il faut deux tireurs de la phase et deux scores.');return;}var seq=t.type==='libre'||t.type==='roi';ms.forEach(function(m,i){escSet(t,m.a,m.b,m.sa,m.sb,seq?'m'+(Date.now()+i):null);if(t.type==='controle')(t.rot||[]).forEach(function(r){r.m.forEach(function(p){if(escKey(p[0],p[1])===escKey(m.a,m.b))t.sc[escKey(m.a,m.b)].f=r.f;});});});fermer();escTour(t);escSave();};
 }
@@ -3379,6 +3380,15 @@ function smMicBind(){var b=$('smMic');if(!b)return;var SR=window.SpeechRecogniti
     b.classList.add('on');SM.photo=null;SM.dic={ecoute:true,txt:''};smDicMaj();try{r.start();}catch(x){}};
   var lacher=function(){if(SMREC){SMREC.lache=true;setTimeout(function(){smStopMic();},350);}};
   b.onpointerup=lacher;b.onpointercancel=lacher;}
+/* bouton à maintenir : on parle tant que le doigt est posé, le texte reconnu est rendu au lâcher */
+function micMaintenir(b,fini,sansMicro){var SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){b.onclick=sansMicro;return;}
+  var cur=null;b.oncontextmenu=function(e){e.preventDefault();};
+  b.onpointerdown=function(e){e.preventDefault();if(cur)return;try{b.setPointerCapture(e.pointerId);}catch(x){}var r=new SR(),st={txt:''},lab=b.querySelector('span');cur=r;r.lang='fr-FR';r.interimResults=true;r.continuous=true;
+    r.onresult=function(ev){var t='';for(var i=0;i<ev.results.length;i++)t+=ev.results[i][0].transcript+' ';st.txt=t.trim();if(lab)lab.textContent=st.txt||'Je vous écoute…';};
+    r.onerror=function(ev){if(/not-allowed/.test(ev.error))alert('Le micro est refusé : autorisez-le dans les réglages du navigateur.');};
+    r.onend=function(){cur=null;b.classList.remove('on');if(lab)lab.textContent='Maintenir pour dicter';if(st.txt)fini(st.txt);};
+    b.classList.add('on');if(lab)lab.textContent='Je vous écoute…';try{r.start();}catch(x){}};
+  var l=function(){if(cur){var r=cur;setTimeout(function(){try{r.stop();}catch(x){}},350);}};b.onpointerup=l;b.onpointercancel=l;}
 function smTraiter(t){var ms=parseDictee(t,SM.cand);SM.dic={txt:t,ms:ms};smDicMaj();}
 /* ---- photo de la feuille ---- */
 function smPhotoHtml(){var p=SM.photo;
