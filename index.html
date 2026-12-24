@@ -12,7 +12,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="PFR Fleuret">
-<script>window.APP_V='pfr-v84';</script>
+<script>window.APP_V='pfr-v85';</script>
 
 <base target="_top">
 <meta charset="utf-8">
@@ -898,10 +898,72 @@ body.th-piste .tag{text-transform:lowercase;font-weight:700}body.th-piste .tag::
 .asp.w{background:#0f766e;color:#fff;border-color:#0f766e}.asp.l{background:#64748b;color:#fff;border-color:#64748b}.asp.ea{background:#1f3f94;color:#fff}.asp.eb{background:#b45309;color:#fff}
 .aseq{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.aseq>div{display:flex;flex-direction:column;gap:4px;padding:8px;border-radius:10px;background:#f8fafc}.aseq .ta{color:#1f3f94}.aseq .tb{color:#b45309}.aseq input{font-size:20px;font-weight:800;text-align:center}
 .askp{position:fixed;inset:auto 0 0 0;z-index:65;padding:10px;background:rgba(15,23,42,.25)}.askp .card{max-width:620px;margin:0 auto}.askp .kgr{grid-template-columns:repeat(5,1fr)}.askp .kgr button{padding:16px 0;font-size:20px}
+
+.ic-eye{--m:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%221.9%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z%22/%3E%3Ccircle cx=%2212%22 cy=%2212%22 r=%223%22/%3E%3C/svg%3E")}
+/* ===== Refonte v85 (24/12, audit ui-ux-pro-max validé par Guy) : lisibilité, cibles tactiles, contrastes, titre de page ===== */
+:root{--mut:#4f5b6e;--ink:#0f1b3d;--line:#dde2ea;--ok:#146c37;--warn:#8a5300}
+body{--ok:#146c37;--warn:#8a5300}
+body{color:var(--ink)}
+.mut{color:var(--mut)}
+.sm{font-size:13px}
+a{color:var(--acc,#1554c7);text-decoration:none;font-weight:600}a:hover{text-decoration:underline}
+.card a,.empty a{text-decoration:none}
+:focus-visible{outline:2px solid #1554c7;outline-offset:2px}
+.h1v{display:none}
+.hb button svg{display:block}
+#cloche{display:inline-flex;align-items:center;justify-content:center}
+#cloche.hide{display:none}
+.nbadge{background:#c4122f;font-size:11px}
+/* Aujourd'hui : trois actions compactes */
+.jact{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:8px;margin:4px 0 16px}
+.jab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:64px;border-radius:14px;border:1px solid var(--line);background:#fff;color:var(--ink);font:inherit;font-size:14px;font-weight:600;cursor:pointer;width:100%}
+.jab .ic{margin:0;width:22px;height:22px}
+.jab.sc{background:#0f1b3d;border-color:#0f1b3d;color:#fff}.jab.mv{background:#1554c7;border-color:#1554c7;color:#fff}
+.jab:active{transform:scale(.98)}
+.jdots{font-size:16px;letter-spacing:2px;line-height:22px;height:22px}
+.jplus{position:relative}
+.jmenu{position:absolute;right:0;top:calc(100% + 6px);z-index:30;background:#fff;border-radius:14px;box-shadow:0 10px 30px rgba(15,27,61,.18);padding:8px;display:flex;flex-direction:column;gap:6px;min-width:240px}
+.jmenu.hide{display:none}
+.jmenu .btn{justify-content:flex-start;text-align:left;width:100%}
+.jnav{min-width:44px;min-height:44px;padding:0;display:inline-flex;align-items:center;justify-content:center;font-size:22px}
+.jey{letter-spacing:.04em!important;text-transform:none!important;font-weight:700!important}
+/* états vides plus discrets */
+.empty{padding:12px 14px;font-size:14px;color:var(--mut)}
+/* tableaux : texte jamais sous 12 px */
+table{font-size:13px}
+th{color:var(--mut)}
+@media (max-width:700px){
+  body{font-size:15px}
+  header h1 .h1f{display:none}
+  header h1 .h1v{display:inline}
+  header h1{font-size:20px}
+  header .hb button{min-width:44px;min-height:44px;padding:0;display:inline-flex;align-items:center;justify-content:center}
+  .btn,.btn.sm,.chip,.chip.sm{min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:4px}
+  .btn.sm,.chip,.chip.sm{font-size:14px;padding:0 14px}
+  .seg button{min-height:40px;font-size:14px}
+  .ftabs button,.ftabs a{min-height:44px;font-size:15px}
+  .chips.stabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent);padding-right:24px}
+  .chips.stabs::-webkit-scrollbar{display:none}
+  input:not([type=checkbox]):not([type=radio]),select,textarea{min-height:44px;font-size:16px}
+  input[type=checkbox],input[type=radio]{width:22px;height:22px;accent-color:#1554c7}
+  .pill{font-size:13px}
+  table{font-size:13px}
+  td,th{padding-top:8px;padding-bottom:8px}
+}
+@media (max-width:700px){
+  nav#nav>button{font-size:11px!important;letter-spacing:-.03em;padding-left:0!important;padding-right:0!important}
+  #vcbar button,#vcX{min-height:44px}
+  nav#nav>button[data-v="jour"]{flex-grow:1.3!important}
+  .smrb2{min-height:44px}
+}
+
+/* texte d'écran jamais sous 12 px (les grilles très denses du calendrier et l'impression ne changent pas) */
+.vgr span,.vvl,.vdec,.blk,.m .r,.foot,.ab-tag,.tag,.lchip,.cat,.rt table,#rc .chip,#rvv .chip,.jk span,.pt,.pt .po,.ltab .lg,.ltab .lh span,.ltab .l2,.ltab .ld,.jpre,.rdvl,.pgt td.rdvc .rv,.nci .nct em,header small#sub,.grid.g4 .kpi .l,.grid.g4>.kpi .l,.grid.g4 .kpi .s,.grid.g4>.kpi .s,.fzc,.fzc small,.fzh,.tcat,.lzb,.pgt td.ph,.pl2,.pdd,.pdc,.wsd span,.wseg,.pg-l .pt .tcat,.pg-l .pt .po,.pg-l .pt .smrd,.lp-non,.pcs .tag,.dbl b:after,.fiet th.fc,.bseg,.info .l,.m .o span,.wcol .vb,.pkt small,.pcl,.cav,.smrd i,.mnu-t,.lch .cav,.tdy,.fiet td.fcel small,.rpeg button span,.muz th,.pm th{font-size:12px!important}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
-<header><div><div class="k">Pôle France Relève<span class="k2"> · Châtenay-Malabry</span></div><h1 id="titre"><span class="h1a">France </span>Fleuret Hommes</h1><small id="sub"></small></div><div class="hb"><small id="maj"></small><button id="refresh" class="hide" title="Recharger les données">↻<span class="lbl"> Actualiser</span></button><button id="compte" class="hide" title="Choisir mon e-mail et mon mot de passe">🔑</button><button id="menuH" class="hide" title="Menu" aria-label="Menu" onclick="navPlus()"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><button id="cloche" class="hide" title="Notifications">🔔</button><button id="logout" class="hide" title="Déconnexion">⏻<span class="lbl"> Déconnexion</span></button><img class="ffe" onerror="this.style.display='none'" src="https://www.ffescrime.fr/wp-content/uploads/2026/10/logo-escrime-ffe.png" alt="Fédération Française d'Escrime"></div></header>
+<header><div><div class="k">Pôle France Relève<span class="k2"> · Châtenay-Malabry</span></div><h1 id="titre"><span class="h1a">France </span><span class="h1f">Fleuret Hommes</span><span class="h1v"></span></h1><small id="sub"></small></div><div class="hb"><small id="maj"></small><button id="refresh" class="hide" title="Recharger les données">↻<span class="lbl"> Actualiser</span></button><button id="compte" class="hide" title="Choisir mon e-mail et mon mot de passe" aria-label="Mon compte"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="m11 12 9-9M17 6l3 3M15 8l2 2"/></svg></button><button id="menuH" class="hide" title="Menu" aria-label="Menu" onclick="navPlus()"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><button id="cloche" class="hide" title="Notifications" aria-label="Notifications"></button><button id="logout" class="hide" title="Déconnexion">⏻<span class="lbl"> Déconnexion</span></button><img class="ffe" onerror="this.style.display='none'" src="https://www.ffescrime.fr/wp-content/uploads/2026/10/logo-escrime-ffe.png" alt="Fédération Française d'Escrime"></div></header>
 <nav id="nav" class="hide"></nav>
 <main><div id="vcbar" class="hide"></div><div id="stabs"></div><div id="load"><span class="spin"></span>Chargement…</div><div id="nlues"></div><div id="app"></div></main>
 <div id="print"></div>
@@ -1159,7 +1221,7 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
 function render(){
   killCharts();
   var g=grpDe(VIEW);if(g)SUBV[g]=VIEW;
-  try{var T=D&&D.user?tabsDe(D.user):[],tg=T.filter(function(x){return x[0]===(g||VIEW);})[0],sv=g&&GRP[g]?GRP[g].filter(function(x){return x[0]===VIEW;})[0]:null,nb=$('nav').querySelector('[data-v="'+VIEW+'"] .nl'),pn=tg?tg[1]+(sv&&GRP[g].length>1?' › '+sv[1]:''):(nb?nb.textContent:'');var kk=document.querySelector('header .k');if(kk)kk.innerHTML='<span class="k1">Pôle France Relève</span>'+(pn?'<span class="kv"><span class="k1"> · </span>'+esc(pn)+'</span>':'');}catch(e){}
+  try{var T=D&&D.user?tabsDe(D.user):[],tg=T.filter(function(x){return x[0]===(g||VIEW);})[0],sv=g&&GRP[g]?GRP[g].filter(function(x){return x[0]===VIEW;})[0]:null,nb=$('nav').querySelector('[data-v="'+VIEW+'"] .nl'),pn=tg?tg[1]+(sv&&GRP[g].length>1?' › '+sv[1]:''):(nb?nb.textContent:'');var hv=document.querySelector('#titre .h1v');if(hv)hv.textContent=tg?tg[1]:(nb?nb.textContent:'');var kk=document.querySelector('header .k');if(kk)kk.innerHTML='<span class="k1">Pôle France Relève</span>'+(pn?'<span class="kv"><span class="k1"> · </span>'+esc(pn)+'</span>':'');}catch(e){}
   [].forEach.call($('nav').children,function(b){b.classList.toggle('on',b.dataset.v===VIEW||b.dataset.v===g);});
   [].forEach.call($('nav').querySelectorAll('.nsub'),function(x){x.classList.toggle('open',x.dataset.g===g);});
   var fm0=famDe(VIEW);[].forEach.call($('nav').querySelectorAll('.nsub [data-sv]'),function(b){if(b.dataset.f&&b.dataset.f===fm0)b.dataset.sv=VIEW;b.classList.toggle('on',b.dataset.sv===VIEW||(!!b.dataset.f&&b.dataset.f===fm0));});
@@ -1304,7 +1366,7 @@ function vLecons(){
   if(nP)h+='<div class="propbar"><div><i class="ic ic-auto"></i><b>'+nP+' leçon'+(nP>1?'s':'')+' proposée'+(nP>1?'s':'')+'</b> (cadres en pointillés). Elles restent invisibles pour les tireurs tant qu\'elles ne sont pas validées. Touchez une leçon pour la valider seule, la modifier ou la supprimer.</div><div class="row"><button class="btn pr" id="lval">✓ Tout valider</button><button class="btn sm" id="ldel">Tout effacer</button></div></div>';
   if(D.maitre&&!D.lecons.length&&D.maitre.some(function(n){return n;}))h+='<div class="mut sm" style="margin-bottom:8px">Cette semaine a déjà '+D.maitre.reduce(function(a,b){return a+b;},0)+' leçons dans l\'onglet semaine du fichier maître. Dès que vous placez des leçons ici, ce sont elles qui s\'affichent dans l\'onglet Semaine.</div>';
   h+='<div class="pg"><div class="pg-l"><div class="sec" style="margin-top:0">Tireurs · objectifs</div><div class="mut sm" style="margin-bottom:6px">Survolez un tireur pour voir ses créneaux possibles · cliquez-le (ou glissez-le) puis cliquez une case verte.</div>'+ti.map(function(p){var c=plCount(p.nom),on=PL.sel.indexOf(p.nom)>=0,src=(D.dispo[p.nom]||{}).src;
-    var kc=tCat(p.nom);return '<div class="pt'+(on?' on':'')+(kc?' tc-'+kc:'')+'" draggable="true" data-t="'+esc(p.nom)+'"><span class="pn" title="'+esc(p.nom)+'">'+esc(p.nom)+(src==='semaine'?'<i class="pdot" title="Dispos de la semaine saisies"></i>':'')+(kc?' <span class="tcat">'+kc+'</span>':'')+'</span><span class="po pdl '+(p.cible&&c.l>=p.cible?'ok':'')+'" title="Leçons placées : '+c.l+' sur '+(p.cible||0)+'"><b>L</b>'+ptDots(c.l,p.cible||0)+'</span><span class="po pdl '+(p.dbl&&c.d>=p.dbl?'ok':'')+'" title="Doublettes : '+c.d+' sur '+(p.dbl||0)+'"><b>D</b>'+ptDots(c.d,p.dbl||0)+'</span>'+(SMRW&&p.groupe==='POLISTE'?(function(){var o=smrObj(p.nom),k=smrCount(p.nom);return Object.keys(o).map(function(t){return '<span class="po smrb '+(k[t]>=o[t]?'ok':'')+'" style="--sc:'+coachCol('SMR '+(t==='psy'?'PSY':t==='diet'?'DIET':'MED'))+'" title="SMR '+t+' : placé / objectif (sur les semaines SMR)">'+SMR_ICO[t]+' '+k[t]+'/'+o[t]+'</span>';}).join('');})():'')+''+(function(){var e=(D.smrEtat||{})[p.nom];if(!e)return '';return '<span class="smrd" title="Suivi médical de la saison : ✓ fait · 📅 prévu · ○ à prendre">'+SMRT.map(function(x){var c=e[x[0]];return '<i class="'+(c?(c.statut==='fait'?'f':c.statut==='proposé'?'pp':'p'):'v')+'" title="'+x[2]+' : '+(c?(c.statut==='fait'?'fait le ':c.statut==='proposé'?'pré-attribué le ':'prévu le ')+frD(c.date):'à prendre')+'">'+x[1]+'</i>';}).join('')+'</span>';})()+'<span class="pe2" data-obj="'+esc(p.nom)+'" title="Objectifs et disponibilités">✎</span></div>';}).join('')+'</div><div class="pg-r">';
+    var kc=tCat(p.nom);return '<div class="pt'+(on?' on':'')+(kc?' tc-'+kc:'')+'" draggable="true" data-t="'+esc(p.nom)+'"><span class="pn" title="'+esc(p.nom)+'">'+esc(p.nom)+(src==='semaine'?'<i class="pdot" title="Dispos de la semaine saisies"></i>':'')+(kc?' <span class="tcat">'+kc+'</span>':'')+'</span><span class="po pdl '+(p.cible&&c.l>=p.cible?'ok':'')+'" title="Leçons placées : '+c.l+' sur '+(p.cible||0)+'"><b>L</b>'+ptDots(c.l,p.cible||0)+'</span><span class="po pdl '+(p.dbl&&c.d>=p.dbl?'ok':'')+'" title="Doublettes : '+c.d+' sur '+(p.dbl||0)+'"><b>D</b>'+ptDots(c.d,p.dbl||0)+'</span>'+(SMRW&&p.groupe==='POLISTE'?(function(){var o=smrObj(p.nom),k=smrCount(p.nom);return Object.keys(o).map(function(t){return '<span class="po smrb '+(k[t]>=o[t]?'ok':'')+'" style="--sc:'+coachCol('SMR '+(t==='psy'?'PSY':t==='diet'?'DIET':'MED'))+'" title="SMR '+t+' : placé / objectif (sur les semaines SMR)">'+SMR_ICO[t]+' '+k[t]+'/'+o[t]+'</span>';}).join('');})():'')+''+(function(){var e=(D.smrEtat||{})[p.nom];if(!e)return '';return '<span class="smrd" title="Suivi médical de la saison : ✓ fait · prévu · ○ à prendre">'+SMRT.map(function(x){var c=e[x[0]];return '<i class="'+(c?(c.statut==='fait'?'f':c.statut==='proposé'?'pp':'p'):'v')+'" title="'+x[2]+' : '+(c?(c.statut==='fait'?'fait le ':c.statut==='proposé'?'pré-attribué le ':'prévu le ')+frD(c.date):'à prendre')+'">'+x[1]+'</i>';}).join('')+'</span>';})()+'<span class="pe2" data-obj="'+esc(p.nom)+'" title="Objectifs et disponibilités">✎</span></div>';}).join('')+'</div><div class="pg-r">';
   if(PL.vue===undefined)PL.vue='semaine';if(PL.jour===undefined){PL.jour=Math.max(0,JD.findIndex(function(x,k){return plDay(k)>=today();}));}
   PL.vue='semaine';h+='<div class="pdw">';
   for(var i=0;i<6;i++){if(PL.vue==='jour'&&i!==PL.jour)continue;if(PL.vue!=='jour'&&i===5&&!D.lecons.some(function(l){return l.date===plDay(5);}))continue;var co=plCoachesDay(i);if(MOB&&PL.mc&&PL.mc!=='*'){var co0=co.length;co=co.filter(function(c){return c.nom===PL.mc;});if(co0&&!co.length){h+='<div class="pd pdv"><b>'+esc(JD[i])+' '+cDate(plDay(i)).getDate()+'</b> <span class="mut sm">· '+esc(PL.mc)+' ne donne pas de leçon ce jour-là</span></div>';continue;}}if(!co.length){if(PL.vue==='jour')h+='<div class="card empty">Aucun maître d\'armes disponible ce jour-là.</div>';continue;}var d=plDay(i),sl=plSlots(i),J=(D.jours||[]).filter(function(j){return j.date===d;})[0];
@@ -1561,7 +1623,7 @@ function vCalendrier(){
   $('cm').onclick=function(e){var m=e.target.dataset.m;if(m){CAL.mode=m;vCalendrier();}};
   $('cf').onchange=function(){CAL.tir=this.value;vCalendrier();};
   if($('ch'))$('ch').onchange=function(){CAL.hide=this.checked;vCalendrier();};
-  $('cpr').onclick=function(){if(CAL.mode==='annee'){var b=this;b.disabled=true;b.textContent='Préparation…';run('getEntrainementsSaison',KEY).then(function(ent){b.disabled=false;b.textContent='🖨 Imprimer';doPrint(printAnnuel(ent));}).catch(function(e){b.disabled=false;b.textContent='🖨 Imprimer';alert(e.message);});return;}if(CAL.mode==='planning'){doPrint(printEpreuves());return;}doPrint((CAL.mode==='liste'?'<style>@page{size:A3 landscape;margin:6mm}</style>':'')+printHead('Pôle France Relève · fleuret hommes'+(CAL.tir?' · '+CAL.tir:''),t,'Imprimé le '+new Date().toLocaleDateString('fr-FR'))+$('cb').innerHTML);};
+  $('cpr').onclick=function(){if(CAL.mode==='annee'){var b=this;b.disabled=true;b.textContent='Préparation…';run('getEntrainementsSaison',KEY).then(function(ent){b.disabled=false;b.textContent='Imprimer';doPrint(printAnnuel(ent));}).catch(function(e){b.disabled=false;b.textContent='Imprimer';alert(e.message);});return;}if(CAL.mode==='planning'){doPrint(printEpreuves());return;}doPrint((CAL.mode==='liste'?'<style>@page{size:A3 landscape;margin:6mm}</style>':'')+printHead('Pôle France Relève · fleuret hommes'+(CAL.tir?' · '+CAL.tir:''),t,'Imprimé le '+new Date().toLocaleDateString('fr-FR'))+$('cb').innerHTML);};
   $('cadd').onclick=function(){competForm(null);};
   $('eadd').onclick=function(){evtForm(null);};
   bindPrio($('cb'));
@@ -1992,7 +2054,7 @@ function drawSeance(){
   }else if(v==='contenu'){
     var aContenu=c.exercices.length||c.modEx.length||(c.matchs||[]).length;
     if(aContenu&&!c.edit){m+=ensembleHtml()+'<button class="btn" id="edC" style="margin-top:10px">✎ Modifier le contenu</button><div style="display:none">';}
-    else if(aContenu)m+='<button class="btn sm" id="vuC" style="margin-bottom:8px">👁 Vue d\'ensemble</button>';
+    else if(aContenu)m+='<button class="btn sm" id="vuC" style="margin-bottom:8px"><i class="ic ic-eye"></i>Vue d\'ensemble</button>';
     m+='<div class="grid g3"><div><span class="lab">Date</span><input type="date" id="sD" value="'+esc(c.date)+'"></div><div><span class="lab">Heure</span><input id="sH" value="'+esc(c.h)+'"></div><div><span class="lab">Type</span><select id="sT">'+opts(['Assauts','Assauts en doublette','Fondamentaux','Fondamentaux + assauts','Leçons','Prépa physique','Récup','Compétition','Autre'],null,c.type)+'</select></div><div><span class="lab">Durée (min)</span><input id="sDu" type="number" value="'+esc(c.duree)+'" placeholder="90"></div><div><span class="lab">Intensité demandée (1-10)</span><input id="sI" type="number" min="1" max="10" value="'+esc(c.intensite)+'"></div><div><span class="lab">Encadrant(s)</span><input id="sC" value="'+esc(c.coach)+'"></div><div><span class="lab">Repos entre matchs</span><input id="sR" value="'+esc(c.repos)+'" placeholder="2 min"></div></div><div class="mut sm" style="margin-top:4px">Intensité et repos valent pour toute la séance.</div>';
     m+='<span class="lab">Thème / consignes</span><textarea id="sCo" rows="2" placeholder="Ex. : poules de 15 touches, repos 2 min, travail de la parade 4">'+esc(c.consignes)+'</textarea>';
     if(c.modEx.length)m+='<div class="sec">Fait dans le module Assauts</div><div class="card" style="padding:10px">'+c.modEx.map(function(e){return '<div class="sm">'+esc(String(e.consignes).replace(/^\[Assauts\]\s*/,''))+' · <span class="mut">'+(e.n15?e.n15+' matchs en 15':e.n5?e.n5+' matchs en 5':'')+'</span></div>';}).join('')+'</div>';
@@ -2192,8 +2254,8 @@ function vJour(){
   if(!c||Date.now()-c.t>60000)jourData(off,function(){if(VIEW==='jour'&&!$('modal').innerHTML&&JOUR.d===dj)vJour();});
   var s=r?r.semaine:(off===0?D.semaine:null),j=s&&s.jours.filter(function(x){return x.date===dj;})[0];
   var faites=r?r.seances.filter(function(x){return x.date===dj;}):[],now=new Date(),nm=now.getHours()*60+now.getMinutes();
-  var d=cDate(dj),h='<div class="row sp wrap" style="margin-bottom:10px;gap:8px"><div class="row" style="gap:6px;align-items:center"><button class="btn sm jnav" id="jPrev" aria-label="Jour précédent">‹</button><div style="min-width:170px;text-align:center"><div class="mut sm jey" style="text-transform:uppercase;letter-spacing:.1em;font-weight:800">'+(estAuj?'Aujourd\'hui':dj===cIso(cAdd(new Date(),1))?'Demain':dj===cIso(cAdd(new Date(),-1))?'Hier':'&nbsp;')+'</div><h2 style="margin:2px 0 0">'+['Dimanche','Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi'][d.getDay()]+' '+d.getDate()+' '+MOIS[d.getMonth()]+'</h2><div class="mut sm" style="font-weight:700;color:var(--acc,#0a5bc4)">Semaine '+isoW(d)+'</div></div><button class="btn sm jnav" id="jNext" aria-label="Jour suivant">›</button>'+(estAuj?'':'<button class="btn sm" id="jAuj">Aujourd\'hui</button>')+'</div><button class="btn sm" id="jNew">+ Séance hors planning</button><button class="btn sm" id="jPres"><i class="ic ic-clip"></i>Suivi des présences</button></div>';
-  h+='<div class="duo">'+(estAuj?'<button class="duob sc" id="jSc"><span class="di">⚔</span><b>Score</b><small>match, rotation, assauts</small></button>':'')+'<button class="duob mv" id="jMic"><span class="di">🎤</span><b>Mémo vocal</b><small>absence, rdv, tâche, note…</small></button></div>';
+  var d=cDate(dj),h='<div class="row sp wrap" style="margin-bottom:10px;gap:8px"><div class="row" style="gap:6px;align-items:center"><button class="btn sm jnav" id="jPrev" aria-label="Jour précédent">‹</button><div style="min-width:170px;text-align:center"><div class="mut sm jey" style="text-transform:uppercase;letter-spacing:.1em;font-weight:800">'+(estAuj?'Aujourd\'hui':dj===cIso(cAdd(new Date(),1))?'Demain':dj===cIso(cAdd(new Date(),-1))?'Hier':'&nbsp;')+'</div><h2 style="margin:2px 0 0">'+['Dimanche','Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi'][d.getDay()]+' '+d.getDate()+' '+MOIS[d.getMonth()]+'</h2><div class="mut sm" style="font-weight:700;color:var(--acc,#0a5bc4)">Semaine '+isoW(d)+'</div></div><button class="btn sm jnav" id="jNext" aria-label="Jour suivant">›</button>'+(estAuj?'':'<button class="btn sm" id="jAuj">Aujourd\'hui</button>')+'</div></div>';
+  h+='<div class="jact">'+(estAuj?'<button class="jab sc" id="jSc"><i class="ic ic-swords"></i>Score</button>':'')+'<button class="jab mv" id="jMic"><i class="ic ic-mic"></i>Mémo vocal</button><div class="jplus"><button class="jab" id="jPl" aria-expanded="false"><span class="jdots" aria-hidden="true">•••</span>Plus…</button><div class="jmenu hide" id="jMn"><button class="btn" id="jNew">+ Séance hors planning</button><button class="btn" id="jPres"><i class="ic ic-clip"></i>Suivi des présences</button></div></div></div>';
   if(j&&j.evt)h+='<div class="evt" style="margin-top:10px">'+evtHtml(j.evt)+'</div>';
   /* mémos */
   var ms=r&&r.memos?r.memos:[],aFaire=ms.filter(function(m){return m.statut==='À faire'&&(!m.date||m.date<=dj);}),annonces=ms.filter(function(m){return m.date===dj&&m.statut!=='À faire';});
@@ -2232,6 +2294,7 @@ function vJour(){
   if($('jAuj'))$('jAuj').onclick=function(){JOUR.d=td;vJour();};
   $('jMic').onclick=memoVocalUI;if($('jSc'))$('jSc').onclick=scoreDirect;
   if($('jPres'))$('jPres').onclick=vPresences;
+  if($('jPl'))$('jPl').onclick=function(e){e.stopPropagation();var m=$('jMn'),o=m.classList.toggle('hide');this.setAttribute('aria-expanded',o?'false':'true');};
   $('jNew').onclick=function(){openSeance(null,{date:dj,h:estAuj?tfmt(Math.round(nm/15)*15):'17h',type:'Assauts',lieu:'Salle d\'armes'});};
   function seanceDe(id){var x=(JOUR.c||{})[off];return x?x.r.seances.filter(function(f){return f.id===id;})[0]:null;}
   [].forEach.call(document.querySelectorAll('[data-jopen]'),function(b){b.onclick=function(){var p=JSON.parse(b.dataset.jopen);openSeance(seanceDe(p.id),p);};});
@@ -2328,7 +2391,7 @@ function isoJ(n){return cIso(cAdd(new Date(),-n));}
 function joursListe(n){var l=[];for(var i=n-1;i>=0;i--)l.push(isoJ(i));return l;}
 function jjmm(iso){var d=cDate(iso);return ['di','lu','ma','me','je','ve','sa'][d.getDay()]+' '+d.getDate();}
 var WIT=[['total','Total','/25'],['s','Sommeil','/5'],['f','Forme','/5'],['c','Courbatures','/5'],['hu','Humeur','/5'],['st','Stress','/5']];
-function wCol(k,v){if(v==null||v==='')return 'background:var(--bg2,#f0f2f5);color:#9aa1ad';v=Number(v);
+function wCol(k,v){if(v==null||v==='')return 'background:var(--bg2,#f0f2f5);color:#5f6878';v=Number(v);
   if(k==='total')return v<=13?'background:var(--bad-bg);color:var(--bad)':v<=17?'background:var(--warn-bg);color:var(--warn)':'background:var(--ok-bg);color:var(--ok)';
   return v<=2?'background:var(--bad-bg);color:var(--bad)':v===3?'background:var(--warn-bg);color:var(--warn)':'background:var(--ok-bg);color:var(--ok)';}
 function tirDe(cle){return D.tireurs.filter(function(t){return t.cle===cle;})[0];}
@@ -2596,7 +2659,7 @@ function drParPersonne(){
     h+='<div class="sec">'+esc(r)+' <span class="mut" style="font-weight:500">· '+esc(DR_DESC[r]||'')+'</span></div><div class="card drl" style="padding:2px 12px">'+l.map(function(x){
       var inf=[drQuand(x.der)+(x.nb?' · '+x.nb+' fois':''),x.mdp?'e-mail + mot de passe':'lien seul',x.notif?'🔔 '+x.app.join(', '):'🔕 pas de notifications'];
       if(x.sel)inf.push('sélection '+x.sel);if(x.rappel)inf.push('rappel wellness');if((r==='Tireur'||r==='Coach')&&!x.profil)inf.push('⚠ pas de profil leçons');
-      return '<div class="dri"><div class="drn"><b>'+esc(x.nom)+(x.admin?' <span class="pill p-acc" style="font-size:11px">admin</span>':'')+'</b><small>'+esc(inf.join(' · '))+'</small></div><div class="drb"><button class="btn sm" data-drm="'+esc(x.nom)+'">Modifier</button>'+(x.admin?'':'<button class="btn sm ghost" data-drv="'+esc(x.nom)+'">👁 Voir comme</button>')+'</div></div>';}).join('')+'</div>';});
+      return '<div class="dri"><div class="drn"><b>'+esc(x.nom)+(x.admin?' <span class="pill p-acc" style="font-size:11px">admin</span>':'')+'</b><small>'+esc(inf.join(' · '))+'</small></div><div class="drb"><button class="btn sm" data-drm="'+esc(x.nom)+'">Modifier</button>'+(x.admin?'':'<button class="btn sm ghost" data-drv="'+esc(x.nom)+'"><i class="ic ic-eye"></i>Voir comme</button>')+'</div></div>';}).join('')+'</div>';});
   h+='<div class="foot">La clé personnelle de chacun reste dans l\'onglet Accès (colonne C) et n\'est jamais affichée ici. « Voir comme » ouvre l\'appli telle que la personne la voit, en consultation seulement : rien n\'est enregistré et aucune connexion n\'est comptée à son nom.</div>';
   $('drz').innerHTML=h;
   var s=$('drS');s.oninput=function(){DR.q=s.value;var p=s.selectionStart;drParPersonne();var n=$('drS');n.focus();n.setSelectionRange(p,p);};
@@ -2631,7 +2694,7 @@ function drParRole(){
     h+='<tr><td>'+(l[2]?'&nbsp;&nbsp;':'')+esc(l[1])+'</td>'+R.map(function(r){var g=(v==='connexions'||v==='droits')&&r==='Staff',ok=T[r][v]||g;return '<td class="'+(ok?'ok':'no')+'">'+(g?'Guy':ok?'✓':'–')+'</td>';}).join('')+'</tr>';});
   h+='</table></div></div>';
   h+='<div class="sec">Ce que chacun peut enregistrer</div><div class="drc">'+R.map(function(r){var n=DR.data?DR.data.personnes.filter(function(x){return x.role===r;}):[],ex=n.filter(function(x){return !x.admin;})[0];
-    return '<div class="card"><h4>'+drPill(r)+(ex?'<button class="btn sm ghost" data-drv="'+esc(ex.nom)+'" title="Voir comme '+esc(ex.nom)+'">👁 Voir comme</button>':'')+'</h4><div class="mut sm">'+esc(DR_DESC[r])+(n.length?' · '+n.length+' personne(s)':'')+'</div><ul>'+DR_ECRIT[r].map(function(t){return '<li>'+esc(t)+'</li>';}).join('')+'</ul></div>';}).join('')+'</div>';
+    return '<div class="card"><h4>'+drPill(r)+(ex?'<button class="btn sm ghost" data-drv="'+esc(ex.nom)+'" title="Voir comme '+esc(ex.nom)+'"><i class="ic ic-eye"></i>Voir comme</button>':'')+'</h4><div class="mut sm">'+esc(DR_DESC[r])+(n.length?' · '+n.length+' personne(s)':'')+'</div><ul>'+DR_ECRIT[r].map(function(t){return '<li>'+esc(t)+'</li>';}).join('')+'</ul></div>';}).join('')+'</div>';
   h+='<div class="foot">Ce tableau est construit à partir des menus réels de l\'appli : il reste juste quand on ajoute une vue. Les sélectionneurs ne voient la sélection que pour leurs catégories. « Voir comme » (par rôle) prend la première personne de ce rôle.</div>';
   $('drz').innerHTML=h;
   [].forEach.call($('drz').querySelectorAll('[data-drv]'),function(b){b.onclick=function(){voirComme(b.dataset.drv);};});
@@ -2643,7 +2706,7 @@ function voirComme(nom){try{if(nom)sessionStorage.setItem('pfr_vc',JSON.stringif
 function vcBandeau(d){var b=$('vcbar');if(!b)return;
   if(window.PFR_TEST&&!VC){b.innerHTML='<span>🧪 <b>Version de test</b> ('+esc(APP_V)+') · les données sont les vraies : ce que vous enregistrez ici compte. Notifications désactivées.</span><button id="vcX">Ouvrir la version normale</button>';b.classList.remove('hide');b.style.background='#5b2bb5';$('vcX').onclick=function(){location.href='../';};return;}
   if(!VC){b.classList.add('hide');return;}
-  b.innerHTML='<span>👁 Vous voyez l\'appli comme <b>'+esc(VC.nom)+'</b> ('+esc(d.user.role)+') · consultation seulement</span><button id="vcX">Revenir à mon compte</button>';b.classList.remove('hide');
+  b.innerHTML='<span><i class="ic ic-eye"></i>Vous voyez l\'appli comme <b>'+esc(VC.nom)+'</b> ('+esc(d.user.role)+') · consultation seulement</span><button id="vcX">Revenir à mon compte</button>';b.classList.remove('hide');
   $('vcX').onclick=function(){voirComme(null);};
   ['refresh','compte','logout'].forEach(function(i){$(i).classList.add('hide');});}
 
@@ -2662,7 +2725,7 @@ function vSmr(){
   if(np)h+='<div class="propbar" style="margin-top:10px"><div><i class="ic ic-auto"></i><b>'+np+' rendez-vous pré-attribué'+(np>1?'s':'')+'</b> (en pointillés). Ils restent invisibles pour les tireurs tant qu\'ils ne sont pas validés. Touchez-en un pour le changer de créneau ou le supprimer.</div><div class="row"><button class="btn pr" id="smrval">✓ Tout valider et prévenir les tireurs</button><button class="btn sm" id="smreff">Tout effacer</button></div></div>';
   h+='<div class="card smrc" style="padding:6px 10px;margin-top:12px"><div class="hsc"><table class="smrt"><thead><tr><th>Tireur</th>'+SMRT.map(function(x){return '<th>'+x[1]+' '+x[2]+'</th>';}).join('')+'</tr></thead><tbody>'
     +T.map(function(t){return '<tr><td class="id"><b>'+esc(t)+'</b></td>'+SMRT.map(function(x){var c=d.etat[t]&&d.etat[t][x[0]];
-      return '<td data-lab="'+x[1]+' '+x[2]+'"><button class="smrb2 '+(c?(c.statut==='fait'?'fait':c.statut==='proposé'?'prop':'prevu'):'vide')+'" data-t="'+esc(t)+'" data-ty="'+x[0]+'"'+(c?' data-id="'+esc(c.id)+'"':'')+'>'+(c?(c.statut==='fait'?'✓ fait le '+frD(c.date):(c.statut==='proposé'?'✨ ':'📅 ')+frD(c.date)+(c.h?' · '+esc(c.h):'')):'+ à prendre')+'</button></td>';}).join('')+'</tr>';}).join('')+'</tbody></table></div></div>';
+      return '<td data-lab="'+x[1]+' '+x[2]+'"><button class="smrb2 '+(c?(c.statut==='fait'?'fait':c.statut==='proposé'?'prop':'prevu'):'vide')+'" data-t="'+esc(t)+'" data-ty="'+x[0]+'"'+(c?' data-id="'+esc(c.id)+'"':'')+'>'+(c?(c.statut==='fait'?'✓ fait le '+frD(c.date):(c.statut==='proposé'?'✨ ':'<i class="ic ic-cal"></i>')+frD(c.date)+(c.h?' · '+esc(c.h):'')):'+ à prendre')+'</button></td>';}).join('')+'</tr>';}).join('')+'</tbody></table></div></div>';
   var td=today(),CR=(d.cren||[]).filter(function(c){return c.date>=td||SMR.crenTout;});
   h+='<details class="card" style="margin-top:12px"'+(SMR.permOuv!==false?' open':'')+' id="smrp"><summary><b>Créneaux proposés par les intervenants</b> <span class="mut sm">· date, heure et nombre de places ; l\'appli les propose quand vous placez un rendez-vous</span></summary><div id="smrpf" style="margin-top:10px">'+CR.map(smrCrenLigne).join('')+'<button class="drp" data-cadd="1">+ Ajouter un créneau</button><div class="row wrap" style="gap:8px;margin-top:8px"><button class="btn pr" id="smrps">Enregistrer les créneaux</button><label class="row sm" style="gap:6px"><input type="checkbox" id="smrct" style="width:auto"'+(SMR.crenTout?' checked':'')+'> voir aussi les créneaux passés</label><span class="mut sm" id="smrpm"></span></div></div></details>';
   h+='<div class="foot">Touchez une case vide pour placer le rendez-vous (l\'appli propose les créneaux de l\'intervenant et indique si le tireur est libre), ou un rendez-vous pour le marquer fait, le déplacer ou l\'annuler. Le tireur reçoit une notification et le voit dans son planning. Les rendez-vous apparaissent aussi dans la bande « RDV » de la grille des leçons.</div>';
@@ -3580,8 +3643,9 @@ function pushActiver(){
   .then(function(){return run('pushTest',KEY);}).then(function(m){alert(m+'\n\nCet appareil est inscrit (réf. …'+PUSHFIN+'). Si la notification n\'arrive pas d\'ici 30 secondes, fermez l\'application et regardez l\'écran verrouillé.');majCloche();})
   .catch(function(e){alert(e.message);});
 }
+var ICO_CLOCHE='<svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg>';
 function majCloche(){var b=$('cloche');if(!b)return;if(!KEY){b.classList.add('hide');return;}
-  if(D&&D.user){b.classList.remove('hide');var n=(NL.l||[]).length;b.innerHTML='🔔'+(n?'<span class="nbadge">'+(n>99?'99+':n)+'</span>':'');b.title='Notifications'+(n?' · '+n+' non lue'+(n>1?'s':''):'');return;}
+  if(D&&D.user){b.classList.remove('hide');var n=(NL.l||[]).length;b.innerHTML=ICO_CLOCHE+(n?'<span class="nbadge">'+(n>99?'99+':n)+'</span>':'');b.title='Notifications'+(n?' · '+n+' non lue'+(n>1?'s':''):'');return;}
   if(pushPossible()){b.classList.remove('hide');b.textContent=Notification.permission==='granted'?'🔔':'🔕';b.title=Notification.permission==='granted'?'Notifications activées (touchez pour tester)':'Activer les notifications';}
   else if(!EN_APP&&APP_URL){b.classList.remove('hide');b.textContent='📱';b.title='Installer l\'application';}
   else if(EN_APP){b.classList.remove('hide');b.textContent='🔕';b.title='Activer les notifications';}
@@ -3867,7 +3931,7 @@ function vResultats(){
   /* filtres : arme (segmenté), catégorie (segmenté), puis vues en onglets soulignés */
   var sx=/ FD$/.test(RES.cat)?' FD':' FH',ages=cats.filter(function(c){return c.slice(-3)===sx;}),aFD=cats.some(function(c){return / FD$/.test(c);});
   var h=fieSrcSeg()+'<div class="rfil"><div class="rfil1">'+(aFD?'<div class="seg" id="rsx">'+[[' FH','Hommes'],[' FD','Dames']].map(function(x){return '<button data-sx="'+x[0]+'"'+(sx===x[0]?' class="on"':'')+'>'+x[1]+'</button>';}).join('')+'</div>':'<b class="rarme">Fleuret hommes</b>')
-    +'<div class="ract">'+(isStaff()?'<button class="ric" id="rUp" title="Recalculer depuis V6">↻</button>':'')+'<button class="ric" id="rPrM" title="Imprimer">🖨</button></div></div>'
+    +'<div class="ract">'+(isStaff()?'<button class="ric" id="rUp" title="Recalculer depuis V6">↻</button>':'')+'<button class="ric" id="rPrM" title="Imprimer"><i class="ic ic-print" style="margin:0"></i></button></div></div>'
     +'<div class="seg" id="rc">'+ages.map(function(c){return '<button data-c="'+c+'"'+(RES.cat===c?' class="on"':'')+'>'+c.slice(0,-3)+'</button>';}).join('')+'</div>'
     +'<div class="rpm hide" id="rpm"><button id="rPr">Imprimer cette catégorie</button><button id="rPr2">Imprimer toutes les catégories</button><button id="rPr3">Imprimer le tableau affiché</button></div></div><div id="rv"></div>';
   $('app').innerHTML=h;fieSrcBind();
@@ -4245,7 +4309,7 @@ function iCal(){return CAL.data?Promise.resolve(CAL.data):run('getCalendrier',KE
 function vImprimables(){
   var tir=(D.tireurs||[]).filter(function(t){return t.pole;}),g='',h='<div class="mut sm" style="margin-bottom:12px">Chaque document est recalculé au moment où vous cliquez : il reprend toujours les dernières données (planning, leçons, compétitions, résultats).</div>';
   IMPR.forEach(function(x,i){if(x.g!==g){if(g)h+='</div>';g=x.g;h+='<div class="sec">'+esc(g)+'</div><div class="grid g2">';}
-    h+='<div class="card ipc"><div class="row sp" style="align-items:flex-start;gap:12px"><div><h3 style="margin-bottom:4px">'+esc(x.t)+'</h3><div class="mut sm">'+esc(x.d)+'</div></div><span class="ipi">🖨</span></div><div class="row wrap" style="gap:6px;margin-top:12px">'
+    h+='<div class="card ipc"><div class="row sp" style="align-items:flex-start;gap:12px"><div><h3 style="margin-bottom:4px">'+esc(x.t)+'</h3><div class="mut sm">'+esc(x.d)+'</div></div><span class="ipi"><i class="ic ic-print" style="margin:0"></i></span></div><div class="row wrap" style="gap:6px;margin-top:12px">'
       +(x.sel?'<select id="ipT" style="max-width:240px">'+tir.map(function(t){return '<option value="'+esc(t.nom+' '+t.prenom)+'">'+esc(t.prenom+' '+t.nom)+'</option>';}).join('')+'</select><button class="btn pr sm" data-ip="'+i+'" data-o="">Imprimer</button>'
         :(x.o||[['Imprimer','']]).map(function(o,k){return '<button class="btn sm'+(k?'':' pr')+'" data-ip="'+i+'" data-o="'+esc(o[1])+'">'+esc(o[0])+'</button>';}).join(''))+'</div></div>';});
   $('app').innerHTML=h+'</div>';
