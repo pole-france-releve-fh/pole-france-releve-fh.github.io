@@ -12,7 +12,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="PFR Fleuret">
-<script>window.APP_V='pfr-v83';</script>
+<script>window.APP_V='pfr-v84';</script>
 
 <base target="_top">
 <meta charset="utf-8">
@@ -956,8 +956,11 @@ var RC_NO={getModule:1,getParticipants:1,getVapid:1,getEntrainementsSaison:1,get
 var RC_GARDE={getResultats:1,getImpr:1,getSelection:1,getParcoursTireur:1,getCalendrier:1};
 function rcLecture(fn){return /^get/.test(fn)&&!RC_NO[fn];}
 function rcCle(fn,a){return fn+'|'+JSON.stringify(a.slice(1))+(VC?'|vc:'+VC.nom:'');}
-function rcDisque(k,v){if(VC)return;try{var s=JSON.stringify({t:Date.now(),v:v});if(s.length<400000)localStorage.setItem('pfr_rc|'+(KEY||'')+'|'+k,s);}catch(e){}}
-function rcLire(k){if(RC.m[k]!==undefined)return RC.m[k];try{var o=JSON.parse(localStorage.getItem('pfr_rc|'+(KEY||'')+'|'+k)||'null');if(o){RC.m[k]=o.v;RC.t[k]=0;return o.v;}}catch(e){}return undefined;}
+/* tableaux de résultats : 85 % de cases vides, rangés sur l'appareil sous forme compacte (morceaux non vides) */
+function rcPack(v){if(!v||!Array.isArray(v.lignes))return v;var o={};for(var x in v)o[x]=v[x];o.lignes=null;o.lz=v.lignes.map(function(l){var r=[],i=0,n=l.length;while(i<n){if(l[i]===''||l[i]==null){i++;continue;}var j=i;while(j<n&&l[j]!==''&&l[j]!=null)j++;r.push(i,l.slice(i,j));i=j;}return [n,r];});return o;}
+function rcUnpack(v){if(!v||!v.lz)return v;v.lignes=v.lz.map(function(e){var l=new Array(e[0]);for(var i=0;i<e[0];i++)l[i]='';var r=e[1];for(var j=0;j<r.length;j+=2)for(var q=0;q<r[j+1].length;q++)l[r[j]+q]=r[j+1][q];return l;});delete v.lz;return v;}
+function rcDisque(k,v){if(VC)return;try{var s=JSON.stringify({t:Date.now(),v:rcPack(v)});if(s.length<600000)localStorage.setItem('pfr_rc|'+(KEY||'')+'|'+k,s);else localStorage.removeItem('pfr_rc|'+(KEY||'')+'|'+k);}catch(e){}}
+function rcLire(k){if(RC.m[k]!==undefined)return RC.m[k];try{var o=JSON.parse(localStorage.getItem('pfr_rc|'+(KEY||'')+'|'+k)||'null');if(o){RC.m[k]=rcUnpack(o.v);RC.t[k]=0;return RC.m[k];}}catch(e){}return undefined;}
 /* après une écriture, on ne jette plus les données : on les marque « à relire ». La vue qu'on vient de modifier relit le serveur (8 s), les autres s'affichent tout de suite puis se mettent à jour. */
 var RC_JETER={getFiche:1,getMuscu:1};
 function rcVider(tout){RC.ecrit=Date.now();Object.keys(RC.m).forEach(function(k){var f=k.split('|')[0];if(tout||RC_JETER[f]){delete RC.m[k];delete RC.t[k];}else if(!RC_GARDE[f])RC.t[k]=0;});
@@ -3875,7 +3878,7 @@ function vResultats(){
   $('rPr').onclick=function(){printResPages(false);};$('rPr2').onclick=function(){printResPages(true);};$('rPr3').onclick=printResultats;
   var d=RES.data[RES.cat];
   if(!d){$('rv').innerHTML=loading('Chargement des résultats '+RES.cat+'…');var rc0=RES.cat;run('getResultats',KEY,rc0).then(function(r){RES.data[rc0]=r;if(RES.cat===rc0&&$('rv'))vResultats();}).catch(function(e){$('rv').textContent=e.message;});return;}
-  var vues=resVues(d);if(/^(M17|M20|Senior) FH$/.test(RES.cat))vues[IMPV]=[];if(/ FH$/.test(RES.cat)&&(isStaff()||(isSel()&&D.user.selCats.indexOf(RES.cat)>=0)))vues[SELV]=[];if(!RES.vue||!vues[RES.vue])RES.vue=Object.keys(vues)[0];
+  var vues=resVues(d);if(/^(M17|M20|Senior) FH$|^(M17|M20) FD$/.test(RES.cat))vues[IMPV]=[];if(/ FH$/.test(RES.cat)&&(isStaff()||(isSel()&&D.user.selCats.indexOf(RES.cat)>=0)))vues[SELV]=[];if(!RES.vue||!vues[RES.vue])RES.vue=Object.keys(vues)[0];
   var x='<div class="utabs" id="rvv">'+Object.keys(vues).map(function(v){return '<button class="'+(RES.vue===v?'on':'')+'" data-v="'+esc(v)+'">'+esc(v)+'</button>';}).join('')+'</div>';
   x+='<div class="rsrch"><input id="rq" type="search" placeholder="🔍 Nom, club…" value="'+esc(RES.q)+'"><label class="rpole'+(RES.pole?' on':'')+'"><input type="checkbox" id="rp"'+(RES.pole?' checked':'')+'>Pôle seulement</label></div><div class="rt" id="rt"></div><div class="mut sm" style="margin-top:8px">Mis à jour le '+esc(d.maj)+' · touchez un en-tête pour trier</div>';
   $('rv').innerHTML=x;
@@ -4224,7 +4227,7 @@ function printResPages(tout){
 }
 function printResultats(){
   var d=RES.data[RES.cat];if(!d)return;
-  if(RES.vue===IMPV&&IMP[RES.cat]){var t=IMP[RES.cat];doPrint(printHead('Pôle France Relève · fleuret hommes',RES.cat.replace(' FH','')+' · classement sélectif et résultats nationaux',String(t.titre||'').replace(/^.*\(/,'(').replace(/\)$/,')'))+imprHtml(t,true));return;}
+  if(RES.vue===IMPV&&IMP[RES.cat]){var t=IMP[RES.cat];doPrint(printHead('Pôle France Relève · '+(/ FD$/.test(RES.cat)?'fleuret dames':'fleuret hommes'),RES.cat.replace(/ F[HD]$/,'')+' · classement sélectif et résultats nationaux',String(t.titre||'').replace(/^.*\(/,'(').replace(/\)$/,')'))+imprHtml(t,true));return;}
   var tab=$('rt').cloneNode(true),more=tab.querySelector('#rMore');if(more)more.remove();
   doPrint(printHead('Pôle France Relève · '+(/ FD$/.test(RES.cat)?'fleuret dames':'fleuret hommes'),RES.cat+' · '+RES.vue+(RES.pole?' · pôle':''),'Mis à jour le '+d.maj)+'<div class="rt">'+tab.innerHTML+'</div>');
 }
