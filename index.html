@@ -12,7 +12,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="PFR Fleuret">
-<script>window.APP_V='pfr-v88';</script>
+<script>window.APP_V='pfr-v91';</script>
 
 <base target="_top">
 <meta charset="utf-8">
@@ -1036,6 +1036,25 @@ th{color:var(--mut)}
 .pg.lmob .pg-l .pt .smrd{display:none}
 .pgs .pgt th:first-child{border-radius:0!important}
 .pg.lmob .pg-l .pt{flex-wrap:nowrap!important;align-items:center}.pg.lmob .pg-l .pt .pe2{margin-left:2px;min-width:32px}
+
+/* ===== Fond teinté (v89, choix de Guy) : plus de bord de couleur sur le côté des encadrés, la couleur teinte tout le fond ===== */
+.slot.done,.slot.todo,.slot.sl,.lcard,.lco:not(.utabs),.ecard,.mcp,.wsc,div.cmp,div.cmp.int,div.cmp.nat,div.cmp.reg{border-left:0!important}
+.slot.sl{background:color-mix(in srgb,var(--sc,#c7c7cc) 12%,#fff)!important}
+.slot.done:not(.sl){background:var(--ok-bg,#e6f4ec)!important}.slot.todo:not(.sl){background:#fff}
+.lcard{background:color-mix(in srgb,var(--c) 11%,#fff)!important}
+.lco:not(.utabs){background:color-mix(in srgb,var(--c) 11%,#fff);border-radius:10px;padding:6px 10px!important}
+.ecard{background:color-mix(in srgb,var(--ec) 13%,#fff)!important}
+.mcp{background:color-mix(in srgb,var(--c) 10%,#fff)!important}
+.wsc{background:var(--bad-bg,#fdecea);border-radius:10px;padding:6px 10px!important}
+div.cmp,div.cmp.int{background:color-mix(in srgb,var(--comp,#0f1b3d) 8%,#fff)!important}
+div.cmp.nat{background:color-mix(in srgb,var(--acc) 9%,#fff)!important}div.cmp.reg{background:#f1f2f5!important}
+.pg-l .pt,.pg-l .pt[class*="tc-"]{border-left:1px solid transparent!important;border-color:transparent!important;background:color-mix(in srgb,var(--ptc,#c5cbd8) 16%,#fff)!important}
+.pg-l .pt.on{background:#0f1b3d!important}
+.pgs .pl2,.pgs .pl2.en{border-left:0!important}
+.lsum span{border-left:0!important}
+.pgs .pgt th,.pdw .pd:has(.pgd) .pgs .pgt th{background:color-mix(in srgb,var(--lc,#7b7f99) 16%,#fff)!important;box-shadow:none!important}
+.pgs .pgt th:first-child,.pdw .pd:has(.pgd) .pgs .pgt th:first-child{background:transparent!important}
+.pgs .pl2{background:color-mix(in srgb,var(--lc) 18%,#fff)!important}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -1470,7 +1489,7 @@ function vLecons(){
     if(hors.length)h+='<div class="hors"><b>⚠ Hors de la grille ('+hors.length+')</b> · touchez pour déplacer ou corriger : '+hors.map(function(l){return '<span class="pl2'+(/entretien/i.test(l.note)?' en':'')+'" draggable="true" data-l="'+D.lecons.indexOf(l)+'" style="--lc:'+coachCol(l.coach)+';display:inline-block;margin:2px">'+(isSmr(l)?(SMR_ICO[smrTy(l.note)||smrTy(l.coach)]||'')+' ':'')+esc(l.h)+' '+esc(l.coach)+' · '+esc(l.tireur)+'</span>';}).join('')+'</div>';
     h+='</div>';}
   h+='</div></div></div><div class="plegend"'+(MOB?' hidden':'')+'><span><i class="lg-fr"></i>maître d\'armes disponible</span><span><i class="lg-na"></i>indisponible</span><span><i class="lg-hl"></i>possible pour le tireur choisi</span><span><i class="lg-tl"></i>tireur libre, maître d\'armes pris</span><span><i class="lg-ok"></i>leçon validée</span><span><i class="lg-pr"></i>leçon proposée (à valider)</span><span><i class="lg-db"></i>doublette</span></div><div class="mut sm">Pour placer une leçon : touchez une case pour voir qui est disponible à ce moment-là, ou choisissez d\'abord un tireur '+(MOB?'en haut':'à gauche')+' puis une case verte. Touchez une leçon pour la modifier, la valider ou la supprimer.</div>';
-  h+='<div class="sec">Maîtres d\'armes</div><div class="lsum">'+plProf('Coach').map(function(p){var n=D.lecons.filter(function(l){return l.coach===p.nom;}).length;return '<span style="border-left:4px solid '+coachCol(p.nom)+';cursor:pointer" data-ed="'+esc(p.nom)+'">'+esc(p.nom)+' <b>'+n+'</b>/'+(p.max||'–')+' ✎</span>';}).join('')+'</div>';
+  h+='<div class="sec">Maîtres d\'armes</div><div class="lsum">'+plProf('Coach').map(function(p){var n=D.lecons.filter(function(l){return l.coach===p.nom;}).length;return '<span style="background:color-mix(in srgb,'+coachCol(p.nom)+' 14%,#fff);border-color:transparent;cursor:pointer" data-ed="'+esc(p.nom)+'">'+esc(p.nom)+' <b>'+n+'</b>/'+(p.max||'–')+' ✎</span>';}).join('')+'</div>';
   $('app').innerHTML=h;
   if($('ldsp'))$('ldsp').onclick=function(){VIEW='dispos';render();};
   function hl(names){[].forEach.call(document.querySelectorAll('td.pc2[data-s]'),function(td){var i=+td.dataset.i,s=+td.dataset.s,ok=names.length>0&&plCellOk(i,td.dataset.c,s,names);td.classList.toggle('hl',ok);td.classList.toggle('tl',!ok&&names.length>0&&names.every(function(n){return plAllowed(plCoachP(td.dataset.c),n);})&&plTLibre(i,s,names));});
@@ -1838,10 +1857,10 @@ function cDay(){
   var iso=cIso(CAL.d),E=cOn(iso),T=cTrav(iso),h='<div class="row sp wrap" style="margin-bottom:8px"><span></span><button class="btn sm" data-sw="'+cIso(cLun(CAL.d))+'">Programme d\'entraînement de la semaine ›</button></div>';
   var V=cVac(iso),F=cFer(iso),S=cEv(iso);
   if(V||F)h+='<div class="card" style="margin-bottom:8px;background:#e8f1fb;color:#2e5f8a;font-weight:700">'+esc([F&&F.titre,V&&V.titre].filter(Boolean).join(' · '))+'</div>';
-  h+=S.map(function(e){return '<div class="card" data-v="'+CAL.data.evts.indexOf(e)+'" style="margin-bottom:8px;border-left:5px solid '+eCol(e)+';cursor:pointer"><b>◆ '+esc(e.titre)+'</b> <span class="mut sm">'+esc(e.type)+' · '+esc(cDates(e))+'</span>'+(e.lieu?'<div>'+esc(e.lieu)+'</div>':'')+(e.qui?'<div class="mut sm">Qui : '+esc(e.qui)+'</div>':'')+(e.notes?'<div class="mut sm">'+esc(e.notes)+'</div>':'')+'</div>';}).join('');
+  h+=S.map(function(e){return '<div class="card" data-v="'+CAL.data.evts.indexOf(e)+'" style="margin-bottom:8px;background:color-mix(in srgb,'+eCol(e)+' 12%,#fff);cursor:pointer"><b>◆ '+esc(e.titre)+'</b> <span class="mut sm">'+esc(e.type)+' · '+esc(cDates(e))+'</span>'+(e.lieu?'<div>'+esc(e.lieu)+'</div>':'')+(e.qui?'<div class="mut sm">Qui : '+esc(e.qui)+'</div>':'')+(e.notes?'<div class="mut sm">'+esc(e.notes)+'</div>':'')+'</div>';}).join('');
   if(!E.length&&!T.length)return h+(S.length?'':'<div class="card empty">Aucune compétition ce jour-là'+(CAL.tir?' pour '+esc(CAL.tir):'')+'.</div>');
   h+=T.map(function(e){return '<div class="card" style="margin-bottom:8px;border-left:4px dashed '+cCol(e)+'">✈ '+(iso===e.dep?'Départ':iso===e.ret?'Retour':'En déplacement')+' · <b>'+esc(e.nom)+' · '+esc(e.lieu)+'</b> <span class="mut sm">('+esc(cDates(e))+')</span></div>';}).join('');
-  return h+E.map(function(e){return '<div class="card" data-ce="'+CAL.data.ev.indexOf(e)+'" style="margin-bottom:10px;border-left:5px solid '+cCol(e)+'">'+cDetail(e)+'</div>';}).join('');
+  return h+E.map(function(e){return '<div class="card" data-ce="'+CAL.data.ev.indexOf(e)+'" style="margin-bottom:10px;background:color-mix(in srgb,'+cCol(e)+' 9%,#fff)">'+cDetail(e)+'</div>';}).join('');
 }
 function cDetail(e){
   var gr={},H=CAL.data.heads;
@@ -2197,7 +2216,7 @@ function scoresPoule(e){var p=e.participants&&e.participants.length?(typeof e.pa
 function classementPoule(e){var x=scoresPoule(e),st=x.p.map(function(a){var v=0,m=0,td=0,tr=0;x.p.forEach(function(b){if(a===b)return;var s=x.sc[a+'|'+b],t=x.sc[b+'|'+a];if(s===undefined||s===''||t===undefined||t==='')return;m++;td+=Number(s);tr+=Number(t);if(Number(s)>Number(t))v++;});return {n:a,v:v,m:m,td:td,tr:tr,ind:td-tr};});
   st.sort(function(a,b){return (b.m?b.v/b.m:0)-(a.m?a.v/a.m:0)||b.ind-a.ind||b.td-a.td;});return st;}
 function ensembleHtml(){
-  var c=CUR,h='<div class="row wrap" style="gap:6px;margin:6px 0 10px">'+(c.duree?'<span class="pill p-ink">⏱ '+esc(c.duree)+' min</span>':'')+(c.intensite?'<span class="pill p-bad">🔥 intensité '+esc(c.intensite)+'/10</span>':'')+(c.repos?'<span class="pill p-acc">⏸ repos '+esc(c.repos)+'</span>':'')+'</div>'+(c.consignes?'<div class="card" style="padding:10px;margin-bottom:10px;border-left:4px solid var(--acc)">'+esc(c.consignes)+'</div>':'');
+  var c=CUR,h='<div class="row wrap" style="gap:6px;margin:6px 0 10px">'+(c.duree?'<span class="pill p-ink">⏱ '+esc(c.duree)+' min</span>':'')+(c.intensite?'<span class="pill p-bad">🔥 intensité '+esc(c.intensite)+'/10</span>':'')+(c.repos?'<span class="pill p-acc">⏸ repos '+esc(c.repos)+'</span>':'')+'</div>'+(c.consignes?'<div class="card" style="padding:10px;margin-bottom:10px;background:color-mix(in srgb,var(--acc) 10%,#fff)">'+esc(c.consignes)+'</div>':'');
   var cartes=[];
   c.exercices.forEach(function(e){
     var titre=esc(e.format)+(e.consignes?' · <span class="mut">'+esc(e.consignes)+'</span>':'');
@@ -2584,7 +2603,7 @@ function chEnClair(rows){
     h+='<div class="sec" style="color:'+z[2]+'">'+z[1]+' <span class="mut sm" style="font-weight:400">· '+z[3]+'</span></div><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px">';
     L.forEach(function(x){var r=x.l.r,pc=r==null?null:Math.round((r-1)*100);
       var txt=r==null?(x.n7?x.n7+' RPE cette semaine':'aucun RPE cette semaine'):(pc===0?'comme d\'habitude':(pc>0?'+'+pc:pc)+' % vs habitude');
-      h+='<div data-ff="'+esc(x.t.cle)+'" style="cursor:pointer;border:1px solid #e3e6ea;border-left:5px solid '+z[2]+';border-radius:10px;padding:8px"><b>'+esc(x.t.prenom)+' '+esc(String(x.t.nom).charAt(0))+'.</b><div class="sm" style="color:'+z[2]+';font-weight:700">'+txt+'</div>'+(r==null?'':chJauge(r)+'<div class="mut" style="font-size:11px;margin-top:3px">'+x.n7+' RPE en 7 j')+(r==null?'<div class="mut" style="font-size:11px">':'')+(x.mono!=null&&x.mono>2?' · <span style="color:#c46a00">séances trop uniformes</span>':'')+(x.der&&x.der<=isoJ(4)?' · <span style="color:#c4122f">pas de RPE depuis '+frDate(x.der)+'</span>':'')+'</div></div>';});
+      h+='<div data-ff="'+esc(x.t.cle)+'" style="cursor:pointer;border:0;background:color-mix(in srgb,'+z[2]+' 13%,#fff);border-radius:10px;padding:8px"><b>'+esc(x.t.prenom)+' '+esc(String(x.t.nom).charAt(0))+'.</b><div class="sm" style="color:'+z[2]+';font-weight:700">'+txt+'</div>'+(r==null?'':chJauge(r)+'<div class="mut" style="font-size:11px;margin-top:3px">'+x.n7+' RPE en 7 j')+(r==null?'<div class="mut" style="font-size:11px">':'')+(x.mono!=null&&x.mono>2?' · <span style="color:#c46a00">séances trop uniformes</span>':'')+(x.der&&x.der<=isoJ(4)?' · <span style="color:#c4122f">pas de RPE depuis '+frDate(x.der)+'</span>':'')+'</div></div>';});
     h+='</div>';});
   return h+'<div class="mut sm" style="margin-top:8px">Touchez un tireur pour ses courbes. Le point noir = où il en est cette semaine par rapport à son habitude.</div></div>';}
 /* ---------- Charge d'entraînement (onglet Tireurs > Charge) ---------- */
@@ -3098,7 +3117,7 @@ function drawNL(){
   /* doublons (envoi en double) regroupés */
   var g=[],vu={};l.forEach(function(n){var k=n.titre+'|'+n.corps;if(vu[k]&&Math.abs(vu[k].t-n.t)<6e5){vu[k].ids.push(n.id);return;}var x={ids:[n.id],titre:n.titre,corps:n.corps,lien:n.lien,t:n.t};vu[k]=x;g.push(x);});
   var max=NL.tout?g.length:4,vis=g.slice(0,max);
-  el.innerHTML='<div class="card" style="border-left:4px solid var(--acc,#c8102e);padding:8px 12px;margin-bottom:12px"><div class="row sp" style="gap:8px;margin-bottom:2px"><b><i class="ic ic-bell"></i>'+g.length+' non lue'+(g.length>1?'s':'')+'</b><button class="btn sm" id="nlTout">Tout marquer lu</button></div>'+
+  el.innerHTML='<div class="card" style="background:color-mix(in srgb,var(--acc,#c8102e) 10%,#fff);padding:8px 12px;margin-bottom:12px"><div class="row sp" style="gap:8px;margin-bottom:2px"><b><i class="ic ic-bell"></i>'+g.length+' non lue'+(g.length>1?'s':'')+'</b><button class="btn sm" id="nlTout">Tout marquer lu</button></div>'+
     vis.map(function(n,i){return '<div class="row" data-nl="'+i+'" style="gap:8px;align-items:center;padding:6px 0;border-top:1px solid rgba(0,0,0,.07);cursor:'+(n.lien?'pointer':'default')+'"><div style="flex:1;min-width:0"><div class="b" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(n.titre)+'</div><div class="sm mut" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(n.corps)+'</div></div><span class="mut sm" style="white-space:nowrap">'+quandNL(n.t)+'</span><button class="btn sm nlx" title="Marquer comme lu" aria-label="Marquer comme lu">✓</button></div>';}).join('')+
     (g.length>max?'<button class="btn sm" id="nlPlus" style="margin-top:6px;width:100%">Voir les '+(g.length-max)+' autres</button>':(NL.tout&&g.length>4?'<button class="btn sm" id="nlMoins" style="margin-top:6px;width:100%">Réduire</button>':''))+'</div>';
   $('nlTout').onclick=function(){luNL((NL.l||[]).map(function(n){return n.id;}));};
