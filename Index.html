@@ -946,6 +946,25 @@ th{color:var(--mut)}
 
 /* texte d'écran jamais sous 12 px (les grilles très denses du calendrier et l'impression ne changent pas) */
 .vgr span,.vvl,.vdec,.blk,.m .r,.foot,.ab-tag,.tag,.lchip,.cat,.rt table,#rc .chip,#rvv .chip,.jk span,.pt,.pt .po,.ltab .lg,.ltab .lh span,.ltab .l2,.ltab .ld,.jpre,.rdvl,.pgt td.rdvc .rv,.nci .nct em,header small#sub,.grid.g4 .kpi .l,.grid.g4>.kpi .l,.grid.g4 .kpi .s,.grid.g4>.kpi .s,.fzc,.fzc small,.fzh,.tcat,.lzb,.pgt td.ph,.pl2,.pdd,.pdc,.wsd span,.wseg,.pg-l .pt .tcat,.pg-l .pt .po,.pg-l .pt .smrd,.lp-non,.pcs .tag,.dbl b:after,.fiet th.fc,.bseg,.info .l,.m .o span,.wcol .vb,.pkt small,.pcl,.cav,.smrd i,.mnu-t,.lch .cav,.tdy,.fiet td.fcel small,.rpeg button span,.muz th,.pm th{font-size:12px!important}
+
+/* planning de l'année, liste téléphone */
+.cyl{margin:6px 0 16px}.cyl h2{font-size:17px;margin:0 0 8px}
+.cyv{font-size:13px;color:var(--mut);background:#e8eef9;border-radius:10px;padding:8px 12px;margin-bottom:8px}
+.cyli{background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 1px 2px rgba(15,27,61,.06)}
+.cyr{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:10px 14px;border:0;border-top:1px solid #edf0f5;background:none;text-align:left;color:var(--ink);font:inherit;cursor:pointer}
+.cyr:first-child{border-top:0}.cyr.past .cyd,.cyr.past .cyn b{color:var(--mut)}
+.cyd{width:52px;flex:none;text-align:center;font-variant-numeric:tabular-nums;line-height:1.2}.cyd b{display:block;font-size:16px}.cyd small{font-size:12px;color:var(--mut)}
+.cyn{flex:1;min-width:0}.cyn b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cyn small{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mut)}.cyn small i{width:8px;height:8px;border-radius:4px;flex:none}
+.cyc{flex:none;font-size:13px;font-weight:600;padding:3px 9px;border-radius:10px;background:#e6eaf2}
+.cseg{display:grid!important;grid-template-columns:repeat(4,1fr)}
+
+/* leçons sur téléphone : un jour à la fois */
+.ljt{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:4px;margin:0 0 10px}
+.ljt button{min-height:58px;border-radius:12px;border:1px solid #d6dbe4;background:#fff;color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.2;font:inherit;padding:2px;cursor:pointer}
+.ljt button b{font-size:17px}.ljt button small{font-size:12px;color:var(--mut);white-space:nowrap}
+.pdw.one .pgt{width:100%;table-layout:fixed}.pdw.one .pgt th:first-child,.pdw.one .pgt td.ph{width:52px}
+.ljt button.auj{border-color:#1554c7}.ljt button.on{background:var(--ink);border-color:var(--ink);color:#fff}.ljt button.on small{color:#dfe5f0}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -1355,7 +1374,11 @@ function vLecons(){
   h+='<div class="pg"><div class="pg-l"><div class="sec" style="margin-top:0">Tireurs · objectifs</div><div class="mut sm" style="margin-bottom:6px">Survolez un tireur pour voir ses créneaux possibles · cliquez-le (ou glissez-le) puis cliquez une case verte.</div>'+ti.map(function(p){var c=plCount(p.nom),on=PL.sel.indexOf(p.nom)>=0,src=(D.dispo[p.nom]||{}).src;
     var kc=tCat(p.nom);return '<div class="pt'+(on?' on':'')+(kc?' tc-'+kc:'')+'" draggable="true" data-t="'+esc(p.nom)+'"><span class="pn" title="'+esc(p.nom)+'">'+esc(p.nom)+(src==='semaine'?'<i class="pdot" title="Dispos de la semaine saisies"></i>':'')+(kc?' <span class="tcat">'+kc+'</span>':'')+'</span><span class="po pdl '+(p.cible&&c.l>=p.cible?'ok':'')+'" title="Leçons placées : '+c.l+' sur '+(p.cible||0)+'"><b>L</b>'+ptDots(c.l,p.cible||0)+'</span><span class="po pdl '+(p.dbl&&c.d>=p.dbl?'ok':'')+'" title="Doublettes : '+c.d+' sur '+(p.dbl||0)+'"><b>D</b>'+ptDots(c.d,p.dbl||0)+'</span>'+(SMRW&&p.groupe==='POLISTE'?(function(){var o=smrObj(p.nom),k=smrCount(p.nom);return Object.keys(o).map(function(t){return '<span class="po smrb '+(k[t]>=o[t]?'ok':'')+'" style="--sc:'+coachCol('SMR '+(t==='psy'?'PSY':t==='diet'?'DIET':'MED'))+'" title="SMR '+t+' : placé / objectif (sur les semaines SMR)">'+SMR_ICO[t]+' '+k[t]+'/'+o[t]+'</span>';}).join('');})():'')+''+(function(){var e=(D.smrEtat||{})[p.nom];if(!e)return '';return '<span class="smrd" title="Suivi médical de la saison : ✓ fait · prévu · ○ à prendre">'+SMRT.map(function(x){var c=e[x[0]];return '<i class="'+(c?(c.statut==='fait'?'f':c.statut==='proposé'?'pp':'p'):'v')+'" title="'+x[2]+' : '+(c?(c.statut==='fait'?'fait le ':c.statut==='proposé'?'pré-attribué le ':'prévu le ')+frD(c.date):'à prendre')+'">'+x[1]+'</i>';}).join('')+'</span>';})()+'<span class="pe2" data-obj="'+esc(p.nom)+'" title="Objectifs et disponibilités">✎</span></div>';}).join('')+'</div><div class="pg-r">';
   if(PL.vue===undefined)PL.vue='semaine';if(PL.jour===undefined){PL.jour=Math.max(0,JD.findIndex(function(x,k){return plDay(k)>=today();}));}
-  PL.vue='semaine';h+='<div class="pdw">';
+  PL.vue=MOB?'jour':'semaine';
+  if(MOB){var nj=[0,1,2,3,4,5].filter(function(k){return k<5||D.lecons.some(function(l){return l.date===plDay(5);})||plCoachesDay(5).length;});if(nj.indexOf(PL.jour)<0)PL.jour=nj[0];
+    h+='<div class="ljt" id="ljt">'+nj.map(function(k){var dk=plDay(k),n=D.lecons.filter(function(l){return l.date===dk&&(!PL.mc||PL.mc==='*'||l.coach===PL.mc);}).length,lib=!plCoachesDay(k).length;
+      return '<button data-j="'+k+'" class="'+(PL.jour===k?'on':'')+(dk===today()?' auj':'')+'" aria-selected="'+(PL.jour===k)+'"><small>'+esc(JD[k]).slice(0,3).toLowerCase()+'</small><b>'+cDate(dk).getDate()+'</b><small>'+(n?n+' leçon'+(n>1?'s':''):lib?'—':'')+'</small></button>';}).join('')+'</div>';}
+  h+='<div class="pdw'+(MOB?' one':'')+'">';
   for(var i=0;i<6;i++){if(PL.vue==='jour'&&i!==PL.jour)continue;if(PL.vue!=='jour'&&i===5&&!D.lecons.some(function(l){return l.date===plDay(5);}))continue;var co=plCoachesDay(i);if(MOB&&PL.mc&&PL.mc!=='*'){var co0=co.length;co=co.filter(function(c){return c.nom===PL.mc;});if(co0&&!co.length){h+='<div class="pd pdv"><b>'+esc(JD[i])+' '+cDate(plDay(i)).getDate()+'</b> <span class="mut sm">· '+esc(PL.mc)+' ne donne pas de leçon ce jour-là</span></div>';continue;}}if(!co.length){if(PL.vue==='jour')h+='<div class="card empty">Aucun maître d\'armes disponible ce jour-là.</div>';continue;}var d=plDay(i),sl=plSlots(i),J=(D.jours||[]).filter(function(j){return j.date===d;})[0];
     var skip={},vus={};
     h+='<div class="pd'+(PL.vue==='jour'?' big':'')+'"><div class="pdh"><b>'+esc(JD[i])+' '+cDate(d).getDate()+'</b><span class="pdd">matin <select data-du="'+i+'m">'+[45,30].map(function(x){return '<option'+(plDur(i,0)===x?' selected':'')+'>'+x+'</option>';}).join('')+'</select> · a-m <select data-du="'+i+'p">'+[30,45].map(function(x){return '<option'+(plDur(i,1)===x?' selected':'')+'>'+x+'</option>';}).join('')+'</select></span>'+'</div>'+plColl(J);
@@ -1408,6 +1431,7 @@ function vLecons(){
   $('lp').onclick=function(){PL.off--;PL.data=null;vLecons();};$('ln').onclick=function(){PL.off++;PL.data=null;vLecons();};
   $('lprop').onclick=plProposer;
   if($('lplus'))$('lplus').onclick=function(){this.parentNode.classList.toggle('open');this.textContent=this.parentNode.classList.contains('open')?'Moins':'Plus…';};
+  if($('ljt'))$('ljt').onclick=function(e){var b=e.target.closest('[data-j]');if(b){PL.jour=+b.dataset.j;vLecons();}};
   if($('lco'))$('lco').onclick=function(e){var b=e.target.closest('[data-mc]');if(b){PL.mc=b.dataset.mc;vLecons();}};
   $('lreg').onclick=plRegles;
   if($('lvid'))$('lvid').onclick=function(){var nv=D.lecons.filter(function(x){return /valid/i.test(x.statut);}).length,np=D.lecons.length-nv;
@@ -1603,8 +1627,12 @@ function vCalendrier(){
    +(CAL.tir?'':'<label class="row sm" style="gap:6px;cursor:pointer"><input type="checkbox" id="ch" style="width:auto"'+(CAL.hide?' checked':'')+'> Masquer « pas de participation »</label>')
    +'<button class="btn sm" id="cpr"><i class="ic ic-print"></i>Imprimer</button><button class="btn pr sm" id="cadd">+ Compétition</button><button class="btn sm" id="eadd">+ Stage / événement</button></div>'
    +'<div class="leg" style="margin-bottom:10px;'+(CAL.mode==='planning'||CAL.mode==='liste'?'display:none':'')+'">'+Object.keys(CTYPE).filter(function(k){return !(CAL.hide&&!CAL.tir&&k==='Pas de participation');}).map(function(k){return '<span style="--ec:'+CTYPE[k]+'">'+k+'</span>';}).join('')+'<span style="--ec:#0e8a9a">Stage</span><span style="--ec:#c2185b">Regroupement</span><span style="--ec:#cfe0f3">Vacances scolaires</span><span style="--ec:#e8c9c9">D / R : départ et retour (teinte claire)</span><span style="--ec:transparent;border:0">plein = international · contour = national</span>'+(CAL.tir?'<span style="--ec:transparent">lettre = priorité de '+esc(CAL.tir)+'</span>':'')+'</div><div id="cb">';
-  h+=({liste:cListe,planning:cPlanning,annee:cYear,mois:cMonth,semaine:cWeek,jour:cDay})[CAL.mode]()+'</div>';
+  var MOBC=window.matchMedia&&matchMedia('(max-width:700px)').matches;
+  if(MOBC&&CAL.mode==='planning')h=h.replace('<div class="row wrap" style="gap:10px;margin-bottom:10px">','<div class="seg cseg" id="ccat" style="margin-bottom:10px">'+[['','Tout'],['M17','M17'],['M20','M20'],['Sr','Senior']].map(function(c){return '<button data-c="'+c[0]+'" class="'+((CAL.cat||'')===c[0]?'on':'')+'">'+c[1]+'</button>';}).join('')+'</div><div class="row wrap" style="gap:10px;margin-bottom:10px">');
+  h+=(MOBC&&CAL.mode==='planning'?cPlanListe:({liste:cListe,planning:cPlanning,annee:cYear,mois:cMonth,semaine:cWeek,jour:cDay})[CAL.mode])()+'</div>';
   $('app').innerHTML=h;
+  if($('ccat'))$('ccat').onclick=function(e){var b=e.target.closest('[data-c]');if(b){CAL.cat=b.dataset.c;vCalendrier();}};
+  var cmo=document.querySelector('#cb .cyl.now');if(cmo&&!CAL.scrolled){CAL.scrolled=1;setTimeout(function(){cmo.scrollIntoView({block:'start'});window.scrollBy(0,-70);},30);}
   function step(n){var x=new Date(CAL.d);if(CAL.mode==='annee'||CAL.mode==='planning'||CAL.mode==='liste')x.setFullYear(x.getFullYear()+n);else if(CAL.mode==='mois'){x.setDate(1);x.setMonth(x.getMonth()+n);}else x=cAdd(x,CAL.mode==='semaine'?7*n:n);CAL.d=x;vCalendrier();}
   $('cp').onclick=function(){step(-1);};$('cn').onclick=function(){step(1);};$('ct').onclick=function(){CAL.d=new Date();vCalendrier();};
   $('cm').onclick=function(e){var m=e.target.dataset.m;if(m){CAL.mode=m;vCalendrier();}};
@@ -1668,6 +1696,27 @@ function cGrid(y,m,big){
   return h;
 }
 function isoW(d){var x=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())),n=(x.getUTCDay()+6)%7;x.setUTCDate(x.getUTCDate()-n+3);var f=new Date(Date.UTC(x.getUTCFullYear(),0,4));return 1+Math.round(((x-f)/864e5-3+((f.getUTCDay()+6)%7))/7);}
+/* Planning de l'année sur téléphone : liste des épreuves par mois (la grande grille reste sur ordinateur et à l'impression). */
+function cPlanListe(){
+  var y0=CAL.d.getMonth()>=8?CAL.d.getFullYear():CAL.d.getFullYear()-1,a=y0+'-09-01',b=(y0+1)+'-08-31',auj=cIso(new Date()),h='';
+  function ck(e){return /M17/i.test(e.cat)?'M17':/M20/i.test(e.cat)?'M20':'Sr';}
+  function cl(e){return /M17/i.test(e.cat)?'M17':/M20/i.test(e.cat)?'M20':/U23/i.test(e.cat)?'U23':'Senior';}
+  var JJ=['dim','lun','mar','mer','jeu','ven','sam'];
+  function dd(e){var x=cDate(e.d1),y=cDate(e.d2||e.d1),s=x.getDate()+(e.d2&&e.d2!==e.d1?(x.getMonth()===y.getMonth()?'-'+y.getDate():'-'+y.getDate()+'/'+(y.getMonth()+1)):'');
+    var j=JJ[x.getDay()]+(e.d2&&e.d2!==e.d1&&(y-x)<6*864e5?'-'+JJ[y.getDay()]:'');return [s,(y-x)>=6*864e5?'':j];}
+  var L=CAL.data.ev.map(function(e,i){return {e:e,i:i};}).filter(function(o){return o.e.d1>=a&&o.e.d1<=b&&cKeep(o.e)&&(!CAL.cat||ck(o.e)===CAL.cat);});
+  var S=(CAL.data.evts||[]).map(function(e,i){return {v:e,i:i};}).filter(function(o){return o.v.d1>=a&&o.v.d1<=b&&!/vacances|f.ri/i.test(o.v.type);});
+  for(var k=0;k<12;k++){var m=(8+k)%12,y=y0+(8+k>=12?1:0),p=y+'-'+(m<9?'0':'')+(m+1),l=L.filter(function(o){return o.e.d1.slice(0,7)===p;}).concat(S.filter(function(o){return o.v.d1.slice(0,7)===p;})).sort(function(u,w){return (u.e||u.v).d1<(w.e||w.v).d1?-1:1;});
+    var V=(CAL.data.evts||[]).filter(function(e){return /vacances/i.test(e.type)&&e.d1.slice(0,7)===p;});
+    if(!l.length&&!V.length)continue;
+    h+='<section class="cyl'+(auj.slice(0,7)===p?' now':'')+'"><h2>'+MOIS[m].charAt(0).toUpperCase()+MOIS[m].slice(1)+' '+y+'</h2>'
+     +V.map(function(v){return '<div class="cyv">'+esc(v.titre)+' du '+cFr(v.d1)+' au '+cFr(v.d2,true)+'</div>';}).join('');
+    if(l.length)h+='<div class="cyli">'+l.map(function(o){var e=o.e||o.v,d=dd(e),past=(e.d2||e.d1)<auj;
+      if(o.v)return '<button class="cyr'+(past?' past':'')+'" data-v="'+o.i+'"><span class="cyd"><b>'+d[0]+'</b><small>'+d[1]+'</small></span><span class="cyn"><b>'+esc(e.titre)+'</b><small><i style="background:#0e8a9a"></i>'+esc(e.type||'Stage')+(e.lieu?' · '+esc(e.lieu):'')+'</small></span></button>';
+      return '<button class="cyr'+(past?' past':'')+'" data-e="'+o.i+'"><span class="cyd"><b>'+d[0]+'</b><small>'+d[1]+'</small></span><span class="cyn"><b>'+esc(e.nom)+'</b><small><i style="background:'+cCol(e)+'"></i>'+esc(e.type)+(e.lieu?' · '+esc(e.lieu):'')+'</small></span><span class="cyc">'+cl(e)+'</span></button>';}).join('')+'</div>';
+    h+='</section>';}
+  return h||'<div class="card empty">Aucune épreuve pour cette saison.</div>';
+}
 function cPlanning(){
   var y0=CAL.d.getMonth()>=8?CAL.d.getFullYear():CAL.d.getFullYear()-1,M=[],CK=['M17','M20','Sr'],JL=['D','L','M','M','J','V','S'];
   for(var k=0;k<12;k++)M.push({m:(8+k)%12,y:y0+(8+k>=12?1:0)});
