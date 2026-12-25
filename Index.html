@@ -1042,6 +1042,66 @@ div.cmp.nat{background:color-mix(in srgb,var(--acc) 9%,#fff)!important}div.cmp.r
 .pgs .pgt th,.pdw .pd:has(.pgd) .pgs .pgt th{background:color-mix(in srgb,var(--lc,#7b7f99) 16%,#fff)!important;box-shadow:none!important}
 .pgs .pgt th:first-child,.pdw .pd:has(.pgd) .pgs .pgt th:first-child{background:transparent!important}
 .pgs .pl2{background:color-mix(in srgb,var(--lc) 18%,#fff)!important}
+
+/* ===== Planche v92 (graphisme donné par Guy le 25/12) : en-tête bleu nuit arrondi avec titre condensé et trait rouge, pastilles, boutons pleins en capitales ===== */
+:root{--nuit:#0f1b3d;--bleu:#1d5bd8;--rouge:#e3262f;--fond:#eef1f6}
+body{background:var(--fond)}
+.sec,h2.sec,.card>h3,.card h3:first-child{font-family:Oswald,Inter,sans-serif!important;font-weight:600!important;text-transform:uppercase;letter-spacing:.05em;color:var(--nuit)}
+.sec{font-size:15px!important}
+.btn.pr,button.pr{background:var(--bleu)!important;border-color:var(--bleu)!important;color:#fff!important;font-family:Oswald,Inter,sans-serif;font-weight:600;text-transform:uppercase;letter-spacing:.06em;border-radius:14px}
+.btn.pr:hover{background:#174bb5!important}
+.card{border-radius:16px;border:0;box-shadow:0 1px 2px rgba(15,27,61,.05)}
+.chips .chip.on,.seg button.on{background:var(--nuit)!important;color:#fff!important;border-color:var(--nuit)!important}
+.jab.sc{background:var(--rouge)!important;border-color:var(--rouge)!important;color:#fff!important}
+.jab.mv{background:var(--bleu)!important;border-color:var(--bleu)!important;color:#fff!important}
+.jab.sc,.jab.mv{font-family:Oswald,Inter,sans-serif;text-transform:uppercase;letter-spacing:.06em;font-size:17px!important;border-radius:16px}
+.kpi .v,.jk b,.grid.g4 .kpi .v{font-family:Oswald,Inter,sans-serif;font-weight:700}
+header h1{font-family:Oswald,Inter,sans-serif!important;font-weight:700!important;text-transform:uppercase;letter-spacing:.02em}
+header .k{text-transform:uppercase!important;letter-spacing:.12em!important;font-size:11px;font-weight:600;opacity:.85}
+header{position:relative;overflow:hidden}
+header::after{display:none!important}
+@media (max-width:700px){
+  header{background:var(--nuit)!important;border:0!important;border-image:none!important;border-radius:0 0 26px 26px;padding:14px 16px 18px 20px!important;align-items:flex-start!important;min-height:0}
+  header .k{display:block!important;font-size:0!important;margin-bottom:3px;color:#c9d3e6}
+  header .k::before{content:"Pôle France Relève";font-size:11px}
+  header .k .k2{display:none}
+  header h1{font-size:28px!important;line-height:1.05!important}
+  header .hb{align-items:center!important;gap:8px}
+  header .ffe{display:block!important;height:30px!important;width:auto!important;margin-left:2px}
+  header #cloche,header button{border-radius:14px!important;background:rgba(255,255,255,.1)!important}
+  body:has(#stabs .stabs) header{border-radius:0;padding-bottom:6px!important}
+  #stabs:not(:empty){background:var(--nuit);margin:-22px -20px 16px;padding:6px 20px 16px;border-radius:0 0 26px 26px}
+  #stabs .stabs{margin:0!important;-webkit-mask-image:none!important;mask-image:none!important}
+  #stabs .chip{background:rgba(255,255,255,.1)!important;color:#dfe6f3!important;border:0!important;box-shadow:none!important}
+  #stabs .chip.on{background:#fff!important;color:var(--nuit)!important}
+  #stabs .ftabs{margin:10px 0 0!important;border:0!important;gap:6px;display:flex;overflow-x:auto;scrollbar-width:none}
+  #stabs .ftabs button{border:0!important;border-radius:22px!important;background:rgba(255,255,255,.1)!important;color:#dfe6f3!important;padding:0 14px!important;min-height:38px!important;font-size:14px!important;white-space:nowrap}
+  #stabs .ftabs button.on{background:#fff!important;color:var(--nuit)!important;box-shadow:none!important}
+  #stabs .ftabs button.on::after{display:none!important}
+  .btn.pr{min-height:52px}
+  nav#nav{border-radius:28px!important;background:#fff!important;box-shadow:0 6px 24px rgba(15,27,61,.12)!important}
+
+
+  /* Ma fiche : la carte d'identité prolonge l'en-tête */
+  body:has(#app>.card.dark:first-child) header{border-radius:0;padding-bottom:4px!important}
+  #app>.card.dark:first-child{margin:-22px -20px 16px!important;border-radius:0 0 26px 26px!important;padding:8px 20px 20px!important;box-shadow:none!important;background:var(--nuit)!important}
+  #vcbar:not(.hide)~#app>.card.dark:first-child{margin-top:0!important;border-radius:22px!important}
+  /* Résultats : les filtres passent dans l'en-tête */
+  body:has(#app>.fsrc) header{border-radius:0;padding-bottom:6px!important}
+  #app>.fsrc{display:flex!important;width:auto!important;background:var(--nuit)!important;margin:-22px -20px 0!important;padding:6px 20px 8px!important;border-radius:0!important;gap:6px}
+  #app>.fsrc+.rfil{background:var(--nuit);margin:0 -20px 16px;padding:4px 20px 16px;border-radius:0 0 26px 26px}
+  #app>.fsrc button,#app>.fsrc+.rfil .seg button{background:rgba(255,255,255,.1)!important;color:#dfe6f3!important;border-radius:22px!important;min-height:38px!important;box-shadow:none!important}
+  #app>.fsrc button.on,#app>.fsrc+.rfil .seg button.on{background:#fff!important;color:var(--nuit)!important}
+  #app>.fsrc+.rfil .seg{background:none!important;gap:6px;padding:0!important}
+  #app>.fsrc+.rfil .ric{background:rgba(255,255,255,.1)!important;color:#fff!important;border:0!important}
+  #app>.fsrc+.rfil .rarme{color:#fff}
+}
+
+.scale{gap:8px!important}.scale button{background:#eef1f6!important;border:0!important;border-radius:12px!important;min-height:48px;font-size:17px!important;font-weight:600;color:var(--nuit)!important;box-shadow:none!important}
+.scale button.on{color:#fff!important}
+.scale button.on[data-n="1"]{background:#c62828!important}.scale button.on[data-n="2"]{background:#e8730c!important}.scale button.on[data-n="3"]{background:#d9a400!important}.scale button.on[data-n="4"]{background:#4caf50!important}.scale button.on[data-n="5"]{background:#1f8a3c!important}
+button.go{background:var(--bleu)!important;border:0!important;color:#fff!important;font-family:Oswald,Inter,sans-serif;font-weight:600;text-transform:uppercase;letter-spacing:.06em;border-radius:16px!important;min-height:54px;font-size:17px!important}
+#vcbar:not(.hide)~#stabs:not(:empty){margin-top:0;border-radius:26px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
