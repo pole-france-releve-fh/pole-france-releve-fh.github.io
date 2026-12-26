@@ -12,7 +12,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="PFR Fleuret">
-<script>window.APP_V='pfr-v93';</script>
+<script>window.APP_V='pfr-v96';</script>
 
 <base target="_top">
 <meta charset="utf-8">
@@ -1115,6 +1115,32 @@ header::after{display:none!important}
 .scale button.on[data-n="1"]{background:#c62828!important}.scale button.on[data-n="2"]{background:#e8730c!important}.scale button.on[data-n="3"]{background:#d9a400!important}.scale button.on[data-n="4"]{background:#4caf50!important}.scale button.on[data-n="5"]{background:#1f8a3c!important}
 button.go{background:var(--bleu)!important;border:0!important;color:#fff!important;font-family:Oswald,Inter,sans-serif;font-weight:600;text-transform:uppercase;letter-spacing:.06em;border-radius:16px!important;min-height:54px;font-size:17px!important}
 #vcbar:not(.hide)~#stabs:not(:empty){margin-top:0;border-radius:26px}
+
+
+/* ===== Grille wellness du groupe (planche v96) ===== */
+table.wg th,table.wg td{border:0!important;box-shadow:none!important}
+table.wg th.stk a{display:inline-block;max-width:96px;overflow:hidden;text-overflow:ellipsis;vertical-align:middle}
+@media (max-width:700px){
+  .card:has(table.wg){padding-left:12px!important;padding-right:12px!important}
+  table.wg{border-spacing:3px}
+  table.wg td{width:29px;min-width:29px;height:32px;font-size:13px;border-radius:8px}
+  table.wg th.stk{padding-right:4px}table.wg th.stk a{max-width:84px;font-size:13px}
+  table.wg .wm{min-width:32px;font-size:13px}
+}
+.wgs{overflow-x:auto;margin:0 -4px;padding:0 4px}
+table.wg{border-collapse:separate;border-spacing:4px;width:auto;font-variant-numeric:tabular-nums}
+table.wg th{font-weight:600;color:var(--mut);text-align:center;padding:0 0 2px;line-height:1.1}
+table.wg th b{display:block;font-size:13px;color:var(--nuit,#0f1b3d)}table.wg th small{display:block;font-size:11px;font-weight:500}
+table.wg th.auj b,table.wg th.auj small{color:var(--bleu,#1d5bd8)}
+table.wg th.stk{position:sticky;left:0;z-index:1;background:#fff;text-align:left;padding-right:10px;white-space:nowrap}
+table.wg th.stk a{color:var(--nuit,#0f1b3d);font-weight:600;font-size:14px;text-decoration:none}
+table.wg td{width:34px;min-width:34px;height:34px;border-radius:9px;text-align:center;font-weight:700;font-size:14px;position:relative;padding:0}
+table.wg td.wv0{background:#eef1f6;color:#a3abba;font-weight:500}
+table.wg .wm{font-weight:800;font-size:14px;background:none;min-width:40px;padding-left:4px;color:var(--nuit,#0f1b3d)}
+table.wg td .wcm{position:absolute;top:3px;right:3px;width:6px;height:6px;border-radius:50%;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.15)}
+table.wg td.wv0 .wcm{background:#0f1b3d}
+.wgf{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid #e6e9ef;margin-top:10px;padding-top:10px}
+.wgf span{color:var(--mut);font-size:14px}.wgf b{font-family:Oswald,Inter,sans-serif;font-size:22px;color:var(--nuit,#0f1b3d)}.wgf b small{font-size:13px;font-family:Inter,sans-serif;color:var(--mut);font-weight:500}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -2624,21 +2650,26 @@ function ficheForme(cle,onglet){
 }
 
 /* ---------- Wellness (onglet Tireurs > Wellness) : grille horizontale, choix de la question ---------- */
-var WV={k:'total',n:14};
+var WV={k:'total',n:7};
+/* couleur pleine d'une case de la grille wellness (planche v96) */
+function wPlein(k,v){if(v==null||v==='')return '';v=Number(v);var c=k==='total'?(v>=20?'#1f8a3c':v>=18?'#43a047':v>=16?'#e39a0b':v>=14?'#e8730c':'#c62828'):(v>=5?'#1f8a3c':v>=4?'#43a047':v>=3?'#e39a0b':v>=2?'#e8730c':'#c62828');return 'background:'+c+';color:#fff';}
+var JLET=['D','L','M','M','J','V','S'];
 function vWellness(){
   var pole=D.tireurs.filter(function(t){return t.pole;}),J=joursListe(WV.n),map={};
   (D.wellness||[]).forEach(function(w){map[norm(w.tireur)+'|'+w.d]=w;});
   var h='<div class="row sp wrap" style="gap:8px"><div class="chips">'+WIT.map(function(k){return '<button class="chip'+(WV.k===k[0]?' on':'')+'" data-wk="'+k[0]+'">'+k[1]+'</button>';}).join('')+'</div><div class="chips">'+[7,14,28].map(function(n){return '<button class="chip'+(WV.n===n?' on':'')+'" data-wn="'+n+'">'+n+' j</button>';}).join('')+'</div></div>';
   var K=WIT.filter(function(k){return k[0]===WV.k;})[0];
   h+='<div class="card" style="margin-top:10px"><h3 style="margin-top:0">'+K[1]+' · '+WV.n+' derniers jours <span class="mut sm">('+K[2]+')</span></h3><div class="mut sm" style="margin:-6px 0 8px">Touchez un nom pour le détail de toutes les questions et la charge d\'entraînement.</div>';
-  var JT=J.slice().reverse();h+='<div class="hsc"><table class="wtab"><tr><th class="stk"></th><th>moy.</th><th>rép.</th>'+JT.map(function(d){return '<th>'+(d===today()?'auj.':jjmm(d))+'</th>';}).join('')+'</tr>';
-  pole.forEach(function(t){var vals=JT.map(function(d){var w=map[t.cle+'|'+d];return w?Number(w[WV.k]):null;}),ok=vals.filter(function(v){return v!=null;}),m=ok.length?ok.reduce(function(s,v){return s+v;},0)/ok.length:null;
-    h+='<tr><th class="stk"><a href="#" data-ff="'+esc(t.cle)+'">'+esc(t.prenom)+' '+esc(String(t.nom).charAt(0))+'.</a></th><td style="'+wCol(WV.k,m==null?null:Math.round(m))+'"><b>'+(m==null?'–':m.toFixed(1))+'</b></td><td class="mut">'+ok.length+'/'+WV.n+'</td>'+vals.map(function(v,i){var w=map[t.cle+'|'+JT[i]];return '<td style="'+wCol(WV.k,v)+'" title="'+(w?'sommeil '+w.s+', forme '+w.f+', courbatures '+w.c+', humeur '+w.hu+', stress '+w.st+(w.comm?' · '+esc(w.comm):''):'')+'">'+(v==null?'·':v)+(w&&w.comm?'<i class="wcm"></i>':'')+'</td>';}).join('')+'</tr>';});
-  h+='</table></div><div class="mut sm" style="margin-top:8px">'+(WV.k==='total'?'Vert : 18 et plus · orange : 14 à 17 · rouge : 13 et moins.':'Vert : 4-5 · orange : 3 · rouge : 1-2.')+' Un point dans la case = commentaire laissé.</div></div>';
+  var JT=J.slice().sort(),moyG=[];
+  h+='<div class="hsc wgs"><table class="wg"><tr><th class="stk"></th>'+JT.map(function(d){var x=new Date(d+'T12:00:00');return '<th'+(d===today()?' class="auj"':'')+'><b>'+JLET[x.getDay()]+'</b><small>'+x.getDate()+'</small></th>';}).join('')+'<th class="wm">moy.</th></tr>';
+  pole.forEach(function(t){var vals=JT.map(function(d){var w=map[t.cle+'|'+d];return w?Number(w[WV.k]):null;}),ok=vals.filter(function(v){return v!=null;}),m=ok.length?ok.reduce(function(s,v){return s+v;},0)/ok.length:null;if(m!=null)moyG.push(m);
+    h+='<tr><th class="stk"><a href="#" data-ff="'+esc(t.cle)+'">'+esc(String(t.nom).toLowerCase().replace(/(^|[\s-])\S/g,function(c){return c.toUpperCase();}))+' '+esc(String(t.prenom).charAt(0))+'.</a></th>'+vals.map(function(v,i){var w=map[t.cle+'|'+JT[i]];return '<td class="'+(v==null?'wv0':'')+'" style="'+wPlein(WV.k,v)+'" title="'+(w?frDate(JT[i])+' · sommeil '+w.s+', forme '+w.f+', courbatures '+w.c+', humeur '+w.hu+', stress '+w.st+(w.comm?' · '+esc(w.comm):''):'')+'">'+(v==null?'–':v)+(w&&w.comm?'<i class="wcm"></i>':'')+'</td>';}).join('')+'<td class="wm"'+(m==null?'':' style="color:'+(wPlein(WV.k,Math.round(m)).split(':')[1]||'').split(';')[0]+'"')+'>'+(m==null?'–':(WV.k==='total'?m.toFixed(1):m.toFixed(1)).replace('.',','))+'</td></tr>';});
+  var mg=moyG.length?moyG.reduce(function(s,v){return s+v;},0)/moyG.length:null;
+  h+='</table></div><div class="wgf"><span>Moyenne du groupe</span><b>'+(mg==null?'–':mg.toFixed(1).replace('.',','))+'<small> '+K[2]+'</small></b></div><div class="mut sm" style="margin-top:6px">'+(WV.k==='total'?'Vert : 18 et plus · orange : 14 à 17 · rouge : 13 et moins.':'Vert : 4-5 · jaune : 3 · orange : 2 · rouge : 1.')+' Un point = commentaire laissé.</div></div>';
   h+='<div class="card" style="margin-top:12px"><h3 style="margin-top:0">Moyenne du groupe</h3><div style="height:200px"><canvas id="wvC"></canvas></div></div>';
   var comm=(D.wellness||[]).filter(function(w){return w.comm;}).slice(-12).reverse();
   h+='<div class="card" style="margin-top:12px"><h3 style="margin-top:0">Derniers commentaires</h3>'+(comm.length?comm.map(function(w){return '<div class="sm" style="margin:4px 0"><b>'+frDate(w.d)+'</b> · <a href="#" data-ff="'+esc(norm(w.tireur))+'">'+esc(w.tireur)+'</a> · '+esc(w.comm)+'</div>';}).join(''):'<div class="mut sm">Aucun commentaire.</div>')+'</div>';
-  $('app').innerHTML=h;
+  $('app').innerHTML=h;var wgs=document.querySelector('.wgs');if(wgs)wgs.scrollLeft=wgs.scrollWidth;
   [].forEach.call(document.querySelectorAll('[data-wk]'),function(b){b.onclick=function(){WV.k=b.dataset.wk;vWellness();};});
   [].forEach.call(document.querySelectorAll('[data-wn]'),function(b){b.onclick=function(){WV.n=Number(b.dataset.wn);vWellness();};});
   bindFF($('app'));
