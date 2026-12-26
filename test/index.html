@@ -12,7 +12,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="PFR Fleuret">
-<script>window.APP_V='pfr-test-v98';window.PFR_TEST=true;</script>
+<script>window.APP_V='pfr-test-v99';window.PFR_TEST=true;</script>
 
 <base target="_top">
 <meta charset="utf-8">
@@ -1171,6 +1171,33 @@ div.cmp.nat{background:#1d5bd8!important;color:#fff!important}
 div.cmp.reg{background:#5c6474!important;color:#fff!important}
 div.cmp small{color:#dfe6f3!important;opacity:1!important}
 div.cmp:hover{filter:brightness(1.12)}
+
+/* ===== Téléphone v99 (choix de Guy 26/12) : trio bleu #1c293e / rouge #d35656 / écru #f1eddd, texte un peu plus petit, barre du bas translucide qui rétrécit au défilement ===== */
+@media (max-width:700px){
+  :root{--nuit:#1c293e;--rouge:#d35656;--fond:#f1eddd;--bg:#f1eddd;--comp:#1c293e}
+  html,body,main{background:#f1eddd!important}
+  body{font-size:14px!important}
+  header,#stabs:not(:empty),#app>.fsrc,#app>.fsrc+.rfil,#app>.card.dark:first-child{background-color:#1c293e!important}
+  header h1{font-size:23px!important}
+  #app h2{font-size:19px!important}
+  #app h3,#app .card h3{font-size:15px!important}
+  #app .sec{font-size:13.5px!important}
+  #app .card{font-size:13px}
+  #app .mut{font-size:12.5px}
+  .btn,button.btn{font-size:14px!important}
+  .jab{font-size:15px!important}
+  .kpi .v{font-size:26px!important}
+  .jab.sc,.btn.sc{background:#d35656!important;border-color:#d35656!important}
+  .btn.pr,button.pr,button.go,.jab.mv{background:#1c293e!important;border-color:#1c293e!important}
+  .chip.on,.seg .on{background:#1c293e!important;border-color:#1c293e!important}
+  nav#nav{background:rgba(255,255,255,.62)!important;-webkit-backdrop-filter:blur(16px) saturate(1.5)!important;backdrop-filter:blur(16px) saturate(1.5)!important;border:1px solid rgba(255,255,255,.55)!important;box-shadow:0 6px 22px rgba(28,41,62,.14)!important;transition:transform .25s ease,padding .25s ease,left .25s ease,right .25s ease}
+  nav#nav>button .nl{transition:opacity .2s,max-height .25s;max-height:16px}
+  body.navmini nav#nav{left:18%!important;right:18%!important;padding-top:2px!important;padding-bottom:calc(2px + env(safe-area-inset-bottom,0px))!important}
+  body.navmini nav#nav>button .nl{opacity:0;max-height:0}
+  body.navmini nav#nav>button{padding-top:6px!important;padding-bottom:6px!important}
+  body.navmini nav#nav>button .ni{width:19px!important;height:19px!important}
+}
+@media (max-width:700px) and (prefers-reduced-motion:reduce){nav#nav,nav#nav>button .nl{transition:none!important}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -4824,6 +4851,9 @@ function vMoi(){renderFiche(D.fiche,false);}
 function vWellnessT(){$('app').innerHTML='<div class="card" style="max-width:520px;margin:0 auto"><h3>Wellness du jour</h3><div class="mut sm">30 secondes. Vos réponses ne sont vues que par le staff du pôle.</div>'+wellnessForm(null)+'</div>';bindScale();bind('fW',wCheck,'saveWellness');}
 
 load();
+
+/* barre du bas : se fait plus petite quand on fait défiler vers le bas, reprend sa taille en remontant (téléphone, v99) */
+(function(){var y0=0,tk=false;window.addEventListener('scroll',function(){if(tk)return;tk=true;requestAnimationFrame(function(){tk=false;var y=window.scrollY||0;if(window.innerWidth>700){document.body.classList.remove('navmini');y0=y;return;}if(y>y0+8&&y>80)document.body.classList.add('navmini');else if(y<y0-8||y<40)document.body.classList.remove('navmini');if(Math.abs(y-y0)>8)y0=y;});},{passive:true});})();
 </script>
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');function rasPastille(){try{if(navigator.clearAppBadge)navigator.clearAppBadge().catch(function(){});if(window.caches)caches.open('pfr').then(function(c){return c.put('pastille',new Response('0'));});}catch(e){}}rasPastille();document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')rasPastille();});</script>
 <style>@supports(padding:max(0px)){header{padding-top:max(14px,env(safe-area-inset-top))}}</style>
