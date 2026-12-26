@@ -12,7 +12,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="PFR Fleuret">
-<script>window.APP_V='pfr-test-v94';window.PFR_TEST=true;</script>
+<script>window.APP_V='pfr-test-v95';window.PFR_TEST=true;</script>
 
 <base target="_top">
 <meta charset="utf-8">
@@ -1116,46 +1116,6 @@ header::after{display:none!important}
 button.go{background:var(--bleu)!important;border:0!important;color:#fff!important;font-family:Oswald,Inter,sans-serif;font-weight:600;text-transform:uppercase;letter-spacing:.06em;border-radius:16px!important;min-height:54px;font-size:17px!important}
 #vcbar:not(.hide)~#stabs:not(:empty){margin-top:0;border-radius:26px}
 
-/* ===== Planche v94 : ordinateur et tablette (en-tête bleu nuit, nom de la page en grand, onglets en pastilles, menu latéral bleu nuit) ===== */
-@media (min-width:701px){
-  header{background:var(--nuit)!important;background-image:none!important;border:0!important;padding:18px 28px 18px!important;align-items:center!important}
-  header .k{color:#aab6d3!important;font-size:11px!important}
-  header h1:has(.h1v:not(:empty)) .h1a,header h1:has(.h1v:not(:empty)) .h1f{display:none}
-  header h1 .h1v{display:inline}
-  header h1{font-size:30px!important;line-height:1.05!important;margin-top:4px!important}
-  header .ffe{height:34px!important}
-  header .hb button{background:rgba(255,255,255,.1)!important;border:0!important;color:#fff!important;border-radius:12px!important}
-  /* bandeau prolongé sous l'en-tête : onglets, filtres, carte du tireur */
-  body:has(#stabs .ftabs) #stabs,body:has(#stabs .stabs) #stabs{background:var(--nuit);margin:-22px -20px 22px;padding:2px 20px 18px;box-shadow:0 0 0 100vmax var(--nuit);clip-path:inset(0 -100vmax)}
-  #stabs .ftabs,#stabs .stabs{border:0!important;gap:8px;display:flex;flex-wrap:wrap;margin:0!important;-webkit-mask-image:none!important;mask-image:none!important}
-  #stabs .ftabs{margin-top:8px!important}
-  #stabs .ftabs button,#stabs .chip{border:0!important;border-radius:22px!important;background:rgba(255,255,255,.1)!important;color:#dfe6f3!important;padding:0 16px!important;min-height:36px;font-size:14px!important;box-shadow:none!important}
-  #stabs .ftabs button.on,#stabs .chip.on{background:#fff!important;color:var(--nuit)!important}
-  #stabs .ftabs button.on::after,#stabs .ftabs button::after{display:none!important}
-  #app>.fsrc{display:flex!important;width:auto!important;max-width:none!important;background:var(--nuit)!important;margin:-22px -20px 0!important;padding:4px 20px 10px!important;border-radius:0!important;gap:8px;box-shadow:0 0 0 100vmax var(--nuit);clip-path:inset(0 -100vmax)}
-  #app>.fsrc+.rfil{background:var(--nuit);margin:0 -20px 22px;padding:2px 20px 18px;box-shadow:0 0 0 100vmax var(--nuit);clip-path:inset(0 -100vmax)}
-  #app>.fsrc button,#app>.fsrc+.rfil .seg button{background:rgba(255,255,255,.1)!important;color:#dfe6f3!important;border-radius:22px!important;min-height:36px!important;box-shadow:none!important;border:0!important}
-  #app>.fsrc button.on,#app>.fsrc+.rfil .seg button.on{background:#fff!important;color:var(--nuit)!important}
-  #app>.fsrc+.rfil .seg{background:none!important;gap:8px;padding:0!important;border:0!important}
-  #app>.fsrc button{flex:0 0 auto!important;padding:0 18px!important}
-  #app>.fsrc+.rfil .ric{background:rgba(255,255,255,.1)!important;color:#fff!important;border:0!important}
-  #app>.fsrc+.rfil .rarme{color:#fff}
-  #app>.card.dark:first-child{margin:-22px -20px 22px!important;border-radius:0!important;padding:6px 20px 22px!important;box-shadow:0 0 0 100vmax var(--nuit)!important;clip-path:inset(0 -100vmax);background:var(--nuit)!important}
-  #vcbar:not(.hide)~#stabs,#vcbar:not(.hide)~#app>.card.dark:first-child{margin-top:0!important}
-}
-@media (min-width:1100px){
-  nav#nav{background:var(--nuit)!important;border-right:0!important}
-  nav#nav::before{color:#fff!important;border-bottom-color:rgba(255,255,255,.12)!important}
-  nav#nav>button{color:#c9d3e6!important}
-  nav#nav>button .ni{color:#9fb0cf!important}
-  nav#nav>button:hover{background:rgba(255,255,255,.08)!important}
-  nav#nav>button.on,nav#nav>button.on[data-v^="g"]{background:#fff!important;color:var(--nuit)!important;box-shadow:none!important}
-  nav#nav>button.on .ni,nav#nav>button.on[data-v^="g"] .ni{color:var(--nuit)!important}
-  nav#nav .nsub.open{border-left-color:rgba(255,255,255,.15)!important}
-  nav#nav .nsub button{color:#aab6d3!important}
-  nav#nav .nsub button:hover{background:rgba(255,255,255,.08)!important}
-  nav#nav .nsub button.on{background:rgba(255,255,255,.14)!important;color:#fff!important}
-}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
