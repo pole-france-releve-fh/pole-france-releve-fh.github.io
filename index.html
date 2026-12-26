@@ -12,7 +12,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="PFR Fleuret">
-<script>window.APP_V='pfr-v101';</script>
+<script>window.APP_V='pfr-v102';</script>
 
 <base target="_top">
 <meta charset="utf-8">
@@ -1193,13 +1193,26 @@ div.cmp:hover{filter:brightness(1.12)}
   .chip.on,.seg .on{background:#1c293e!important;border-color:#1c293e!important}
   nav#nav{background:rgba(255,255,255,.62)!important;-webkit-backdrop-filter:blur(16px) saturate(1.5)!important;backdrop-filter:blur(16px) saturate(1.5)!important;border:1px solid rgba(255,255,255,.55)!important;box-shadow:0 6px 22px rgba(28,41,62,.14)!important;transition:transform .25s ease,padding .25s ease,left .25s ease,right .25s ease}
   nav#nav>button .nl{transition:opacity .2s,max-height .25s;max-height:16px}
-  body.navmini nav#nav{left:18%!important;right:18%!important;padding-top:2px!important;padding-bottom:calc(2px + env(safe-area-inset-bottom,0px))!important}
+  body.navmini nav#nav{left:18%!important;right:18%!important;padding-top:2px!important;padding-bottom:2px!important}
   body.navmini nav#nav>button .nl{opacity:0;max-height:0}
   body.navmini nav#nav>button{padding-top:6px!important;padding-bottom:6px!important}
   body.navmini nav#nav>button .ni{width:19px!important;height:19px!important}
 }
 @media (max-width:700px) and (prefers-reduced-motion:reduce){nav#nav,nav#nav>button .nl{transition:none!important}}
 
+
+/* ===== Corrections d'affichage téléphone (v102, 26/12) ===== */
+@media (max-width:700px){
+  nav#nav{padding-bottom:4px!important}
+  nav#nav>button .nl{font-size:10px!important;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:clip;max-width:100%}
+  main{padding-bottom:calc(108px + env(safe-area-inset-bottom,0px))!important}
+  header{box-shadow:none!important;border-bottom:0!important}
+  #vcbar{position:relative!important;top:auto!important;margin-top:8px!important}
+  #vcbar>*{font-size:13px}
+  #vcbar button,#vcX{min-height:38px!important;padding:6px 12px!important}
+  .pg-l .pt .pn{min-width:0;flex:1 1 auto!important;padding-right:4px}
+  .pg-l .pt .pe2{flex:none}
+}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
