@@ -12,7 +12,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="PFR Fleuret">
-<script>window.APP_V='pfr-test-v100';window.PFR_TEST=true;</script>
+<script>window.APP_V='pfr-test-v101';window.PFR_TEST=true;</script>
 
 <base target="_top">
 <meta charset="utf-8">
@@ -1172,21 +1172,22 @@ div.cmp.reg{background:#5c6474!important;color:#fff!important}
 div.cmp small{color:#dfe6f3!important;opacity:1!important}
 div.cmp:hover{filter:brightness(1.12)}
 
-/* ===== Téléphone v99 (choix de Guy 26/12) : trio bleu #1c293e / rouge #d35656 / écru #f1eddd, texte un peu plus petit, barre du bas translucide qui rétrécit au défilement ===== */
+/* ===== Téléphone v99-v101 (choix de Guy 26/12) : couleurs d'origine, bleu foncé → #1c293e et rouge → #d35656 (écru essayé puis écarté), texte plus petit, barre du bas translucide qui rétrécit au défilement ===== */
 @media (max-width:700px){
-  :root{--nuit:#1c293e;--rouge:#d35656;--fond:#f1eddd;--bg:#f1eddd;--comp:#1c293e}
-  html,body,main{background:#f1eddd!important}
-  body{font-size:14px!important}
+  :root{--nuit:#1c293e;--rouge:#d35656;--comp:#1c293e;--ink:#1c293e}
+  body:before,header:before,.pg-l .pt.on,.scb,.lzb,.pm td.x,.escm .pmx td.x,.escm .pmx td.b,.kpsb,.duob.sc{background:#1c293e!important;border-color:#1c293e!important}
+  .ftabs button.on{color:#1c293e!important;border-bottom-color:#1c293e!important}
+  body{font-size:13px!important}
   header,#stabs:not(:empty),#app>.fsrc,#app>.fsrc+.rfil,#app>.card.dark:first-child{background-color:#1c293e!important}
-  header h1{font-size:23px!important}
-  #app h2{font-size:19px!important}
-  #app h3,#app .card h3{font-size:15px!important}
-  #app .sec{font-size:13.5px!important}
-  #app .card{font-size:13px}
-  #app .mut{font-size:12.5px}
-  .btn,button.btn{font-size:14px!important}
-  .jab{font-size:15px!important}
-  .kpi .v{font-size:26px!important}
+  header h1{font-size:21px!important}
+  #app h2{font-size:17px!important}
+  #app h3,#app .card h3{font-size:14px!important}
+  #app .sec{font-size:12.5px!important}
+  #app .card{font-size:12.5px}#app td,#app th{font-size:12.5px}
+  #app .mut{font-size:12px}
+  .btn,button.btn,.chip,.seg button,.ftabs button{font-size:13px!important}
+  .jab{font-size:14px!important}
+  .kpi .v{font-size:23px!important}
   .jab.sc,.btn.sc{background:#d35656!important;border-color:#d35656!important}
   .btn.pr,button.pr,button.go,.jab.mv{background:#1c293e!important;border-color:#1c293e!important}
   .chip.on,.seg .on{background:#1c293e!important;border-color:#1c293e!important}
@@ -1199,40 +1200,6 @@ div.cmp:hover{filter:brightness(1.12)}
 }
 @media (max-width:700px) and (prefers-reduced-motion:reduce){nav#nav,nav#nav>button .nl{transition:none!important}}
 
-/* ===== Téléphone v100 (choix de Guy 26/12, maquette 6 « tout clair ») : en-tête écru, titre bleu, petit trait rouge, cartes crème sans blanc pur ===== */
-@media (max-width:700px){
-  :root{--fond:#f7f3ea;--bg:#f7f3ea;--card:#fcfaf5;--line:#e6dfcf;--mut:#6b6457}
-  html,body,main{background:#f7f3ea!important}
-  header,#stabs:not(:empty),#app>.fsrc,#app>.fsrc+.rfil,#app>.card.dark:first-child{background:#ebe5d3!important;background-color:#ebe5d3!important;color:#1c293e!important}
-  header h1,header h1 *{color:#1c293e!important}
-  header h1::after{content:"";display:block;width:40px;height:4px;border-radius:2px;background:#d35656;margin-top:7px}
-  body:has(#stabs .stabs) header h1::after,body:has(#app>.fsrc) header h1::after,body:has(#app>.card.dark:first-child) header h1::after{margin-top:5px}
-  header .k,header .k::before,header small{color:#857a62!important}
-  header #cloche,header button{background:rgba(28,41,62,.07)!important;color:#1c293e!important}
-  header #cloche svg,header button svg{color:#1c293e!important;stroke:#1c293e}
-  header .ffe{background:#1c293e!important;padding:5px 9px!important;border-radius:11px!important;height:30px!important;box-sizing:border-box}
-  #stabs .chip,#stabs .ftabs button,#app>.fsrc button,#app>.fsrc+.rfil .seg button{background:rgba(28,41,62,.07)!important;color:#1c293e!important}
-  #stabs .chip.on,#stabs .ftabs button.on,#app>.fsrc button.on,#app>.fsrc+.rfil .seg button.on{background:#1c293e!important;color:#fff!important}
-  #app>.fsrc+.rfil .ric{background:rgba(28,41,62,.07)!important;color:#1c293e!important}
-  #app>.fsrc+.rfil .rarme{color:#1c293e}
-  #app>.card.dark:first-child,#app>.card.dark:first-child *{color:#1c293e}
-  #app>.card.dark:first-child .mut,#app>.card.dark:first-child small{color:#6b6457!important}
-  .card,.slot,.lcard,.jcard,.pdh,.cal-w>div{background-color:#fcfaf5}
-  .card{border:1px solid #e6dfcf!important;box-shadow:none!important}
-  .mut{color:#6b6457}
-  hr,.card hr{border-color:#e6dfcf}
-  input,select,textarea{background:#fffdf8;border-color:#e0d8c6}
-  .btn:not(.pr):not(.sc){background:#fcfaf5;border-color:#e0d8c6}
-  .t-pp{background:#e4e6d2!important;color:#55602f!important}
-  .t-ass,.t-dbl{background:#f2ddd5!important;color:#9c3f37!important}
-  .jab.mv,.btn.pr,button.pr,button.go{background:#1c293e!important;border-color:#1c293e!important}
-  nav#nav{background:rgba(252,250,245,.74)!important;border:1px solid #e6dfcf!important;box-shadow:0 6px 22px rgba(28,41,62,.12)!important}
-  nav#nav>button.on{background:rgba(28,41,62,.08)!important;color:#1c293e!important}
-  .scale button{background:#efe9db!important}
-  table.wg td.wv0{background:#efe9db}
-  table.wg th.stk{background:#fcfaf5}
-  .escm .pmx th.who{background:#fcfaf5}
-}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
