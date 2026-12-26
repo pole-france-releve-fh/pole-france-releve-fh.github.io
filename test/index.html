@@ -1198,6 +1198,41 @@ div.cmp:hover{filter:brightness(1.12)}
   body.navmini nav#nav>button .ni{width:19px!important;height:19px!important}
 }
 @media (max-width:700px) and (prefers-reduced-motion:reduce){nav#nav,nav#nav>button .nl{transition:none!important}}
+
+/* ===== Téléphone v100 (choix de Guy 26/12, maquette 6 « tout clair ») : en-tête écru, titre bleu, petit trait rouge, cartes crème sans blanc pur ===== */
+@media (max-width:700px){
+  :root{--fond:#f7f3ea;--bg:#f7f3ea;--card:#fcfaf5;--line:#e6dfcf;--mut:#6b6457}
+  html,body,main{background:#f7f3ea!important}
+  header,#stabs:not(:empty),#app>.fsrc,#app>.fsrc+.rfil,#app>.card.dark:first-child{background:#ebe5d3!important;background-color:#ebe5d3!important;color:#1c293e!important}
+  header h1,header h1 *{color:#1c293e!important}
+  header h1::after{content:"";display:block;width:40px;height:4px;border-radius:2px;background:#d35656;margin-top:7px}
+  body:has(#stabs .stabs) header h1::after,body:has(#app>.fsrc) header h1::after,body:has(#app>.card.dark:first-child) header h1::after{margin-top:5px}
+  header .k,header .k::before,header small{color:#857a62!important}
+  header #cloche,header button{background:rgba(28,41,62,.07)!important;color:#1c293e!important}
+  header #cloche svg,header button svg{color:#1c293e!important;stroke:#1c293e}
+  header .ffe{background:#1c293e!important;padding:5px 9px!important;border-radius:11px!important;height:30px!important;box-sizing:border-box}
+  #stabs .chip,#stabs .ftabs button,#app>.fsrc button,#app>.fsrc+.rfil .seg button{background:rgba(28,41,62,.07)!important;color:#1c293e!important}
+  #stabs .chip.on,#stabs .ftabs button.on,#app>.fsrc button.on,#app>.fsrc+.rfil .seg button.on{background:#1c293e!important;color:#fff!important}
+  #app>.fsrc+.rfil .ric{background:rgba(28,41,62,.07)!important;color:#1c293e!important}
+  #app>.fsrc+.rfil .rarme{color:#1c293e}
+  #app>.card.dark:first-child,#app>.card.dark:first-child *{color:#1c293e}
+  #app>.card.dark:first-child .mut,#app>.card.dark:first-child small{color:#6b6457!important}
+  .card,.slot,.lcard,.jcard,.pdh,.cal-w>div{background-color:#fcfaf5}
+  .card{border:1px solid #e6dfcf!important;box-shadow:none!important}
+  .mut{color:#6b6457}
+  hr,.card hr{border-color:#e6dfcf}
+  input,select,textarea{background:#fffdf8;border-color:#e0d8c6}
+  .btn:not(.pr):not(.sc){background:#fcfaf5;border-color:#e0d8c6}
+  .t-pp{background:#e4e6d2!important;color:#55602f!important}
+  .t-ass,.t-dbl{background:#f2ddd5!important;color:#9c3f37!important}
+  .jab.mv,.btn.pr,button.pr,button.go{background:#1c293e!important;border-color:#1c293e!important}
+  nav#nav{background:rgba(252,250,245,.74)!important;border:1px solid #e6dfcf!important;box-shadow:0 6px 22px rgba(28,41,62,.12)!important}
+  nav#nav>button.on{background:rgba(28,41,62,.08)!important;color:#1c293e!important}
+  .scale button{background:#efe9db!important}
+  table.wg td.wv0{background:#efe9db}
+  table.wg th.stk{background:#fcfaf5}
+  .escm .pmx th.who{background:#fcfaf5}
+}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
