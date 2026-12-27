@@ -12,7 +12,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="PFR Fleuret">
-<script>window.APP_V='pfr-test-v103';window.PFR_TEST=true;</script>
+<script>window.APP_V='pfr-test-v105';window.PFR_TEST=true;</script>
 
 <base target="_top">
 <meta charset="utf-8">
@@ -1222,6 +1222,14 @@ div.cmp:hover{filter:brightness(1.12)}
 .vffe{border-top:4px solid #1c293e!important}.vlife{border-top:4px solid #2e7d5b!important}
 .pill.p-wait{background:#eef1f6;color:#4f5b6e}.pill.p-sent{background:#e6f0fb;color:#1d4f91}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* Budget compétitions détaillé (v105) */
+.bde.plus{color:var(--bad);font-weight:600}.bde.moins{color:var(--ok);font-weight:600}
+.bdt table{width:100%}.bdr{cursor:pointer}.bdr.on td{background:#f1f4f9}.bdx td{background:#f7f9fc;padding:4px 10px 12px}.bdd table{width:100%;font-size:13px}.bdtot td{border-top:2px solid var(--nuit,#1c293e)}
+.bpt input{width:100%;min-width:90px}.bpt td:first-child input{min-width:170px}
+.bdt td.num,.bdd td.num,.bdt th.num{white-space:nowrap}
+@media (max-width:700px){.bdt td.num,.bdd td.num{font-size:12px;padding-left:4px;padding-right:4px}.bdd td{font-size:12px}
+.bpt,.bpt tbody{display:block}.bpt tr:first-child{display:none}.bpt tr{display:grid;grid-template-columns:1fr 1fr auto;gap:6px;padding:8px 0;border-bottom:1px solid #e5e8ef}.bpt td{padding:0;border:0}.bpt td:first-child{grid-column:1/-1}.bpt td:first-child input{min-width:0}.bpt input{min-width:0}
+.bpt td:nth-child(2)::before{content:'Prévu (€)';display:block;font-size:12px;color:var(--mut)}.bpt td:nth-child(3)::before{content:'Réalisé (€)';display:block;font-size:12px;color:var(--mut)}.bpt td:nth-child(4){align-self:end}}
 </style>
 </head>
 <body>
@@ -1379,7 +1387,9 @@ function load(){
 }
 function tabsDe(u){var r=u.role;
   /* 4 premiers = barre du bas (téléphone) ; le reste va dans le Menu. Les groupes (g…) ont leurs onglets en haut de page (GRP). */
-  if(r==='Staff')return [['jour','Aujourd\'hui'],['gcal','Planning'],['resultats','Résultats'],['gtir','Tireurs'],['ggest','Budget'],['gadm','Administration']];
+  /* cadres (staff non admin) : pas de budget, compte, lames ni matériel ; les vacataires gardent seulement « Mes vacations » (décision de Guy 27/12) */
+  if(r==='Staff'){var vac=!u.admin&&VAC_NOMS.indexOf(norm(u.nom||'').toLowerCase().replace(/[^a-z ]/g,'').trim())>=0;
+    return [['jour','Aujourd\'hui'],['gcal','Planning'],['resultats','Résultats'],['gtir','Tireurs']].concat(u.admin?[['ggest','Budget']]:vac?[['ggest','Vacations']]:[]).concat([['gadm','Administration']]);}
   if(r==='Tireur')return [['moi','Ma fiche'],['semaine','Planning'],WELLNESS_T?['gsai','Saisir']:['rpe','Saisir'],['dispos','Dispos'],['resultats','Résultats'],['compets','Compétitions']];
   if(r==='Coach')return [['semaine','Planning'],['suivi','Suivi leçons'],['dispos','Dispos'],['resultats','Résultats']];
   return [['resultats','Résultats']];}
@@ -1388,7 +1398,7 @@ function boot(d){
     $('load').classList.add('hide'); D=d;
     if(d.erreur){if(KEYMEM){try{localStorage.removeItem('pfr_k');}catch(e){}KEY='';KEYMEM=false;showLogin('Votre session a expiré, reconnectez-vous.');return;}$('app').innerHTML='<div class="card">'+esc(d.erreur)+'</div>';return;}
     $('compte').classList.remove('hide');if(KEYMEM)$('logout').classList.remove('hide');
-    var tabs=tabsDe(d.user);if(d.user.role==='Staff'&&!d.user.admin){GRP.gadm=GRP.gadm.filter(function(x){return x[0]==='imprimables';});GRP.ggest=GRP.ggest.map(function(x){return x[0]==='vacations'?(vacMoi()?['mesvac','Mes vacations']:null):x;}).filter(Boolean);}
+    var tabs=tabsDe(d.user);if(d.user.role==='Staff'&&!d.user.admin){GRP.gadm=GRP.gadm.filter(function(x){return x[0]==='imprimables';});GRP.ggest=vacMoi()?[['mesvac','Mes vacations']]:[];}
     if(d.user.role==='Staff'){$('maj').textContent='Données du '+d.maj;$('refresh').classList.remove('hide');}
     else if(d.user.role==='Tireur'){VIEW=location.hash==='#wellness'&&WELLNESS_T?'wellnessT':location.hash==='#dispos'?'dispos':location.hash==='#rpe'?'rpe':location.hash==='#semaine'?'semaine':'moi';$('sub').textContent=d.user.nom;}
     else if(d.user.role==='Coach'){VIEW=location.hash==='#dispos'?'dispos':location.hash==='#suivi'?'suivi':'semaine';$('sub').textContent=d.user.nom;}
@@ -4645,15 +4655,111 @@ function ancien_vWellness(){
   $('app').innerHTML=h;
 }
 function nbr(x){return Number(String(x).replace(/\s/g,'').replace(/[^\d,-]/g,'').replace(',','.'))||0;}
+/* ---- Budget des compétitions : prévu / réalisé / écart, poste par poste (déc. 2026) ---- */
+function bdDt(s){var m=String(s).match(/^(\d{4})-(\d{2})-(\d{2})/);return m?m[3]+"/"+m[2]+"/"+m[1]:String(s||"");}
+var BD={data:null,f:'passees',open:{}},BP_POSTES=['Transport (avion, train)','Hébergement','Transferts sur place','Repas','Inscriptions','Arbitrage','Frais sur place (forfait)','Autre'];
+function bdE(n){return n==null?'–':Math.round(n).toLocaleString('fr-FR')+' €';}
+function bdEc(e){if(e==null)return '<span class="mut">–</span>';var r=Math.round(e);return '<span class="bde '+(r>0?'plus':r<0?'moins':'')+'">'+(r>0?'+':r<0?'−':'')+Math.abs(r).toLocaleString('fr-FR')+' €</span>';}
+function bdInfo(p){return /\(info\)/.test(p.poste);}
+function bdComps(d){
+  var M={},L=[];
+  d.comps.forEach(function(c){M[c.code]={code:c.code,nom:c.nom,cat:c.cat,date:c.date,statut:c.statut,budget:c.budget,att:c.att,postes:[],off:true};L.push(M[c.code]);});
+  d.postes.forEach(function(p){var c=M[p.code];if(!c){c=M[p.code]={code:p.code,nom:p.nom,cat:p.cat,date:p.date,statut:'',budget:null,att:null,postes:[]};L.push(c);}c.postes.push(p);if(!c.an)c.an=p.an;});
+  L.forEach(function(c){
+    var P=c.postes.filter(function(p){return !bdInfo(p);});
+    c.an=c.an||String(c.date).slice(0,4);
+    c.sPrev=P.reduce(function(s,p){return s+(p.prev||0);},0);
+    c.realP=P.some(function(p){return p.real!=null;})?P.reduce(function(s,p){return s+(p.real||0);},0):null;
+    c.prev=c.off&&c.budget!=null?c.budget:c.sPrev;
+    c.passe=c.date&&c.date<d.today;
+    c.solde=c.statut==='Soldé';
+    c.real=c.realP!=null?c.realP:(c.solde?c.att:null);
+    c.estime=c.realP==null&&!c.solde&&c.att!=null&&c.passe?c.att:null;
+    c.att2=c.real!=null?c.real:c.att;
+    c.ecart=c.real!=null?c.real-c.prev:(c.estime!=null?c.estime-c.prev:null);
+    c.clubs=c.postes.filter(bdInfo).reduce(function(s,p){return s+(p.prev||0);},0);
+  });
+  L.sort(function(a,b){return String(a.date).localeCompare(String(b.date));});
+  return L;
+}
 function vBudget(){
-  var b=D.budget,v=D.vacations;
-  var h='<div class="grid g4">'+kpi('Enveloppe 2026',eur(b.enveloppe),'compétitions et stages M17/M20')+kpi('Atterrissage prévu',eur(b.atterrissage),Math.round(b.pct*100)+' % de l\'enveloppe',b.marge<0)+kpi('Déjà dépensé',eur(b.solde),'déplacements soldés')+kpi('Reste prévu',eur(b.reste),'déplacements à venir')+'</div>';
-  h+='<div class="grid g2" style="margin-top:12px"><div class="card"><h3>Budget initial et atterrissage</h3><canvas id="cB" height="260"></canvas></div><div class="card"><h3>Déplacements</h3><table><tr><th>Déplacement</th><th>Statut</th><th class="num">Atterrissage</th><th class="num">Écart</th></tr>';
-  b.deplacements.forEach(function(d){var e=nbr(d.ecart);h+='<tr><td>'+esc(d.nom)+'<div class="mut sm">'+esc(d.date)+'</div></td><td><span class="pill '+(d.statut==='Soldé'?'p-ok':'p-acc')+'">'+esc(d.statut)+'</span></td><td class="num">'+esc(d.att)+'</td><td class="num" style="color:'+(e>0?'var(--bad)':'var(--ok)')+'">'+esc(d.ecart)+'</td></tr>';});
-  h+='</table></div></div><div class="grid g2" style="margin-top:12px"><div class="card"><h3>Vacations des entraîneurs</h3><table><tr><th>Financeur</th><th class="num">Consommé (h)</th><th class="num">Enveloppe</th><th class="num">À facturer</th></tr>'+v.lignes.map(function(l){return '<tr><td>'+esc(l.fin)+'</td><td class="num">'+esc(l.conso)+'</td><td class="num">'+esc(l.env)+'</td><td class="num">'+esc(l.euros)+'</td></tr>';}).join('')+'</table></div>';
-  h+='<div class="card"><h3>Compte du pôle</h3><div class="row sp"><span class="mut">Solde saisi</span><b>'+esc(b.pole.solde)+'</b></div><div class="row sp" style="margin-top:6px"><span class="mut">Lames à encaisser (HT)</span><b>'+esc(b.pole.lamesDues)+'</b></div>'+(b.pole.mouvements.length?'<table style="margin-top:10px">'+b.pole.mouvements.map(function(m){return '<tr><td>'+esc(m[0])+'</td><td>'+esc(m[1])+'</td><td class="num">'+esc(m[4]||'')+(m[5]?'−'+esc(m[5]):'')+'</td></tr>';}).join('')+'</table>':'<div class="empty">Aucun mouvement saisi.</div>')+'</div></div>';
+  if(!BD.data){$('app').innerHTML=loading('Lecture du budget des compétitions…');run('getBudgetDetail',KEY).then(function(d){BD.data=d;if(VIEW==='budget')vBudget();}).catch(function(e){$('app').innerHTML='<div class="card err">'+esc(e.message)+'</div>';});return;}
+  var d=BD.data,all=bdComps(d),an=d.today.slice(0,4);
+  var c26=all.filter(function(c){return c.an==='2026';});
+  var F=[['passees','Passées'],['avenir','À venir'],['2027','Budget 2027'],['tout','Toutes']];
+  var L=all.filter(function(c){return BD.f==='tout'?true:BD.f==='2027'?c.an==='2027':BD.f==='passees'?(c.an!=='2027'&&c.passe):(c.an!=='2027'&&!c.passe);});
+  var prev26=c26.reduce(function(s,c){return s+c.prev;},0),att26=c26.reduce(function(s,c){return s+(c.att2!=null?c.att2:c.prev);},0),real26=c26.reduce(function(s,c){return s+(c.real||0);},0);
+  var h='<div class="grid g4">'+kpi('Enveloppe 2026',bdE(d.enveloppe),'compétitions et stages M17/M20')+kpi('Prévu au budget',bdE(prev26),'budget initial, '+c26.length+' déplacements')+kpi('Atterrissage',bdE(att26),bdEcTxt(att26-d.enveloppe)+' par rapport à l\'enveloppe',att26>d.enveloppe)+kpi('Réalisé soldé',bdE(real26),'déplacements soldés')+'</div>';
+  h+='<div class="row sp wrap" style="gap:8px;margin:12px 0 8px"><div class="seg" role="tablist">'+F.map(function(x){return '<button class="'+(BD.f===x[0]?'on':'')+'" data-bf="'+x[0]+'">'+x[1]+'</button>';}).join('')+'</div><button class="btn pr sm" id="bdNew">+ Prévisionnel d\'une compétition</button></div>';
+  if(!L.length)h+='<div class="card mut">'+(BD.f==='2027'?'Aucune compétition 2027 pour l\'instant. Touchez « + Prévisionnel d\'une compétition » pour en ajouter une.':'Aucune compétition dans cette liste.')+'</div>';
+  else{
+    var tP=0,tR=0,tE=0,nE=0;
+    h+='<div class="card bdt"><table><tr><th>Compétition</th><th class="num">Prévu</th><th class="num">Réalisé</th><th class="num">Écart</th></tr>';
+    L.forEach(function(c){
+      tP+=c.prev;if(c.real!=null)tR+=c.real;else if(c.estime!=null)tR+=c.estime;else if(BD.f!=='passees')tR+=c.prev;if(c.ecart!=null){tE+=c.ecart;nE++;}
+      var st=c.solde?'<span class="pill p-ok">soldé</span>':c.passe?'<span class="pill p-warn">à solder</span>':'<span class="pill p-acc">à venir</span>';
+      var rl=c.real!=null?bdE(c.real):c.estime!=null?bdE(c.estime)+'<div class="mut sm">estimé</div>':'<span class="mut">–</span>';
+      var op=BD.open[c.code];
+      h+='<tr class="bdr'+(op?' on':'')+'" data-bc="'+esc(c.code)+'"><td><b>'+esc(c.nom)+'</b><div class="mut sm">'+esc(bdDt(c.date))+(c.cat?' · '+esc(c.cat):'')+' '+st+'</div></td><td class="num">'+bdE(c.prev)+'</td><td class="num">'+rl+'</td><td class="num">'+bdEc(c.ecart)+'</td></tr>';
+      if(op)h+='<tr class="bdx"><td colspan="4">'+bdDetail(c)+'</td></tr>';
+    });
+    h+='<tr class="bdtot"><td><b>Total</b>'+(BD.f!=='passees'?'<div class="mut sm">réalisé ou, à défaut, prévu</div>':'')+'</td><td class="num"><b>'+bdE(tP)+'</b></td><td class="num"><b>'+bdE(tR)+'</b></td><td class="num">'+(nE?bdEc(tE):'–')+'</td></tr></table>';
+    h+='<div class="mut sm" style="margin-top:8px">Touchez une compétition pour voir le détail poste par poste et saisir le réalisé. Écart en rouge = dépassement, en vert = économie.</div></div>';
+    h+=bdParPoste(L);
+  }
+  h+='<div class="mut sm" style="margin-top:10px">Sources : onglet « Budget commission » (budget initial, atterrissage, statut) et onglet « Budget postes » du fichier BASE (détail par poste, d\'après la Matrice FH du 10/08/2026). Le détail du réalisé par poste reste à saisir à partir des comptes rendus financiers.</div>';
   $('app').innerHTML=h;
-  charts.push(new Chart($('cB'),{type:'bar',data:{labels:b.deplacements.map(function(d){return d.code;}),datasets:[{label:'Budget initial',data:b.deplacements.map(function(d){return nbr(d.budget);}),backgroundColor:'#d1d1d6'},{label:'Atterrissage',data:b.deplacements.map(function(d){return nbr(d.att);}),backgroundColor:'#0a5bc4'}]},options:{indexAxis:'y',plugins:{legend:{position:'bottom'}}}}));
+  [].forEach.call(document.querySelectorAll('[data-bf]'),function(b){b.onclick=function(){BD.f=b.dataset.bf;vBudget();};});
+  [].forEach.call(document.querySelectorAll('[data-bc]'),function(r){r.onclick=function(){var k=r.dataset.bc;BD.open[k]=!BD.open[k];vBudget();};});
+  [].forEach.call(document.querySelectorAll('[data-be]'),function(b){b.onclick=function(ev){ev.stopPropagation();bdForm(all.filter(function(c){return c.code===b.dataset.be;})[0]);};});
+  $('bdNew').onclick=function(){bdForm(null);};
+}
+function bdEcTxt(e){var r=Math.round(e);return (r>0?'+':r<0?'−':'')+Math.abs(r).toLocaleString('fr-FR')+' €';}
+function bdDetail(c){
+  var P=c.postes.filter(function(p){return !bdInfo(p);}),I=c.postes.filter(bdInfo);
+  var h='<div class="bdd">';
+  if(!P.length)h+='<div class="mut sm">Pas de détail par poste pour ce déplacement (seulement le total du budget commission).</div>';
+  else{h+='<table><tr><th>Poste</th><th class="num">Prévu</th><th class="num">Réalisé</th><th class="num">Écart</th></tr>'+P.map(function(p){return '<tr><td>'+esc(p.poste)+(p.note?'<div class="mut sm">'+esc(p.note)+'</div>':'')+'</td><td class="num">'+bdE(p.prev)+'</td><td class="num">'+bdE(p.real)+'</td><td class="num">'+(p.real!=null?bdEc(p.real-(p.prev||0)):'–')+'</td></tr>';}).join('');
+    if(c.off&&Math.abs(c.sPrev-c.prev)>1)h+='<tr><td class="mut sm" colspan="4">Somme des postes '+bdE(c.sPrev)+' ≠ budget initial '+bdE(c.prev)+'</td></tr>';
+    h+='</table>';}
+  if(c.realP==null&&c.att!=null)h+='<div class="mut sm" style="margin-top:6px">'+(c.solde?'Réalisé total (soldé) : ':'Atterrissage estimé : ')+'<b>'+bdE(c.att)+'</b> — détail par poste non saisi.</div>';
+  if(I.length)h+='<div class="mut sm" style="margin-top:4px">'+I.map(function(p){return esc(p.poste.replace(' (info)',''))+' : '+bdE(p.prev);}).join(' · ')+' (hors budget commission)</div>';
+  var src={};c.postes.forEach(function(p){if(p.src)src[p.src]=1;});
+  if(Object.keys(src).length)h+='<div class="mut sm" style="margin-top:4px">Source : '+Object.keys(src).map(esc).join(', ')+'</div>';
+  h+='<button class="btn sm" style="margin-top:8px" data-be="'+esc(c.code)+'">Saisir le prévu / réalisé</button></div>';
+  return h;
+}
+function bdParPoste(L){
+  var M={},ord=[];
+  L.forEach(function(c){c.postes.filter(function(p){return !bdInfo(p)&&!/^Total|^Révision|déduit deux fois/.test(p.poste);}).forEach(function(p){var k=p.poste;if(!M[k]){M[k]={prev:0,real:0,nr:0};ord.push(k);}M[k].prev+=p.prev||0;if(p.real!=null){M[k].real+=p.real;M[k].nr++;}});});
+  if(!ord.length)return '';
+  return '<div class="card" style="margin-top:12px"><h3>Par poste, sur ces compétitions</h3><table><tr><th>Poste</th><th class="num">Prévu</th><th class="num">Réalisé</th><th class="num">Écart</th></tr>'+ord.map(function(k){var x=M[k];return '<tr><td>'+esc(k)+'</td><td class="num">'+bdE(x.prev)+'</td><td class="num">'+(x.nr?bdE(x.real):'<span class="mut">à saisir</span>')+'</td><td class="num">'+(x.nr?bdEc(x.real-x.prev):'–')+'</td></tr>';}).join('')+'</table><div class="mut sm" style="margin-top:6px">Seulement les compétitions dont le détail par poste est connu.</div></div>';
+}
+function bdForm(c){
+  var P=c?c.postes.filter(function(p){return !bdInfo(p);}):BP_POSTES.slice(0,6).map(function(k){return {poste:k,prev:null,real:null};});
+  var I=c?c.postes.filter(bdInfo):[];
+  var lg=function(p,i){return '<tr data-bl="'+i+'"><td><input class="bpN" value="'+esc(p.poste)+'" list="bpL"></td><td><input class="bpP" inputmode="decimal" value="'+(p.prev!=null?p.prev:'')+'"></td><td><input class="bpR" inputmode="decimal" value="'+(p.real!=null?p.real:'')+'"></td>'+(p.ligne?'<td><button class="btn sm bpX" title="Supprimer ce poste">✕</button></td>':'<td></td>')+'</tr>';};
+  $('modal').innerHTML='<div class="modal"><div class="card" style="max-width:620px"><div class="row sp"><h3 style="margin:0">'+(c?esc(c.nom):'Prévisionnel d\'une compétition')+'</h3><button class="btn sm" id="lX">Fermer</button></div>'
+   +'<div class="grid g3" style="margin-top:10px"><div><span class="lab">Compétition</span><input id="bdN" value="'+esc(c?c.nom:'')+'" placeholder="ex. Riga M17 (CE)"></div><div><span class="lab">Date</span><input type="date" id="bdD" value="'+esc(c?c.date:'')+'"></div><div><span class="lab">Catégorie</span><select id="bdC">'+opts(['M17','M20','M17/M20'],'–',c?c.cat:'')+'</select></div></div>'
+   +'<div class="hsc" style="margin-top:10px"><table class="bpt"><tr><th>Poste</th><th>Prévu (€)</th><th>Réalisé (€)</th><th></th></tr>'+P.map(lg).join('')+'</table></div><datalist id="bpL">'+BP_POSTES.map(function(k){return '<option value="'+esc(k)+'">';}).join('')+'</datalist>'
+   +'<button class="btn sm" id="bpAdd" style="margin-top:6px">+ Ajouter un poste</button>'
+   +'<div class="mut sm" style="margin-top:8px">Montants à la charge de la commission (hors part des clubs). Une déduction se saisit en négatif. Laissez « Réalisé » vide tant que le compte rendu financier n\'est pas arrivé.'+(c&&c.off?' Le budget initial officiel ('+bdE(c.budget)+') reste celui de l\'onglet « Budget commission ».':'')+'</div>'
+   +'<button class="btn pr" id="bdOk" style="margin-top:12px">Enregistrer</button>'+mfoot('bdm')+'</div></div>';
+  var suppr=[];
+  $('lX').onclick=function(){$('modal').innerHTML='';};
+  $('bpAdd').onclick=function(){var t=document.querySelector('.bpt');var tr=document.createElement('tr');tr.dataset.bl='n';tr.innerHTML='<td><input class="bpN" list="bpL"></td><td><input class="bpP" inputmode="decimal"></td><td><input class="bpR" inputmode="decimal"></td><td></td>';t.appendChild(tr);tr.querySelector('input').focus();};
+  [].forEach.call(document.querySelectorAll('.bpX'),function(b){b.onclick=function(){var tr=b.closest('tr'),p=P[+tr.dataset.bl];if(!confirm('Supprimer le poste « '+p.poste+' » ?'))return;suppr.push({ligne:p.ligne,suppr:true});tr.remove();};});
+  $('bdOk').onclick=function(){
+    var comp={code:c?c.code:'',nom:$('bdN').value.trim(),date:$('bdD').value,cat:$('bdC').value,an:c&&c.an?c.an:''};
+    if(!comp.nom)return mErr('bdm','Indiquez la compétition');if(!comp.date)return mErr('bdm','Indiquez la date');
+    var num=function(v){v=String(v).trim().replace(/\s/g,'').replace(',','.');return v===''?'':v;};
+    var L=[].map.call(document.querySelectorAll('.bpt tr[data-bl]'),function(tr){var i=tr.dataset.bl,p=i==='n'?{}:P[+i];return {ligne:p.ligne||0,poste:tr.querySelector('.bpN').value,prev:num(tr.querySelector('.bpP').value),real:num(tr.querySelector('.bpR').value),src:p.src,note:p.note};});
+    var bad=L.filter(function(p){return (p.prev!==''&&isNaN(+p.prev))||(p.real!==''&&isNaN(+p.real));});if(bad.length)return mErr('bdm','Montant illisible pour « '+bad[0].poste+' »');
+    /* si nom, date ou catégorie changent, les lignes « info » suivent */
+    I.forEach(function(p){L.push({ligne:p.ligne,poste:p.poste,prev:p.prev,real:p.real,src:p.src,note:p.note});});
+    $('bdm').className='msg';$('bdm').textContent='Enregistrement…';
+    run('saveBudgetPostes',KEY,{comp:comp,postes:L.concat(suppr)}).then(function(d){BD.data=d;var k=comp.code||(d.postes.filter(function(p){return p.nom===comp.nom;}).slice(-1)[0]||{}).code;if(k)BD.open[k]=true;if(comp.date.slice(0,4)==='2027')BD.f='2027';$('modal').innerHTML='';vBudget();}).catch(function(e){mErr('bdm',e);});
+  };
 }
 /* ---- Matériel : lames (paiement, mode, ajout, retrait) et autre matériel — déc. 2026 ---- */
 var MAT={f:'du'},MODES=['Espèces','Virement','Chèque','CB','Autre'],LSTAT=['En stock','Vendue','Prêtée','Réservée sélection CE','Retirée'];
