@@ -12,7 +12,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="PFR Fleuret">
-<script>window.APP_V='pfr-v103';</script>
+<script>window.APP_V='pfr-v104';</script>
 
 <base target="_top">
 <meta charset="utf-8">
@@ -1379,7 +1379,9 @@ function load(){
 }
 function tabsDe(u){var r=u.role;
   /* 4 premiers = barre du bas (téléphone) ; le reste va dans le Menu. Les groupes (g…) ont leurs onglets en haut de page (GRP). */
-  if(r==='Staff')return [['jour','Aujourd\'hui'],['gcal','Planning'],['resultats','Résultats'],['gtir','Tireurs'],['ggest','Budget'],['gadm','Administration']];
+  /* cadres (staff non admin) : pas de budget, compte, lames ni matériel ; les vacataires gardent seulement « Mes vacations » (décision de Guy 27/12) */
+  if(r==='Staff'){var vac=!u.admin&&VAC_NOMS.indexOf(norm(u.nom||'').toLowerCase().replace(/[^a-z ]/g,'').trim())>=0;
+    return [['jour','Aujourd\'hui'],['gcal','Planning'],['resultats','Résultats'],['gtir','Tireurs']].concat(u.admin?[['ggest','Budget']]:vac?[['ggest','Vacations']]:[]).concat([['gadm','Administration']]);}
   if(r==='Tireur')return [['moi','Ma fiche'],['semaine','Planning'],WELLNESS_T?['gsai','Saisir']:['rpe','Saisir'],['dispos','Dispos'],['resultats','Résultats'],['compets','Compétitions']];
   if(r==='Coach')return [['semaine','Planning'],['suivi','Suivi leçons'],['dispos','Dispos'],['resultats','Résultats']];
   return [['resultats','Résultats']];}
@@ -1388,7 +1390,7 @@ function boot(d){
     $('load').classList.add('hide'); D=d;
     if(d.erreur){if(KEYMEM){try{localStorage.removeItem('pfr_k');}catch(e){}KEY='';KEYMEM=false;showLogin('Votre session a expiré, reconnectez-vous.');return;}$('app').innerHTML='<div class="card">'+esc(d.erreur)+'</div>';return;}
     $('compte').classList.remove('hide');if(KEYMEM)$('logout').classList.remove('hide');
-    var tabs=tabsDe(d.user);if(d.user.role==='Staff'&&!d.user.admin){GRP.gadm=GRP.gadm.filter(function(x){return x[0]==='imprimables';});GRP.ggest=GRP.ggest.map(function(x){return x[0]==='vacations'?(vacMoi()?['mesvac','Mes vacations']:null):x;}).filter(Boolean);}
+    var tabs=tabsDe(d.user);if(d.user.role==='Staff'&&!d.user.admin){GRP.gadm=GRP.gadm.filter(function(x){return x[0]==='imprimables';});GRP.ggest=vacMoi()?[['mesvac','Mes vacations']]:[];}
     if(d.user.role==='Staff'){$('maj').textContent='Données du '+d.maj;$('refresh').classList.remove('hide');}
     else if(d.user.role==='Tireur'){VIEW=location.hash==='#wellness'&&WELLNESS_T?'wellnessT':location.hash==='#dispos'?'dispos':location.hash==='#rpe'?'rpe':location.hash==='#semaine'?'semaine':'moi';$('sub').textContent=d.user.nom;}
     else if(d.user.role==='Coach'){VIEW=location.hash==='#dispos'?'dispos':location.hash==='#suivi'?'suivi':'semaine';$('sub').textContent=d.user.nom;}
