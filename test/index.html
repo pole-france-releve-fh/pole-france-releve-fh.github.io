@@ -1222,6 +1222,7 @@ div.cmp:hover{filter:brightness(1.12)}
 .vffe{border-top:4px solid #1c293e!important}.vlife{border-top:4px solid #2e7d5b!important}
 .pill.p-wait{background:#eef1f6;color:#4f5b6e}.pill.p-sent{background:#e6f0fb;color:#1d4f91}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.vgrp{background:#eef3fb;margin-bottom:10px}.vgrl{font-size:12px;color:#1c4f9c;margin-top:4px}
 /* Budget compétitions détaillé (v105) */
 .bde.plus{color:var(--bad);font-weight:600}.bde.moins{color:var(--ok);font-weight:600}
 .bdt table{width:100%}.bdr{cursor:pointer}.bdr.on td{background:#f1f4f9}.bdx td{background:#f7f9fc;padding:4px 10px 12px}.bdd table{width:100%;font-size:13px}.bdtot td{border-top:2px solid var(--nuit,#1c293e)}
@@ -4825,6 +4826,15 @@ var VACS={data:null,mois:null,edit:{}},VAC_ST=['À venir','À préparer','Envoy�
 function vacNum(x){var n=Number(String(x==null?'':x).replace(',','.').replace(/[^\d.\-]/g,''));return isNaN(n)?0:n;}
 function vacH(n){n=Math.round(n*100)/100;return n?String(n).replace('.',','):'0';}
 function vacMoisL(m){return MOIS[+m.slice(5,7)-1]+' '+m.slice(0,4);}
+/* factures groupées : plusieurs mois sur une seule facture (P.groupes[cadre] = [[mois…]]) */
+function vacGrp(P,nom,m){return ((P.groupes||{})[nom]||[]).filter(function(g){return g.indexOf(m)>=0;})[0]||[m];}
+function vacGrpTxt(C,P,nom,m){var g=vacGrp(P,nom,m);if(g.length<2)return '';var s=vacSom(C,P,nom,g);return '<div class="vgrl">Facture groupée '+vacGrpL(g).toLowerCase()+' : FFE '+eur2(s.ffe)+' · LIFE '+eur2(s.av&&s.life==null?s.est:s.ret)+(s.av&&s.life==null?' (estimé)':'')+'</div>';}
+function vacGrpL(g){return g.length===1?vacMoisL(g[0]):g.length===2?MOIS[+g[0].slice(5,7)-1]+' + '+vacMoisL(g[1]).toLowerCase():MOIS[+g[0].slice(5,7)-1]+' → '+vacMoisL(g[g.length-1]).toLowerCase();}
+function vacSom(C,P,nom,g){var L=g.map(function(m){return C.M[m][nom];}),z=L[L.length-1],c=P.cadres.filter(function(c){return c.nom===nom;})[0],o={reel:0,av:0,heq:0,du:0,ffe:0,sem:0,rep:L[0].rep,life:null};
+  L.forEach(function(x,i){['reel','av','heq','du','ffe'].forEach(function(k){o[k]+=x[k];});o.sem+=P.semFfe[g[i]]||0;});
+  var tl=L.every(function(x){return x.life!=null;});if(tl)o.life=L.reduce(function(s,x){return s+x.life;},0);
+  o.prop=Math.max(0,o.du-o.ffe+o.rep);o.est=Math.max(0,(o.reel+o.av)*c.coef*P.tarif-o.ffe+o.rep);o.ret=tl?o.life:(z.passe?o.prop:0);
+  o.sFfe=z.sFfe;o.sLife=z.sLife;o.note=z.note;o.solde=z.solde;o.passe=z.passe;return o;}
 function vacCalc(d){
   var P=d.params,W=[],l=cDate(P.debut),fin=cDate(P.fin);
   while(l<=fin){var li=cIso(l),dim=cIso(cAdd(l,6));W.push({lundi:li,dim:dim,c:{}});l=cAdd(l,7);}
@@ -4851,8 +4861,8 @@ function vVacations(){
   var tot={reel:0,heq:0,du:0,ffe:0,ret:0};
   h+='<div class="sec">À facturer · '+vacMoisL(m)+'</div><div class="card hsc"><table class="sm vact"><tr><th style="text-align:left">Cadre</th><th class="num">Heures validées</th><th class="num">Heures payées</th><th class="num">Dû</th><th class="num">FFE (forfait)</th><th class="num">LIFE (solde)</th><th class="num">Report</th><th>Factures</th></tr>';
   P.cadres.forEach(function(c){var x=Mm[c.nom];['reel','heq','du','ffe','ret'].forEach(function(k){tot[k]+=x[k];});
-    h+='<tr data-vf="'+esc(c.nom)+'" style="cursor:pointer"><td><b>'+esc(c.nom)+'</b>'+(c.coef!==1?' <span class="mut">×'+String(c.coef).replace('.',',')+'</span>':'')+(x.av?'<div class="mut">'+vacH(x.av)+' h à valider</div>':'')+'</td><td class="num">'+vacH(x.reel)+' h</td><td class="num">'+vacH(x.heq)+' h</td><td class="num">'+eur2(x.du)+'</td><td class="num">'+eur2(x.ffe)+'</td><td class="num"><b>'+eur2(x.ret)+'</b>'+(x.life!=null&&Math.abs(x.life-x.prop)>0.5?'<div class="mut">proposé '+eur2(x.prop)+'</div>':'')+'</td><td class="num'+(x.solde<-0.5?' vneg':'')+'">'+(x.solde==null?'':eur2(x.solde))+'</td><td class="vst"><span class="pill '+vacPill(x.sFfe)+'">FFE · '+esc(x.sFfe)+'</span> <span class="pill '+vacPill(x.sLife)+'">LIFE · '+esc(x.sLife)+'</span></td></tr>';});
-  if(MOB){h=h.replace(/<div class="card hsc"><table class="sm vact">[\s\S]*$/,'');h+=P.cadres.map(function(c){var x=Mm[c.nom];return '<div class="card vcard" data-vf="'+esc(c.nom)+'"><div class="row sp"><b>'+esc(c.nom)+(c.coef!==1?' <span class="mut">×'+String(c.coef).replace('.',',')+'</span>':'')+'</b><span class="mut sm">'+vacH(x.reel)+' h validées'+(x.av?' · '+vacH(x.av)+' h à valider':'')+'</span></div><div class="vgr"><div><span>Dû</span><b>'+eur2(x.du)+'</b></div><div><span>FFE</span><b>'+eur2(x.ffe)+'</b></div><div><span>LIFE</span><b>'+eur2(x.ret)+'</b></div><div><span>Report</span><b class="'+(x.solde<-0.5?'vneg':'')+'">'+(x.solde==null?'–':eur2(x.solde))+'</b></div></div><div class="vst"><span class="pill '+vacPill(x.sFfe)+'">FFE · '+esc(x.sFfe)+'</span> <span class="pill '+vacPill(x.sLife)+'">LIFE · '+esc(x.sLife)+'</span></div></div>';}).join('')+'<div class="mut sm" style="margin:0 2px 8px">Total : '+vacH(tot.reel)+' h · FFE '+eur2(tot.ffe)+' · LIFE '+eur2(tot.ret)+'. FFE = forfait fixe ; LIFE = dû − FFE + report (négatif = trop facturé). Touchez un cadre pour l\'état des factures.</div>';}
+    h+='<tr data-vf="'+esc(c.nom)+'" style="cursor:pointer"><td><b>'+esc(c.nom)+'</b>'+(c.coef!==1?' <span class="mut">×'+String(c.coef).replace('.',',')+'</span>':'')+(x.av?'<div class="mut">'+vacH(x.av)+' h à valider</div>':'')+vacGrpTxt(C,P,c.nom,m)+'</td><td class="num">'+vacH(x.reel)+' h</td><td class="num">'+vacH(x.heq)+' h</td><td class="num">'+eur2(x.du)+'</td><td class="num">'+eur2(x.ffe)+'</td><td class="num"><b>'+eur2(x.ret)+'</b>'+(x.life!=null&&Math.abs(x.life-x.prop)>0.5?'<div class="mut">proposé '+eur2(x.prop)+'</div>':'')+'</td><td class="num'+(x.solde<-0.5?' vneg':'')+'">'+(x.solde==null?'':eur2(x.solde))+'</td><td class="vst"><span class="pill '+vacPill(x.sFfe)+'">FFE · '+esc(x.sFfe)+'</span> <span class="pill '+vacPill(x.sLife)+'">LIFE · '+esc(x.sLife)+'</span></td></tr>';});
+  if(MOB){h=h.replace(/<div class="card hsc"><table class="sm vact">[\s\S]*$/,'');h+=P.cadres.map(function(c){var x=Mm[c.nom];return '<div class="card vcard" data-vf="'+esc(c.nom)+'"><div class="row sp"><b>'+esc(c.nom)+(c.coef!==1?' <span class="mut">×'+String(c.coef).replace('.',',')+'</span>':'')+'</b><span class="mut sm">'+vacH(x.reel)+' h validées'+(x.av?' · '+vacH(x.av)+' h à valider':'')+'</span></div><div class="vgr"><div><span>Dû</span><b>'+eur2(x.du)+'</b></div><div><span>FFE</span><b>'+eur2(x.ffe)+'</b></div><div><span>LIFE</span><b>'+eur2(x.ret)+'</b></div><div><span>Report</span><b class="'+(x.solde<-0.5?'vneg':'')+'">'+(x.solde==null?'–':eur2(x.solde))+'</b></div></div><div class="vst"><span class="pill '+vacPill(x.sFfe)+'">FFE · '+esc(x.sFfe)+'</span> <span class="pill '+vacPill(x.sLife)+'">LIFE · '+esc(x.sLife)+'</span></div>'+vacGrpTxt(C,P,c.nom,m)+'</div>';}).join('')+'<div class="mut sm" style="margin:0 2px 8px">Total : '+vacH(tot.reel)+' h · FFE '+eur2(tot.ffe)+' · LIFE '+eur2(tot.ret)+'. FFE = forfait fixe ; LIFE = dû − FFE + report (négatif = trop facturé). Touchez un cadre pour l\'état des factures.</div>';}
   else h+='<tr class="vtot"><td>Total</td><td class="num">'+vacH(tot.reel)+' h</td><td class="num">'+vacH(tot.heq)+' h</td><td class="num">'+eur2(tot.du)+'</td><td class="num">'+eur2(tot.ffe)+'</td><td class="num">'+eur2(tot.ret)+'</td><td></td><td></td></tr></table>'
    +'<div class="mut sm" style="margin-top:6px">FFE = forfait fixe ('+P.cadres.map(function(c){return c.nom.split(' ')[0]+' '+vacH(c.ffe)+' h';}).join(', ')+' par semaine × '+(P.semFfe[m]||0)+' semaines × '+P.tarif+' €). LIFE = ce qui est dû moins la FFE, plus le report. Report négatif = trop facturé, déduit les mois suivants. Touchez un cadre pour noter l\'état des factures.</div></div>';
   /* semaines du mois */
@@ -4884,21 +4894,24 @@ var MVAC={data:null,mois:null};
 function vMesVac(){
   if(!MVAC.data){$('app').innerHTML=loading('Lecture de vos vacations…');run('getMesVacations',KEY).then(function(d){MVAC.data=d;if(VIEW==='mesvac')vMesVac();}).catch(function(e){$('app').innerHTML='<div class="card err">'+esc(e.message)+'</div>';});return;}
   var d=MVAC.data,P=d.params,c=P.cadres[0],C=vacCalc(d),td=today();
+  var PER=C.mois.filter(function(o){return vacGrp(P,c.nom,o)[0]===o;});
   if(!MVAC.mois){MVAC.mois=td.slice(0,7);if(C.mois.indexOf(MVAC.mois)<0)MVAC.mois=C.mois[C.mois.length-1];}
-  var m=MVAC.mois,x=C.M[m][c.nom],i0=C.mois.indexOf(m);
-  var h='<div class="row" style="gap:6px;margin-bottom:10px"><button class="btn sm" data-mm="'+(C.mois[i0-1]||m)+'"'+(i0?'':' disabled')+'>‹</button><select id="mvM" style="width:auto;margin:0">'+C.mois.map(function(o){return '<option value="'+o+'"'+(o===m?' selected':'')+'>'+vacMoisL(o)+'</option>';}).join('')+'</select><button class="btn sm" data-mm="'+(C.mois[i0+1]||m)+'"'+(i0<C.mois.length-1?'':' disabled')+'>›</button></div>';
+  MVAC.mois=vacGrp(P,c.nom,MVAC.mois)[0];
+  var m=MVAC.mois,G=vacGrp(P,c.nom,m),x=G.length>1?vacSom(C,P,c.nom,G):C.M[m][c.nom],i0=PER.indexOf(m),semF=G.reduce(function(s,o){return s+(P.semFfe[o]||0);},0);
+  var h='<div class="row" style="gap:6px;margin-bottom:10px"><button class="btn sm" data-mm="'+(PER[i0-1]||m)+'"'+(i0?'':' disabled')+'>‹</button><select id="mvM" style="width:auto;margin:0">'+PER.map(function(o){return '<option value="'+o+'"'+(o===m?' selected':'')+'>'+vacGrpL(vacGrp(P,c.nom,o))+'</option>';}).join('')+'</select><button class="btn sm" data-mm="'+(PER[i0+1]||m)+'"'+(i0<PER.length-1?'':' disabled')+'>›</button></div>'
+   +(G.length>1?'<div class="card vgrp"><b>Une seule facture pour '+vacGrpL(G).toLowerCase()+'</b><div class="mut sm">'+(G.length===2?'Ces deux mois sont':'Ces '+G.length+' mois sont')+' regroupés : les montants ci-dessous couvrent toute la période.</div></div>':'');
   var stF=vacEtat(x.sFfe,0),stL=vacEtat(x.sLife,x.av&&x.life==null&&!/envoy|pay/i.test(x.sLife)),lifeEst=x.av&&x.life==null;
   h+='<div class="vbx">'
    +'<div class="card vbo vffe"><div class="vbt">À facturer à la FFE <span>fixe</span></div><div class="vbm">'+eur2(x.ffe)+'</div><span class="pill '+stF[1]+'">'+stF[0]+'</span>'
-   +'<div class="mut sm">Forfait : '+vacH(c.ffe)+' h par semaine × '+(P.semFfe[m]||0)+' semaines × '+P.tarif+' €</div></div>'
+   +'<div class="mut sm">Forfait : '+vacH(c.ffe)+' h par semaine × '+semF+' semaines × '+P.tarif+' €</div></div>'
    +'<div class="card vbo vlife"><div class="vbt">À facturer à la LIFE <span>variable</span></div><div class="vbm">'+(lifeEst?'≈ ':'')+eur2(lifeEst?x.est:x.ret)+'</div><span class="pill '+stL[1]+'">'+stL[0]+'</span>'
    +'<div class="mut sm">'+vacH(lifeEst?x.reel+x.av:x.reel)+' h'+(c.coef!==1?' × '+String(c.coef).replace('.',',')+' (majoration '+Math.round((c.coef-1)*100)+' %)':'')+' × '+P.tarif+' € = '+eur2((lifeEst?x.reel+x.av:x.reel)*c.coef*P.tarif)+', moins la FFE ('+eur2(x.ffe)+')'
    +(x.rep<-0.5?', moins le trop-facturé des mois précédents ('+eur2(-x.rep)+')':x.rep>0.5?', plus le reste dû des mois précédents ('+eur2(x.rep)+')':'')+'.'
    +(lifeEst?'<br><b>'+vacH(x.av)+' h en attente de validation par le PFR</b> : montant estimé, définitif après validation.':'')+(x.life!=null&&Math.abs(x.life-x.prop)>0.5?'<br>Montant facturé retenu : '+eur2(x.life)+'.':'')+'</div></div>'
    +'</div>';
-  var Wm=C.W.filter(function(w){return w.c[c.nom].mois===m&&w.lundi<=td;}).reverse();
+  var Wm=C.W.filter(function(w){return G.indexOf(w.c[c.nom].mois)>=0&&w.lundi<=td;}).reverse();
   h+='<div class="sec">Vos semaines</div>';
-  if(!Wm.length)h+='<div class="card mut">Aucune semaine à déclarer pour ce mois.</div>';
+  if(!Wm.length)h+='<div class="card mut">Aucune semaine à déclarer pour cette période.</div>';
   Wm.forEach(function(w){var y=w.c[c.nom],L=(d.det[w.lundi]||[]).slice().sort(function(a,b){return (a.d+tfmt(tmin(a.h)||0)).localeCompare(b.d+tfmt(tmin(b.h)||0));}),st=y.valide?'<span class="pill p-ok">Validée</span>':y.decl?'<span class="pill p-warn" title="Déclarée le '+frDate(y.decl)+'">À valider par le PFR</span>':'<span class="pill p-bad">À déclarer</span>';
     h+='<div class="card mvw" data-l="'+w.lundi+'"><div class="row sp wrap" style="gap:6px"><b>Semaine du '+frDate(w.lundi)+' au '+frDate(w.dim)+'</b>'+st+'</div>';
     h+='<details style="margin:6px 0"><summary class="sm">'+L.length+' leçon'+(L.length>1?'s':'')+' au planning · '+vacH(y.pl)+' h'+(y.pc?' · collectif du lundi '+vacH(y.pc)+' h':'')+'</summary><div class="sm" style="margin-top:4px">'+(L.length?L.map(function(z){var dd=cDate(z.d);return '<div>'+JD[(dd.getDay()+6)%7].slice(0,3)+' '+frDate(z.d)+' · '+esc(z.h)+' · '+esc(z.tireur)+(z.vs?' ⚔ '+esc(z.vs):'')+' <span class="mut">'+z.duree+' min</span></div>';}).join(''):'<span class="mut">Aucune leçon au planning.</span>')+'</div></details>';
@@ -4914,14 +4927,17 @@ function vacEtat(s,attente){if(attente)return ['À valider par le PFR','p-wait']
 function vacPill(s){return /pay/i.test(s)?'p-ok':/rectif/i.test(s)?'p-bad':/envoy/i.test(s)?'p-warn':'';}
 function vacFacture(m,cadre,x){
   $('modal').innerHTML='<div class="modal"><div class="card" style="max-width:460px"><div class="row sp"><h3 style="margin:0">'+esc(cadre)+' · '+vacMoisL(m)+'</h3><button class="btn sm" id="lX">Fermer</button></div>'
-   +'<div class="mut sm" style="margin:6px 0 10px">Dû '+eur2(x.du)+' · FFE '+eur2(x.ffe)+' · LIFE proposé '+eur2(x.prop)+'</div>'
+   +'<div class="mut sm" style="margin:6px 0 10px">Dû '+eur2(x.du)+' · FFE '+eur2(x.ffe)+' · LIFE proposé '+eur2(x.prop)+'</div>'+(vacGrp(VACS.data.params,cadre,m).length>1?'<div class="vgrl" style="margin-bottom:8px">Facture groupée '+vacGrpL(vacGrp(VACS.data.params,cadre,m)).toLowerCase()+' : l\'état choisi s\'applique à tous ces mois.</div>':'')
    +'<div class="grid g2"><div><span class="lab">Facture FFE</span><select id="vfF">'+opts(VAC_ST,null,x.sFfe)+'</select></div><div><span class="lab">Facture LIFE</span><select id="vfL">'+opts(VAC_ST,null,x.sLife)+'</select></div></div>'
    +'<span class="lab">Montant LIFE réellement facturé (€) — vide = montant proposé</span><input id="vfM" inputmode="decimal" value="'+(x.life!=null?String(x.life).replace('.',','):'')+'" placeholder="'+String(Math.round(x.prop*100)/100).replace('.',',')+'">'
    +'<span class="lab">Note</span><input id="vfN" maxlength="300" value="'+esc(x.note)+'">'
    +'<div class="row sp" style="margin-top:12px"><span></span><button class="btn pr" id="vfOk">Enregistrer</button></div><div class="msg" id="vfm"></div></div></div>';
   $('lX').onclick=function(){$('modal').innerHTML='';};
   $('vfOk').onclick=function(){var mm=$('vfm');mm.textContent='Enregistrement…';var v=$('vfM').value.trim();
-    run('saveFactureVac',KEY,{mois:m,cadre:cadre,statutFfe:$('vfF').value,statutLife:$('vfL').value,life:v===''?'':vacNum(v),note:$('vfN').value}).then(function(r){VACS.data=r;$('modal').innerHTML='';vVacations();}).catch(function(e){mm.className='msg err';mm.textContent=e.message;});};
+    var G=vacGrp(VACS.data.params,cadre,m),sF=$('vfF').value,sL=$('vfL').value,f0={mois:m,cadre:cadre,statutFfe:sF,statutLife:sL,life:v===''?'':vacNum(v),note:$('vfN').value};
+    /* facture groupée : le statut vaut pour tous les mois de la période ; le montant et la note restent ceux du mois choisi */
+    var C0=vacCalc(VACS.data),autres=G.filter(function(o){return o!==m;}).map(function(o){var y=C0.M[o][cadre];return {mois:o,cadre:cadre,statutFfe:sF,statutLife:sL,life:y.life==null?'':y.life,note:y.note};});
+    autres.reduce(function(p,f){return p.then(function(){return run('saveFactureVac',KEY,f);});},Promise.resolve()).then(function(){return run('saveFactureVac',KEY,f0);}).then(function(r){VACS.data=r;$('modal').innerHTML='';vVacations();}).catch(function(e){mm.className='msg err';mm.textContent=e.message;});};
 }
 function vCompte(){
   if(!CPT.data){$('app').innerHTML=loading('Lecture du compte du pôle…');run('getCompte',KEY).then(function(d){CPT.data=d;if(VIEW==='compte')vCompte();}).catch(function(e){$('app').innerHTML='<div class="card err">'+esc(e.message)+'</div>';});return;}
