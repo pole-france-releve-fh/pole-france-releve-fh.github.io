@@ -1200,6 +1200,14 @@ div.cmp:hover{filter:brightness(1.12)}
   .pg-l .pt .pn{min-width:0;flex:1 1 auto!important;padding-right:4px}
   .pg-l .pt .pe2{flex:none}
 }
+
+/* ===== Mes vacations : deux montants à facturer (v103) ===== */
+.vbx{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px;margin-bottom:12px}
+.vbo{margin:0!important;display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.vbt{font-weight:700;font-size:14px;color:var(--nuit,#1c293e)}.vbt span{font-weight:500;color:var(--mut);font-size:12px;margin-left:4px}
+.vbm{font-family:Oswald,Inter,sans-serif;font-size:30px;font-weight:600;line-height:1.1;color:var(--nuit,#1c293e);font-variant-numeric:tabular-nums}
+.vffe{border-top:4px solid #1c293e!important}.vlife{border-top:4px solid #2e7d5b!important}
+.pill.p-wait{background:#eef1f6;color:#4f5b6e}.pill.p-sent{background:#e6f0fb;color:#1d4f91}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -4708,9 +4716,10 @@ function vacCalc(d){
   mois.forEach(function(m){M[m]={};P.cadres.forEach(function(c){
     var reel=0,av=0,nb=0;W.forEach(function(w){var x=w.c[c.nom];if(x.mois!==m)return;nb++;if(x.valide)reel+=x.lec+x.col;else av+=x.lec+x.col;});
     var heq=reel*c.coef,du=heq*P.tarif,ffe=c.ffe*(P.semFfe[m]||0)*P.tarif,f=d.fac[m+'|'+c.nom]||{},passe=m<=cur;
-    var prop=Math.max(0,du-ffe+solde[c.nom]),ret=f.life!=null?f.life:(passe?prop:0);
-    if(passe)solde[c.nom]+=du-ffe-ret;
-    M[m][c.nom]={reel:reel,av:av,heq:heq,du:du,ffe:ffe,prop:prop,ret:ret,life:f.life,solde:passe?solde[c.nom]:null,sFfe:f.statutFfe||(passe?(ffe?'À préparer':'—'):'À venir'),sLife:f.statutLife||(passe?(ret?'À préparer':'—'):'À venir'),note:f.note||'',passe:passe};});});
+    var rep=solde[c.nom],prop=Math.max(0,du-ffe+rep),est=Math.max(0,(reel+av)*c.coef*P.tarif-ffe+rep),ret=f.life!=null?f.life:(passe?prop:0);
+    /* le report ne compte que les mois entièrement validés (ou déjà facturés) : sinon un mois en attente ferait croire à un trop-facturé */
+    if(passe&&(!av||f.life!=null))solde[c.nom]+=du-ffe-ret;
+    M[m][c.nom]={reel:reel,av:av,heq:heq,du:du,ffe:ffe,prop:prop,est:est,rep:rep,ret:ret,life:f.life,solde:passe?solde[c.nom]:null,sFfe:f.statutFfe||(passe?(ffe?'À préparer':'—'):'À venir'),sLife:f.statutLife||(passe?(ret?'À préparer':'—'):'À venir'),note:f.note||'',passe:passe};});});
   return {W:W,mois:mois,M:M};
 }
 function vVacations(){
@@ -4759,11 +4768,19 @@ function vMesVac(){
   if(!MVAC.mois){MVAC.mois=td.slice(0,7);if(C.mois.indexOf(MVAC.mois)<0)MVAC.mois=C.mois[C.mois.length-1];}
   var m=MVAC.mois,x=C.M[m][c.nom],i0=C.mois.indexOf(m);
   var h='<div class="row" style="gap:6px;margin-bottom:10px"><button class="btn sm" data-mm="'+(C.mois[i0-1]||m)+'"'+(i0?'':' disabled')+'>‹</button><select id="mvM" style="width:auto;margin:0">'+C.mois.map(function(o){return '<option value="'+o+'"'+(o===m?' selected':'')+'>'+vacMoisL(o)+'</option>';}).join('')+'</select><button class="btn sm" data-mm="'+(C.mois[i0+1]||m)+'"'+(i0<C.mois.length-1?'':' disabled')+'>›</button></div>';
-  h+='<div class="card"><div class="row sp"><b>'+esc(c.nom)+' · '+vacMoisL(m)+'</b><span class="mut sm">'+vacH(x.reel)+' h validées'+(x.av?' · '+vacH(x.av)+' h en attente':'')+'</span></div><div class="vgr"><div><span>Heures payées</span><b>'+vacH(x.heq)+' h</b></div><div><span>FFE (forfait)</span><b>'+eur2(x.ffe)+'</b></div><div><span>LIFE à facturer</span><b>'+eur2(x.ret)+'</b></div><div><span>Report</span><b class="'+(x.solde<-0.5?'vneg':'')+'">'+(x.solde==null?'–':eur2(x.solde))+'</b></div></div><div class="vst"><span class="pill '+vacPill(x.sFfe)+'">FFE · '+esc(x.sFfe)+'</span> <span class="pill '+vacPill(x.sLife)+'">LIFE · '+esc(x.sLife)+'</span></div><div class="mut sm" style="margin-top:6px">FFE : '+vacH(c.ffe)+' h par semaine × '+(P.semFfe[m]||0)+' semaines × '+P.tarif+' €. LIFE : ce qui vous est dû (heures validées'+(c.coef!==1?' × '+String(c.coef).replace('.',','):'')+' × '+P.tarif+' €) moins la FFE, plus le report des mois précédents. Seules les heures validées par Guy comptent.</div></div>';
+  var stF=vacEtat(x.sFfe,0),stL=vacEtat(x.sLife,x.av&&x.life==null&&!/envoy|pay/i.test(x.sLife)),lifeEst=x.av&&x.life==null;
+  h+='<div class="vbx">'
+   +'<div class="card vbo vffe"><div class="vbt">À facturer à la FFE <span>fixe</span></div><div class="vbm">'+eur2(x.ffe)+'</div><span class="pill '+stF[1]+'">'+stF[0]+'</span>'
+   +'<div class="mut sm">Forfait : '+vacH(c.ffe)+' h par semaine × '+(P.semFfe[m]||0)+' semaines × '+P.tarif+' €</div></div>'
+   +'<div class="card vbo vlife"><div class="vbt">À facturer à la LIFE <span>variable</span></div><div class="vbm">'+(lifeEst?'≈ ':'')+eur2(lifeEst?x.est:x.ret)+'</div><span class="pill '+stL[1]+'">'+stL[0]+'</span>'
+   +'<div class="mut sm">'+vacH(lifeEst?x.reel+x.av:x.reel)+' h'+(c.coef!==1?' × '+String(c.coef).replace('.',',')+' (majoration '+Math.round((c.coef-1)*100)+' %)':'')+' × '+P.tarif+' € = '+eur2((lifeEst?x.reel+x.av:x.reel)*c.coef*P.tarif)+', moins la FFE ('+eur2(x.ffe)+')'
+   +(x.rep<-0.5?', moins le trop-facturé des mois précédents ('+eur2(-x.rep)+')':x.rep>0.5?', plus le reste dû des mois précédents ('+eur2(x.rep)+')':'')+'.'
+   +(lifeEst?'<br><b>'+vacH(x.av)+' h en attente de validation par le PFR</b> : montant estimé, définitif après validation.':'')+(x.life!=null&&Math.abs(x.life-x.prop)>0.5?'<br>Montant facturé retenu : '+eur2(x.life)+'.':'')+'</div></div>'
+   +'</div>';
   var Wm=C.W.filter(function(w){return w.c[c.nom].mois===m&&w.lundi<=td;}).reverse();
   h+='<div class="sec">Vos semaines</div>';
   if(!Wm.length)h+='<div class="card mut">Aucune semaine à déclarer pour ce mois.</div>';
-  Wm.forEach(function(w){var y=w.c[c.nom],L=(d.det[w.lundi]||[]).slice().sort(function(a,b){return (a.d+tfmt(tmin(a.h)||0)).localeCompare(b.d+tfmt(tmin(b.h)||0));}),st=y.valide?'<span class="pill p-ok">Validée par Guy</span>':y.decl?'<span class="pill p-warn">Déclarée le '+frDate(y.decl)+' · en attente de Guy</span>':'<span class="pill p-bad">À déclarer</span>';
+  Wm.forEach(function(w){var y=w.c[c.nom],L=(d.det[w.lundi]||[]).slice().sort(function(a,b){return (a.d+tfmt(tmin(a.h)||0)).localeCompare(b.d+tfmt(tmin(b.h)||0));}),st=y.valide?'<span class="pill p-ok">Validée</span>':y.decl?'<span class="pill p-warn" title="Déclarée le '+frDate(y.decl)+'">À valider par le PFR</span>':'<span class="pill p-bad">À déclarer</span>';
     h+='<div class="card mvw" data-l="'+w.lundi+'"><div class="row sp wrap" style="gap:6px"><b>Semaine du '+frDate(w.lundi)+' au '+frDate(w.dim)+'</b>'+st+'</div>';
     h+='<details style="margin:6px 0"><summary class="sm">'+L.length+' leçon'+(L.length>1?'s':'')+' au planning · '+vacH(y.pl)+' h'+(y.pc?' · collectif du lundi '+vacH(y.pc)+' h':'')+'</summary><div class="sm" style="margin-top:4px">'+(L.length?L.map(function(z){var dd=cDate(z.d);return '<div>'+JD[(dd.getDay()+6)%7].slice(0,3)+' '+frDate(z.d)+' · '+esc(z.h)+' · '+esc(z.tireur)+(z.vs?' ⚔ '+esc(z.vs):'')+' <span class="mut">'+z.duree+' min</span></div>';}).join(''):'<span class="mut">Aucune leçon au planning.</span>')+'</div></details>';
     h+='<div class="row wrap" style="gap:10px;align-items:flex-end"><div><span class="lab">Leçons (h)</span><input class="ml" inputmode="decimal" style="width:80px" value="'+vacH(y.lec)+'"'+(y.valide?' disabled':'')+'></div><div><span class="lab">Collectif (h)</span><input class="mc" inputmode="decimal" style="width:80px" value="'+vacH(y.col)+'"'+(y.valide?' disabled':'')+'></div><div style="flex:1;min-width:160px"><span class="lab">Remarque (leçon en plus, en moins…)</span><input class="mn" maxlength="200" value="'+esc(y.note)+'"'+(y.valide?' disabled':'')+'></div>'+(y.valide?'':'<button class="btn pr mok">'+(y.decl?'Redéclarer':'Déclarer')+'</button>')+'</div><div class="msg"></div></div>';});
@@ -4774,6 +4791,7 @@ function vMesVac(){
   [].forEach.call(document.querySelectorAll('.mvw .mok'),function(b){b.onclick=function(){var cd=b.closest('.mvw'),msg=cd.querySelector('.msg');msg.className='msg';msg.textContent='Envoi…';b.disabled=true;
     run('declarerVacations',KEY,[{lundi:cd.dataset.l,lec:vacNum(cd.querySelector('.ml').value),col:vacNum(cd.querySelector('.mc').value),note:cd.querySelector('.mn').value}]).then(function(r){MVAC.data=r;vMesVac();}).catch(function(e){b.disabled=false;msg.className='msg err';msg.textContent=e.message;});};});
 }
+function vacEtat(s,attente){if(attente)return ['À valider par le PFR','p-wait'];return /pay/i.test(s)?['Payée','p-ok']:/envoy/i.test(s)?['Facture envoyée','p-sent']:/rectif/i.test(s)?['À rectifier','p-bad']:/pr[ée]par/i.test(s)?['À facturer','p-warn']:/venir/i.test(s)?['À venir','']:['Rien à facturer',''];}
 function vacPill(s){return /pay/i.test(s)?'p-ok':/rectif/i.test(s)?'p-bad':/envoy/i.test(s)?'p-warn':'';}
 function vacFacture(m,cadre,x){
   $('modal').innerHTML='<div class="modal"><div class="card" style="max-width:460px"><div class="row sp"><h3 style="margin:0">'+esc(cadre)+' · '+vacMoisL(m)+'</h3><button class="btn sm" id="lX">Fermer</button></div>'
