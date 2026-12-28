@@ -12,7 +12,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="PFR Fleuret">
-<script>window.APP_V='pfr-test-v109';window.PFR_TEST=true;</script>
+<script>window.APP_V='pfr-test-v110';window.PFR_TEST=true;</script>
 
 <base target="_top">
 <meta charset="utf-8">
@@ -1233,6 +1233,7 @@ div.cmp:hover{filter:brightness(1.12)}
 .vmb{padding:4px 14px 14px}.vsub{font-weight:700;margin:12px 0 6px}.vcard2{border:1px solid #e3e8f0;border-radius:10px;padding:10px 12px;margin-bottom:8px;cursor:pointer}.vcard2 em{font-style:normal;font-weight:400;font-size:12px}
 @media(max-width:700px){.vmrc{grid-template-columns:64px 52px 1fr}.vmrc .vstl{grid-column:2/4;grid-row:2}.vmrc .vstp{justify-self:end}.vgr{grid-template-columns:1fr 1fr}}
 .vcell input.vv{width:auto;min-height:0;margin:0 4px 0 0}.vcell .vvl{display:inline-flex;align-items:center;margin-top:4px}
+.vcell input.vp{width:52px;padding:5px 4px;text-align:center;margin:0 2px;border-style:dashed}.vcell input.vp.on{background:#fff4dc;border-color:#e0a23a;border-style:solid}.vpr{color:#9a6300;font-style:normal}
 /* Budget compétitions détaillé (v105) */
 .bde.plus{color:var(--bad);font-weight:600}.bde.moins{color:var(--ok);font-weight:600}
 .bdt table{width:100%}.bdr{cursor:pointer}.bdr.on td{background:#f1f4f9}.bdx td{background:#f7f9fc;padding:4px 10px 12px}.bdd table{width:100%;font-size:13px}.bdtot td{border-top:2px solid var(--nuit,#1c293e)}
@@ -4863,16 +4864,16 @@ function vacCalc(d){
   var P=d.params,W=[],l=cDate(P.debut),fin=cDate(P.fin);
   while(l<=fin){var li=cIso(l),dim=cIso(cAdd(l,6));W.push({lundi:li,dim:dim,c:{}});l=cAdd(l,7);}
   W.forEach(function(w){P.cadres.forEach(function(c){var k=w.lundi+'|'+c.nom,s=d.sem[k]||{},pl=d.prop[k]||0,pc=d.col[k]||0;
-    var lec=s.lec!=null?s.lec:pl,col=s.col!=null?s.col:pc;w.c[c.nom]={pl:pl,pc:pc,lec:lec,col:col,saisi:s.lec!=null||s.col!=null,valide:!!s.valide,decl:s.decl||'',mois:s.mois||w.lundi.slice(0,7),note:s.note||''};});});
+    var lec=s.lec!=null?s.lec:pl,col=s.col!=null?s.col:pc;w.c[c.nom]={pl:pl,pc:pc,lec:lec,col:col,prime:s.prime||0,saisi:s.lec!=null||s.col!=null,valide:!!s.valide,decl:s.decl||'',mois:s.mois||w.lundi.slice(0,7),note:s.note||''};});});
   var mois=Object.keys(P.semFfe).sort(),cur=today().slice(0,7),M={},solde={};
   P.cadres.forEach(function(c){solde[c.nom]=0;});
   mois.forEach(function(m){M[m]={};P.cadres.forEach(function(c){
-    var reel=0,av=0,nb=0;W.forEach(function(w){var x=w.c[c.nom];if(x.mois!==m)return;nb++;if(x.valide)reel+=x.lec+x.col;else av+=x.lec+x.col;});
+    var reel=0,av=0,nb=0,prim=0;W.forEach(function(w){var x=w.c[c.nom];if(x.mois!==m)return;nb++;var t=x.lec+x.col+x.prime;if(x.valide)reel+=t;else av+=t;prim+=x.prime;});
     var heq=reel*c.coef,du=heq*P.tarif,ffe=c.ffe*(P.semFfe[m]||0)*P.tarif,f=d.fac[m+'|'+c.nom]||{},passe=m<=cur;
     var rep=solde[c.nom],prop=Math.max(0,du-ffe+rep),est=Math.max(0,(reel+av)*c.coef*P.tarif-ffe+rep),ret=f.life!=null?f.life:(passe?prop:0);
     /* le report ne compte que les mois entièrement validés (ou déjà facturés) : sinon un mois en attente ferait croire à un trop-facturé */
     if(passe&&(!av||f.life!=null))solde[c.nom]+=du-ffe-ret;
-    M[m][c.nom]={reel:reel,av:av,heq:heq,du:du,ffe:ffe,prop:prop,est:est,rep:rep,ret:ret,life:f.life,solde:passe?solde[c.nom]:null,sFfe:f.statutFfe||(passe?(ffe?'À préparer':'—'):'À venir'),sLife:f.statutLife||(passe?(ret?'À préparer':'—'):'À venir'),note:f.note||'',passe:passe};});});
+    M[m][c.nom]={reel:reel,av:av,prime:prim,heq:heq,du:du,ffe:ffe,prop:prop,est:est,rep:rep,ret:ret,life:f.life,solde:passe?solde[c.nom]:null,sFfe:f.statutFfe||(passe?(ffe?'À préparer':'—'):'À venir'),sLife:f.statutLife||(passe?(ret?'À préparer':'—'):'À venir'),note:f.note||'',passe:passe};});});
   return {W:W,mois:mois,M:M};
 }
 /* Vue comptable de la saison (v107) : coût du travail mois par mois, part FFE (forfait), part LIFE, cumul et reste des enveloppes */
@@ -4897,8 +4898,8 @@ function vacCompta(d,C){
    Planning → Déclaré par le cadre → Validé par le PFR → Facture envoyée → Payée. Les heures viennent du planning. */
 var VAC_ETAPES=['Proposé par le planning','Déclaré par le cadre','Validé par vous','Facture envoyée','Payée'];
 function vacEtape(C,P,nom,m){
-  var W=C.W.filter(function(w){var x=w.c[nom];return x.mois===m&&(x.lec+x.col>0||x.saisi);}),x=C.M[m][nom],h=0,av=0,decl=false;
-  W.forEach(function(w){var y=w.c[nom];h+=y.lec+y.col;if(!y.valide&&y.lec+y.col>0)av+=y.lec+y.col;if(y.decl)decl=true;});
+  var W=C.W.filter(function(w){var x=w.c[nom];return x.mois===m&&(x.lec+x.col+x.prime>0||x.saisi);}),x=C.M[m][nom],h=0,av=0,decl=false;
+  W.forEach(function(w){var y=w.c[nom],t=y.lec+y.col+y.prime;h+=t;if(!y.valide&&t>0)av+=t;if(y.decl)decl=true;});
   var sts=[];if(x.ffe>0)sts.push(x.sFfe);if(x.ret>0||x.life!=null)sts.push(x.sLife);
   var e=0;
   if(sts.length&&sts.every(function(s){return /pay/i.test(s);}))e=4;
@@ -4931,16 +4932,16 @@ function vVacations(){
 function vacMoisDetail(d,C,P,m,MOB){
   var Mm=C.M[m],h='<div class="vsub">Montants</div>';
   h+=P.cadres.map(function(c){var x=Mm[c.nom],g=vacGrp(P,c.nom,m);return '<div class="vcard2" data-vf="'+esc(c.nom)+'"><div class="row sp"><b>'+esc(c.nom)+(c.coef!==1?' <span class="mut">×'+String(c.coef).replace('.',',')+'</span>':'')+'</b><span class="vst"><span class="pill '+vacPill(x.sFfe)+'">FFE · '+esc(x.sFfe)+'</span> <span class="pill '+vacPill(x.sLife)+'">LIFE · '+esc(x.sLife)+'</span></span></div>'
-    +'<div class="vgr"><div><span>Heures validées</span><b>'+vacH(x.reel)+' h'+(x.av?' <em class="mut">+ '+vacH(x.av)+' à valider</em>':'')+'</b></div><div><span>Dû</span><b>'+eur2(x.du)+'</b></div><div><span>FFE (forfait)</span><b>'+eur2(x.ffe)+'</b></div><div><span>LIFE</span><b>'+eur2(x.ret)+'</b></div></div>'+vacGrpTxt(C,P,c.nom,m)+(x.note?'<div class="mut sm">'+esc(x.note)+'</div>':'')+'<div class="mut sm">Touchez pour noter l\'état des factures (envoyée, payée…).</div></div>';}).join('');
+    +'<div class="vgr"><div><span>Heures validées</span><b>'+vacH(x.reel)+' h'+(x.av?' <em class="mut">+ '+vacH(x.av)+' à valider</em>':'')+(x.prime?' <em class="vpr">dont '+vacH(x.prime)+' h de prime</em>':'')+'</b></div><div><span>Dû</span><b>'+eur2(x.du)+'</b></div><div><span>FFE (forfait)</span><b>'+eur2(x.ffe)+'</b></div><div><span>LIFE</span><b>'+eur2(x.ret)+'</b></div></div>'+vacGrpTxt(C,P,c.nom,m)+(x.note?'<div class="mut sm">'+esc(x.note)+'</div>':'')+'<div class="mut sm">Touchez pour noter l\'état des factures (envoyée, payée…).</div></div>';}).join('');
   h+=vacSemaines(C,P,m);
   return h;
 }
 function vacSemaines(C,P,m){
   var tod=today(),Wm=C.W.filter(function(w){return m?P.cadres.some(function(c){return w.c[c.nom].mois===m;}):w.lundi<=tod;}).slice().reverse(),h='';
-  h+='<div class="vsub row sp" style="align-items:center"><span>Heures des semaines</span><button class="btn pr sm vok-b">Enregistrer</button></div><div class="hsc"><table class="sm vacw"><tr><th style="text-align:left">Semaine</th>'+P.cadres.map(function(c){return '<th>'+esc(c.nom.split(' ')[0])+'<div class="mut" style="font-weight:400">leçons · séances · validé</div></th>';}).join('')+'</tr>';
+  h+='<div class="vsub row sp" style="align-items:center"><span>Heures des semaines</span><button class="btn pr sm vok-b">Enregistrer</button></div><div class="hsc"><table class="sm vacw"><tr><th style="text-align:left">Semaine</th>'+P.cadres.map(function(c){return '<th>'+esc(c.nom.split(' ')[0])+'<div class="mut" style="font-weight:400">leçons · séances · prime</div></th>';}).join('')+'</tr>';
   Wm.forEach(function(w){var cheval=w.lundi.slice(0,7)!==w.dim.slice(0,7);
     h+='<tr><td style="white-space:nowrap"><b>'+frDate(w.lundi)+' → '+frDate(w.dim)+'</b>'+(m?'':'<div class="mut">'+vacMoisL(w.c[P.cadres[0].nom].mois)+'</div>')+(cheval?'<div><select class="vmo" data-w="'+w.lundi+'">'+[w.lundi.slice(0,7),w.dim.slice(0,7)].map(function(o){return '<option value="'+o+'"'+(w.c[P.cadres[0].nom].mois===o?' selected':'')+'>facturer en '+vacMoisL(o)+'</option>';}).join('')+'</select></div>':'')+'</td>'
-    +P.cadres.map(function(c){var x=w.c[c.nom],id=w.lundi+'|'+c.nom;if(m&&x.mois!==m)return '<td class="mut sm">autre mois</td>';return '<td class="vcell'+(x.valide?' vok':'')+'" data-k="'+esc(id)+'"><input class="vl" inputmode="decimal" value="'+vacH(x.lec)+'" title="Leçons (h). Planning : '+vacH(x.pl)+' h"><input class="vc" inputmode="decimal" value="'+vacH(x.col)+'" title="Séances encadrées (h)"><label class="vvl"><input type="checkbox" class="vv"'+(x.valide?' checked':'')+'> validé</label>'+(x.pl>0&&Math.abs(x.pl-x.lec)>0.01?'<div class="mut">planning '+vacH(x.pl)+' h</div>':'')+(x.decl&&!x.valide?'<div class="vdec">déclaré le '+frDate(x.decl)+'</div>':'')+(x.note?'<div class="mut" title="'+esc(x.note)+'">« '+esc(x.note.slice(0,40))+' »</div>':'')+'</td>';}).join('')+'</tr>';});
+    +P.cadres.map(function(c){var x=w.c[c.nom],id=w.lundi+'|'+c.nom;if(m&&x.mois!==m)return '<td class="mut sm">autre mois</td>';return '<td class="vcell'+(x.valide?' vok':'')+'" data-k="'+esc(id)+'"><input class="vl" inputmode="decimal" value="'+vacH(x.lec)+'" title="Leçons (h). Planning : '+vacH(x.pl)+' h"><input class="vc" inputmode="decimal" value="'+vacH(x.col)+'" title="Séances encadrées (h)"><input class="vp'+(x.prime?' on':'')+'" inputmode="decimal" value="'+(x.prime?vacH(x.prime):'')+'" placeholder="prime" title="Heures de prime"><label class="vvl"><input type="checkbox" class="vv"'+(x.valide?' checked':'')+'> validé</label>'+(x.pl>0&&Math.abs(x.pl-x.lec)>0.01?'<div class="mut">planning '+vacH(x.pl)+' h</div>':'')+(x.decl&&!x.valide?'<div class="vdec">déclaré le '+frDate(x.decl)+'</div>':'')+(x.note?'<div class="mut" title="'+esc(x.note)+'">« '+esc(x.note.slice(0,40))+' »</div>':'')+'</td>';}).join('')+'</tr>';});
   h+='</table></div><div class="mut sm" style="margin-top:6px">Heures en décimal (1 h 30 = 1,5). Leçons d\'après le planning ; séances = celles où le cadre est noté encadrant (jusqu\'au 27/12 : collectif du lundi). Corrigez si besoin, cochez « validé », puis Enregistrer.</div><div class="msg vmsg"></div>';
   return h;
 }
@@ -4951,8 +4952,8 @@ function vacMoisBind(dt,d,C,P,m){
   var b=dt.querySelector('.vok-b');if(!b)return;
   b.onclick=function(){
     var L=[];[].forEach.call(dt.querySelectorAll('.vcell'),function(td){var k=td.dataset.k.split('|'),w=C.W.filter(function(x){return x.lundi===k[0];})[0],x=w.c[k[1]],sel=dt.querySelector('.vmo[data-w="'+k[0]+'"]');
-      var lec=vacNum(td.querySelector('.vl').value),col=vacNum(td.querySelector('.vc').value),v=td.querySelector('.vv').checked,mo=sel?sel.value:x.mois;
-      if(Math.abs(lec-x.lec)>0.001||Math.abs(col-x.col)>0.001||v!==x.valide||mo!==x.mois||(v&&!x.saisi))L.push({lundi:k[0],cadre:k[1],lec:lec,col:col,valide:v,mois:mo,note:x.note});});
+      var lec=vacNum(td.querySelector('.vl').value),col=vacNum(td.querySelector('.vc').value),pr=vacNum(td.querySelector('.vp').value),v=td.querySelector('.vv').checked,mo=sel?sel.value:x.mois;
+      if(Math.abs(pr-x.prime)>0.001||Math.abs(lec-x.lec)>0.001||Math.abs(col-x.col)>0.001||v!==x.valide||mo!==x.mois||(v&&!x.saisi))L.push({lundi:k[0],cadre:k[1],lec:lec,col:col,prime:pr,valide:v,mois:mo,note:x.note});});
     var msg=dt.querySelector('.vmsg');if(!L.length){msg.className='msg vmsg';msg.textContent='Rien à enregistrer.';return;}
     msg.className='msg vmsg';msg.textContent='Enregistrement…';
     run('saveVacations',KEY,L).then(function(r){VACS.data=r;vVacations();var mm=document.querySelector('details.vmc[data-m="'+m+'"] .vmsg');if(mm){mm.className='msg okm vmsg';mm.textContent='Enregistré.';}}).catch(function(e){msg.className='msg err vmsg';msg.textContent=e.message;});};
@@ -4984,7 +4985,7 @@ function vMesVac(){
   Wm.forEach(function(w){var y=w.c[c.nom],L=(d.det[w.lundi]||[]).slice().sort(function(a,b){return (a.d+tfmt(tmin(a.h)||0)).localeCompare(b.d+tfmt(tmin(b.h)||0));}),st=y.valide?'<span class="pill p-ok">Validée</span>':y.decl?'<span class="pill p-warn" title="Déclarée le '+frDate(y.decl)+'">À valider par le PFR</span>':'<span class="pill p-bad">À déclarer</span>';
     h+='<div class="card mvw" data-l="'+w.lundi+'"><div class="row sp wrap" style="gap:6px"><b>Semaine du '+frDate(w.lundi)+' au '+frDate(w.dim)+'</b>'+st+'</div>';
     h+='<details style="margin:6px 0"><summary class="sm">'+L.length+' leçon'+(L.length>1?'s':'')+' au planning · '+vacH(y.pl)+' h'+(y.pc?' · collectif '+vacH(y.pc)+' h':'')+'</summary><div class="sm" style="margin-top:4px">'+(L.length?L.map(function(z){var dd=cDate(z.d);return '<div>'+JD[(dd.getDay()+6)%7].slice(0,3)+' '+frDate(z.d)+' · '+esc(z.h)+' · '+esc(z.tireur)+(z.vs?' ⚔ '+esc(z.vs):'')+' <span class="mut">'+z.duree+' min</span></div>';}).join(''):'<span class="mut">Aucune leçon au planning.</span>')+((d.encDet||{})[w.lundi]||[]).map(function(z){return '<div>Séance encadrée · '+frDate(z.d)+' · '+esc(z.h)+' · '+esc(z.quoi)+' <span class="mut">'+vacH(z.duree)+' h</span></div>';}).join('')+'</div></details>';
-    h+='<div class="row wrap" style="gap:10px;align-items:flex-end"><div><span class="lab">Leçons (h)</span><input class="ml" inputmode="decimal" style="width:80px" value="'+vacH(y.lec)+'"'+(y.valide?' disabled':'')+'></div><div><span class="lab">Collectif (h)</span><input class="mc" inputmode="decimal" style="width:80px" value="'+vacH(y.col)+'"'+(y.valide?' disabled':'')+'></div><div style="flex:1;min-width:160px"><span class="lab">Remarque (leçon en plus, en moins…)</span><input class="mn" maxlength="200" value="'+esc(y.note)+'"'+(y.valide?' disabled':'')+'></div>'+(y.valide?'':'<button class="btn pr mok">'+(y.decl?'Redéclarer':'Déclarer')+'</button>')+'</div><div class="msg"></div></div>';});
+    h+='<div class="row wrap" style="gap:10px;align-items:flex-end"><div><span class="lab">Leçons (h)</span><input class="ml" inputmode="decimal" style="width:80px" value="'+vacH(y.lec)+'"'+(y.valide?' disabled':'')+'></div><div><span class="lab">Collectif (h)</span><input class="mc" inputmode="decimal" style="width:80px" value="'+vacH(y.col)+'"'+(y.valide?' disabled':'')+'></div>'+(y.prime?'<div><span class="lab">Prime (h)</span><b class="vpr">'+vacH(y.prime)+' h</b></div>':'')+'<div style="flex:1;min-width:160px"><span class="lab">Remarque (leçon en plus, en moins…)</span><input class="mn" maxlength="200" value="'+esc(y.note)+'"'+(y.valide?' disabled':'')+'></div>'+(y.valide?'':'<button class="btn pr mok">'+(y.decl?'Redéclarer':'Déclarer')+'</button>')+'</div><div class="msg"></div></div>';});
   h+='<div class="mut sm">Les heures proposées viennent du planning des leçons et des séances où vous êtes noté encadrant (jusqu\'au 27/12 : collectif du lundi en salle). Corrigez si besoin, puis déclarez : Guy est prévenu et valide. Heures en décimal (1 h 30 = 1,5). Rappel chaque dimanche à 18 h.</div>';
   $('app').innerHTML=h;
   [].forEach.call(document.querySelectorAll('[data-mm]'),function(b){b.onclick=function(){MVAC.mois=b.dataset.mm;vMesVac();};});
