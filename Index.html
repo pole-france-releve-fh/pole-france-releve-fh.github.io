@@ -1229,6 +1229,37 @@ div.cmp:hover{filter:brightness(1.12)}
 @media (max-width:700px){.bdt td.num,.bdd td.num{font-size:12px;padding-left:4px;padding-right:4px}.bdd td{font-size:12px}
 .bpt,.bpt tbody{display:block}.bpt tr:first-child{display:none}.bpt tr{display:grid;grid-template-columns:1fr 1fr auto;gap:6px;padding:8px 0;border-bottom:1px solid #e5e8ef}.bpt td{padding:0;border:0}.bpt td:first-child{grid-column:1/-1}.bpt td:first-child input{min-width:0}.bpt input{min-width:0}
 .bpt td:nth-child(2)::before{content:'Prévu (€)';display:block;font-size:12px;color:var(--mut)}.bpt td:nth-child(3)::before{content:'Réalisé (€)';display:block;font-size:12px;color:var(--mut)}.bpt td:nth-child(4){align-self:end}}
+
+/* ===== Fenêtres v112 (28/12, demande de Guy) : sur téléphone, en-tête de chaque fenêtre (titre + Fermer) toujours visible sous l'encoche,
+   boutons proportionnés, filtres sur une ligne qui glisse ===== */
+@media (max-width:700px){
+  .modal:not(.sheet):not(.fabm):not(.mnu){padding:0!important;overflow:hidden;align-items:stretch}
+  .modal:not(.sheet):not(.fabm):not(.mnu)>.card{height:100%;height:100dvh;min-height:0!important;max-height:none;margin:0!important;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-top:calc(14px + env(safe-area-inset-top,0px));padding-bottom:calc(28px + env(safe-area-inset-bottom,0px))}
+  .modal:not(.sheet):not(.fabm):not(.mnu)>.card:has(>.row.sp:first-child),.modal:not(.sheet):not(.fabm):not(.mnu)>.card:has(>.nch:first-child){padding-top:0}
+  .modal>.card>.row.sp:first-child,.modal>.card>.nch:first-child{position:sticky;top:0;z-index:6;background:var(--card,#fff);padding:calc(10px + env(safe-area-inset-top,0px)) 0 10px;margin:0 0 12px;flex-wrap:nowrap;align-items:center;gap:12px;box-shadow:0 1px 0 var(--line,#e3e6ee),-24px 0 0 var(--card,#fff),24px 0 0 var(--card,#fff),-24px 1px 0 var(--line,#e3e6ee),24px 1px 0 var(--line,#e3e6ee)}
+  .modal>.card>.row.sp:first-child>h3,.modal>.card>.nch:first-child>h3{flex:1 1 auto;min-width:0;margin:0;font-size:17px!important;line-height:1.25;overflow-wrap:anywhere}
+  .modal>.card>.row.sp:first-child .btn{white-space:nowrap;min-height:38px;padding:0 12px;font-size:13px}
+  .modal>.card>.row.sp:first-child>.btn,.modal>.card>.nch:first-child>.btn{flex:none;min-height:38px;padding:0 14px;font-size:13px;border-radius:999px;white-space:nowrap}
+  .modal.sheet{padding-top:env(safe-area-inset-top,0px)}.modal.sheet>.card{max-height:calc(100dvh - env(safe-area-inset-top,0px) - 8px);overflow-y:auto}
+  /* boutons d'action en bas des fenêtres : rangés, même hauteur */
+  .modal .card .row:not(.sp)>.btn{min-height:42px}
+  .modal .card .btn+.btn{margin-left:0}
+  /* centre de notifications */
+  .ncc{gap:8px}
+  #nct{display:flex;gap:0;background:#eef1f6;border-radius:12px;padding:3px;flex-wrap:nowrap}
+  #nct .chip{flex:1;justify-content:center;min-height:36px;padding:0 10px;border:0;background:none;font-size:13px;font-weight:700;box-shadow:none}
+  #nct .chip.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(8,16,40,.14)}
+  .ncf{flex-direction:column!important;align-items:stretch!important;flex-wrap:nowrap!important;gap:6px}
+  .ncf .chips{display:flex;flex-wrap:nowrap!important;overflow-x:auto;width:auto!important;max-width:none;flex:none!important;gap:6px;margin:0 -16px;padding:2px 16px 4px;scrollbar-width:none}.ncf .chips::-webkit-scrollbar{display:none}
+  .ncf .chips .chip{flex:none;min-height:34px;padding:0 12px;font-size:13px;white-space:nowrap}
+  .ncf #ncall{align-self:flex-end;min-height:32px;padding:0 12px;font-size:12px;background:#fff;color:var(--ink);border:1px solid var(--line,#e3e6ee);border-radius:999px;display:inline-flex;align-items:center}
+  /* rangées de boutons des pages : colonnes égales */
+  .lta{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.lta .btn{margin:0!important;justify-content:center;padding:0 6px;white-space:nowrap;min-width:0}
+  .vmrc .vstl{grid-column:1/4!important;text-align:right}
+
+}
+/* v113 : sélecteurs (Historique | Réglages, Un par un | Par lot…) tout arrondis, comme les pastilles (choix de Guy) */
+#nct,.seg{border-radius:999px!important}#nct .chip,#nct button,.seg button{border-radius:999px!important}
 </style>
 </head>
 <body>
@@ -3251,8 +3282,8 @@ function vCalMois(){if(!/^(mois|semaine|jour)$/.test(CAL.mode))CAL.mode='mois';v
 /* ===== Récap des notifications non lues (écran d'accueil) ===== */
 /* ---------------- CENTRE DE NOTIFICATIONS : historique + réglages ---------------- */
 var NC={f:'tout',l:null,onglet:'liste'};
-var NC_COUL={wellness:'#c4122f',rpe:'#b25a00',dispos:'#1f8a4c',appel:'#0d1b3e',lecons:'#6a1b9a',activite:'#0a5bc4',annonces:'#8a6d00',systeme:'#6e6e73'};
-var NC_LIB={wellness:'Wellness',rpe:'RPE',dispos:'Dispos',appel:'Appel',lecons:'Leçons',activite:'Résumé',annonces:'Annonce',systeme:'Appli'};
+var NC_COUL={journal:'#6e6e73',vacations:'#2e7d6b',wellness:'#c4122f',rpe:'#b25a00',dispos:'#1f8a4c',appel:'#0d1b3e',lecons:'#6a1b9a',activite:'#0a5bc4',annonces:'#8a6d00',systeme:'#6e6e73'};
+var NC_LIB={journal:'Journal',vacations:'Vacations',wellness:'Wellness',rpe:'RPE',dispos:'Dispos',appel:'Appel',lecons:'Leçons',activite:'Résumé',annonces:'Annonce',systeme:'Appli'};
 function ncNonLuesMaj(){if(!KEY||!D||!D.user)return;run('mesNonLues',KEY).then(function(l){NL.l=l||[];NL.t=Date.now();if(VIEW===homeView())drawNL();else majCloche();}).catch(function(){});}
 function ncOuvrir(onglet){NC.onglet=onglet||'liste';
   $('modal').innerHTML='<div class="modal ncm" id="ncm"><div class="card ncc"><div class="nch"><h3>Notifications</h3><button class="btn ghost sm" id="ncx">Fermer</button></div><div class="chips" id="nct"><button class="chip" data-o="liste">Historique</button><button class="chip" data-o="regl">Réglages</button></div><div id="ncb">'+loading()+'</div></div></div>';
