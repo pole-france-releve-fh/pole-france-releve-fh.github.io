@@ -12,7 +12,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="PFR Fleuret">
-<script>window.APP_V='pfr-test-v107';window.PFR_TEST=true;</script>
+<script>window.APP_V='pfr-test-v108';window.PFR_TEST=true;</script>
 
 <base target="_top">
 <meta charset="utf-8">
@@ -1226,6 +1226,13 @@ div.cmp:hover{filter:brightness(1.12)}
 .cenc{font-size:12px;color:#1c4f9c;margin-top:2px}
 .vcpt{width:100%;border-collapse:collapse}.vcpt th{font-size:12px;color:var(--mut);font-weight:600;text-align:right;padding:6px 8px;border-bottom:1px solid #dfe5ee;white-space:nowrap}.vcpt td{text-align:right;padding:7px 8px;border-bottom:1px solid #eef1f6;white-space:nowrap}.vcpt th:first-child,.vcpt td:first-child{text-align:left}.vcpt .vcn{color:#1f7a45}.vcpt .vcf td{color:#8a94a6}.vcpt .vct td{font-weight:700;border-top:2px solid #c9d2e0;border-bottom:0}.vcpt .mut{font-size:12px;font-weight:400}
 @media(max-width:700px){.vcpt.vcm,.vcpt.vcm tbody,.vcpt.vcm tr,.vcpt.vcm td{display:block;width:auto}.vcpt.vcm tr:first-child{display:none}.vcpt.vcm tr{border-bottom:1px solid #dfe5ee;padding:6px 0}.vcpt.vcm td{border:0;padding:2px 0;display:flex;justify-content:space-between;gap:10px;white-space:normal}.vcpt.vcm td:first-child{font-size:15px;padding-bottom:4px}.vcpt.vcm td:not(:first-child)::before{content:attr(data-l);color:var(--mut);text-align:left}.vcpt.vcm td>div{text-align:right}.vcpt.vcm tr.vcf{display:none}.vcpt.vcm td>div{flex-basis:100%}.vcpt.vcm td::before{flex:1}.vcpt.vcm .vct td:empty{display:none}.vcpt.vcm td{flex-wrap:wrap}}
+.vleg{display:flex;flex-wrap:wrap;gap:6px 14px;margin:0 2px 12px;font-size:12px;color:var(--mut)}.vleg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}.vleg .e0,.vstp i.c.e0{background:#c9d2e0}.vleg .e1{background:#7aa2e3}.vleg .e2{background:#e0a23a}.vleg .e3{background:#3f6fd1}.vleg .e4{background:#1f9d57}
+.vmc{padding:0;margin-bottom:10px}.vmc>summary{list-style:none;cursor:pointer;padding:12px 14px}.vmc>summary::-webkit-details-marker{display:none}.vmh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:6px}.vmh b{font-size:16px;text-transform:capitalize}.vmc[open]>summary{border-bottom:1px solid #eef1f6}
+.vmr{display:grid;gap:4px}.vmrc{display:grid;grid-template-columns:80px 60px auto 1fr;align-items:center;gap:8px;font-size:13px}.vmn{font-weight:600}.vmhh{text-align:right;color:var(--ink)}
+.vstp{display:inline-flex;gap:3px}.vstp i{width:16px;height:6px;border-radius:3px;background:#e3e8f0}.vstp i.f,.vstp i.c{background:#1c4f9c}.vstl{font-size:12px;color:var(--mut)}.vstl.e1{color:#2c5fb3}.vstl.e2{color:#9a6300}.vstl.e3{color:#2c5fb3}.vstl.e4{color:#1f7a45;font-weight:600}.vstl.bad{color:#b3261e;font-weight:600}
+.vmb{padding:4px 14px 14px}.vsub{font-weight:700;margin:12px 0 6px}.vcard2{border:1px solid #e3e8f0;border-radius:10px;padding:10px 12px;margin-bottom:8px;cursor:pointer}.vcard2 em{font-style:normal;font-weight:400;font-size:12px}
+@media(max-width:700px){.vmrc{grid-template-columns:64px 52px 1fr}.vmrc .vstl{grid-column:2/4;grid-row:2}.vmrc .vstp{justify-self:end}.vgr{grid-template-columns:1fr 1fr}}
+.vcell input.vv{width:auto;min-height:0;margin:0 4px 0 0}.vcell .vvl{display:inline-flex;align-items:center;margin-top:4px}
 /* Budget compétitions détaillé (v105) */
 .bde.plus{color:var(--bad);font-weight:600}.bde.moins{color:var(--ok);font-weight:600}
 .bdt table{width:100%}.bdr{cursor:pointer}.bdr.on td{background:#f1f4f9}.bdx td{background:#f7f9fc;padding:4px 10px 12px}.bdd table{width:100%;font-size:13px}.bdtot td{border-top:2px solid var(--nuit,#1c293e)}
@@ -4886,40 +4893,64 @@ function vacCompta(d,C){
    +lab('<tr><td><b>FFE</b></td><td>'+vacH(P.enveloppes.FFE)+' h · '+eur2(envF)+'</td><td>'+vacH(tF/T)+' h · '+eur2(tF)+' ('+pc(tF,envF)+')</td><td><b>'+vacH(P.enveloppes.FFE-tF/T)+' h · '+eur2(envF-tF)+'</b><div class="mut">déjà réservé aux forfaits des mois à venir ('+eur2(ffeTot-tF)+')</div></td></tr>'
    +'<tr><td><b>LIFE</b></td><td>'+vacH(P.enveloppes.LIFE)+' h · '+eur2(envL)+'</td><td>'+vacH(cum/T)+' h · '+eur2(cum)+' ('+pc(cum,envL)+')</td><td><b>'+vacH(P.enveloppes.LIFE-cum/T)+' h · '+eur2(envL-cum)+'</b></td></tr>',['Enveloppe','Saison','Utilisé','Reste'])+'</table></div>'+(MOBc?'<div class="mut sm" style="margin-top:6px">Janvier à juillet 2027 : forfaits FFE déjà prévus ('+eur2(ffeTot-tF)+').</div>':'')+'</div>';
 }
+/* Historique des vacations (v108) : tous les mois, le plus récent en haut, avec l'avancement de chaque cadre
+   Planning → Déclaré par le cadre → Validé par le PFR → Facture envoyée → Payée. Les heures viennent du planning. */
+var VAC_ETAPES=['Proposé par le planning','Déclaré par le cadre','Validé par vous','Facture envoyée','Payée'];
+function vacEtape(C,P,nom,m){
+  var W=C.W.filter(function(w){var x=w.c[nom];return x.mois===m&&(x.lec+x.col>0||x.saisi);}),x=C.M[m][nom],h=0,av=0,decl=false;
+  W.forEach(function(w){var y=w.c[nom];h+=y.lec+y.col;if(!y.valide&&y.lec+y.col>0)av+=y.lec+y.col;if(y.decl)decl=true;});
+  var sts=[];if(x.ffe>0)sts.push(x.sFfe);if(x.ret>0||x.life!=null)sts.push(x.sLife);
+  var e=0;
+  if(sts.length&&sts.every(function(s){return /pay/i.test(s);}))e=4;
+  else if(sts.some(function(s){return /envoy|pay/i.test(s);}))e=3;
+  else if(h>0&&!av)e=2;
+  else if(decl)e=1;
+  var bad=sts.some(function(s){return /rectif/i.test(s);});
+  return {e:e,h:h,av:av,rien:!h&&!x.ffe&&x.life==null,bad:bad,x:x};
+}
+function vacStep(t){return '<span class="vstp" title="'+esc(VAC_ETAPES[t.e])+'">'+VAC_ETAPES.map(function(s,i){return '<i class="'+(i<t.e?'f':i===t.e?'c':'')+'"></i>';}).join('')+'</span><span class="vstl e'+t.e+(t.bad?' bad':'')+'">'+(t.bad?'À rectifier':VAC_ETAPES[t.e])+(t.av?' · '+vacH(t.av)+' h à valider':'')+'</span>';}
 function vVacations(){
   if(!VACS.data){$('app').innerHTML=loading('Lecture des vacations…');run('getVacations',KEY).then(function(d){VACS.data=d;if(VIEW==='vacations')vVacations();}).catch(function(e){$('app').innerHTML='<div class="card err">'+esc(e.message)+'</div>';});return;}
-  var d=VACS.data,P=d.params,C=vacCalc(d),MOB=window.matchMedia&&matchMedia('(max-width:700px)').matches;
-  if(!VACS.mois){var t=cDate(today());t.setDate(1);t.setMonth(t.getMonth()-1);var pm=cIso(t).slice(0,7);VACS.mois=C.mois.indexOf(pm)>=0?pm:C.mois[0];}
-  var m=VACS.mois,Mm=C.M[m];
-  var i0=C.mois.indexOf(m),h='<div class="row" style="gap:6px;margin-bottom:10px"><button class="btn sm" data-vm="'+(C.mois[i0-1]||m)+'"'+(i0?'':' disabled')+'>‹</button><select id="vacM" style="width:auto;margin:0">'+C.mois.map(function(x){return '<option value="'+x+'"'+(x===m?' selected':'')+'>'+vacMoisL(x)+'</option>';}).join('')+'</select><button class="btn sm" data-vm="'+(C.mois[i0+1]||m)+'"'+(i0<C.mois.length-1?'':' disabled')+'>›</button></div>';
+  var d=VACS.data,P=d.params,C=vacCalc(d),MOB=window.matchMedia&&matchMedia('(max-width:700px)').matches,cur=today().slice(0,7);
+  var mois=C.mois.filter(function(m){return m<=cur;}).reverse();
+  if(!VACS.open){VACS.open={};VACS.open[mois[0]]=1;}
+  var h='<div class="mut sm" style="margin:0 2px 10px">Toute la saison, le mois le plus récent en haut. Les heures se remplissent avec le planning (leçons et séances où le cadre est noté encadrant) ; chaque cadre déclare, vous validez, puis on suit la facture jusqu\'au paiement. Touchez un mois pour le détail et la correction des heures.</div>'
+   +'<div class="vleg">Étapes : '+VAC_ETAPES.join(' → ')+'</div>';
+  mois.forEach(function(m){
+    var Mm=C.M[m],T=P.cadres.map(function(c){return vacEtape(C,P,c.nom,m);}),th=0,tf=0,tl=0;
+    T.forEach(function(t){th+=t.h;tf+=t.x.ffe;tl+=t.x.av&&t.x.life==null?t.x.est:t.x.ret;});
+    h+='<details class="card vmc" data-m="'+m+'"'+(VACS.open[m]?' open':'')+'><summary><div class="vmh"><b>'+vacMoisL(m)+'</b><span class="mut sm">'+vacH(th)+' h · FFE '+eur2(tf)+' · LIFE '+eur2(tl)+'</span></div>'
+     +'<div class="vmr">'+P.cadres.map(function(c,i){var t=T[i];return '<div class="vmrc"><span class="vmn">'+esc(c.nom.split(' ')[0])+'</span><span class="vmhh">'+(t.rien?'—':vacH(t.h)+' h')+'</span>'+(t.rien?'<span class="mut sm">rien ce mois</span>':vacStep(t))+'</div>';}).join('')+'</div></summary>'
+     +'<div class="vmb">'+(VACS.open[m]?vacMoisDetail(d,C,P,m,MOB):'')+'</div></details>';
+  });
   h+=vacCompta(d,C);
-  /* fiche du mois */
-  var tot={reel:0,heq:0,du:0,ffe:0,ret:0};
-  h+='<div class="sec">À facturer · '+vacMoisL(m)+'</div><div class="card hsc"><table class="sm vact"><tr><th style="text-align:left">Cadre</th><th class="num">Heures validées</th><th class="num">Heures payées</th><th class="num">Dû</th><th class="num">FFE (forfait)</th><th class="num">LIFE (solde)</th><th class="num">Report</th><th>Factures</th></tr>';
-  P.cadres.forEach(function(c){var x=Mm[c.nom];['reel','heq','du','ffe','ret'].forEach(function(k){tot[k]+=x[k];});
-    h+='<tr data-vf="'+esc(c.nom)+'" style="cursor:pointer"><td><b>'+esc(c.nom)+'</b>'+(c.coef!==1?' <span class="mut">×'+String(c.coef).replace('.',',')+'</span>':'')+(x.av?'<div class="mut">'+vacH(x.av)+' h à valider</div>':'')+vacGrpTxt(C,P,c.nom,m)+'</td><td class="num">'+vacH(x.reel)+' h</td><td class="num">'+vacH(x.heq)+' h</td><td class="num">'+eur2(x.du)+'</td><td class="num">'+eur2(x.ffe)+'</td><td class="num"><b>'+eur2(x.ret)+'</b>'+(x.life!=null&&Math.abs(x.life-x.prop)>0.5?'<div class="mut">proposé '+eur2(x.prop)+'</div>':'')+'</td><td class="num'+(x.solde<-0.5?' vneg':'')+'">'+(x.solde==null?'':eur2(x.solde))+'</td><td class="vst"><span class="pill '+vacPill(x.sFfe)+'">FFE · '+esc(x.sFfe)+'</span> <span class="pill '+vacPill(x.sLife)+'">LIFE · '+esc(x.sLife)+'</span></td></tr>';});
-  if(MOB){h=h.replace(/<div class="card hsc"><table class="sm vact">[\s\S]*$/,'');h+=P.cadres.map(function(c){var x=Mm[c.nom];return '<div class="card vcard" data-vf="'+esc(c.nom)+'"><div class="row sp"><b>'+esc(c.nom)+(c.coef!==1?' <span class="mut">×'+String(c.coef).replace('.',',')+'</span>':'')+'</b><span class="mut sm">'+vacH(x.reel)+' h validées'+(x.av?' · '+vacH(x.av)+' h à valider':'')+'</span></div><div class="vgr"><div><span>Dû</span><b>'+eur2(x.du)+'</b></div><div><span>FFE</span><b>'+eur2(x.ffe)+'</b></div><div><span>LIFE</span><b>'+eur2(x.ret)+'</b></div><div><span>Report</span><b class="'+(x.solde<-0.5?'vneg':'')+'">'+(x.solde==null?'–':eur2(x.solde))+'</b></div></div><div class="vst"><span class="pill '+vacPill(x.sFfe)+'">FFE · '+esc(x.sFfe)+'</span> <span class="pill '+vacPill(x.sLife)+'">LIFE · '+esc(x.sLife)+'</span></div>'+vacGrpTxt(C,P,c.nom,m)+'</div>';}).join('')+'<div class="mut sm" style="margin:0 2px 8px">Total : '+vacH(tot.reel)+' h · FFE '+eur2(tot.ffe)+' · LIFE '+eur2(tot.ret)+'. FFE = forfait fixe ; LIFE = dû − FFE + report (négatif = trop facturé). Touchez un cadre pour l\'état des factures.</div>';}
-  else h+='<tr class="vtot"><td>Total</td><td class="num">'+vacH(tot.reel)+' h</td><td class="num">'+vacH(tot.heq)+' h</td><td class="num">'+eur2(tot.du)+'</td><td class="num">'+eur2(tot.ffe)+'</td><td class="num">'+eur2(tot.ret)+'</td><td></td><td></td></tr></table>'
-   +'<div class="mut sm" style="margin-top:6px">FFE = forfait fixe ('+P.cadres.map(function(c){return c.nom.split(' ')[0]+' '+vacH(c.ffe)+' h';}).join(', ')+' par semaine × '+(P.semFfe[m]||0)+' semaines × '+P.tarif+' €). LIFE = ce qui est dû moins la FFE, plus le report. Report négatif = trop facturé, déduit les mois suivants. Touchez un cadre pour noter l\'état des factures.</div></div>';
-  /* semaines du mois */
-  var Wm=C.W.filter(function(w){return P.cadres.some(function(c){return w.c[c.nom].mois===m;});});
-  h+='<div class="sec row sp" style="align-items:center"><span>Heures des semaines</span><button class="btn pr sm" id="vacOk">Enregistrer</button></div><div class="card hsc"><table class="sm vacw"><tr><th style="text-align:left">Semaine</th>'+P.cadres.map(function(c){return '<th>'+esc(c.nom.split(' ')[0])+'<div class="mut" style="font-weight:400">leçons · collectif · validé</div></th>';}).join('')+'</tr>';
+  $('app').innerHTML=h;
+  [].forEach.call(document.querySelectorAll('details.vmc'),function(dt){dt.addEventListener('toggle',function(){var m=dt.dataset.m;if(dt.open){VACS.open[m]=1;var b=dt.querySelector('.vmb');if(!b.innerHTML){b.innerHTML=vacMoisDetail(d,C,P,m,MOB);vacMoisBind(dt,d,C,P,m);}}else delete VACS.open[m];});if(dt.open)vacMoisBind(dt,d,C,P,dt.dataset.m);});
+}
+function vacMoisDetail(d,C,P,m,MOB){
+  var Mm=C.M[m],h='<div class="vsub">Montants</div>';
+  h+=P.cadres.map(function(c){var x=Mm[c.nom],g=vacGrp(P,c.nom,m);return '<div class="vcard2" data-vf="'+esc(c.nom)+'"><div class="row sp"><b>'+esc(c.nom)+(c.coef!==1?' <span class="mut">×'+String(c.coef).replace('.',',')+'</span>':'')+'</b><span class="vst"><span class="pill '+vacPill(x.sFfe)+'">FFE · '+esc(x.sFfe)+'</span> <span class="pill '+vacPill(x.sLife)+'">LIFE · '+esc(x.sLife)+'</span></span></div>'
+    +'<div class="vgr"><div><span>Heures validées</span><b>'+vacH(x.reel)+' h'+(x.av?' <em class="mut">+ '+vacH(x.av)+' à valider</em>':'')+'</b></div><div><span>Dû</span><b>'+eur2(x.du)+'</b></div><div><span>FFE (forfait)</span><b>'+eur2(x.ffe)+'</b></div><div><span>LIFE</span><b>'+eur2(x.ret)+'</b></div></div>'+vacGrpTxt(C,P,c.nom,m)+(x.note?'<div class="mut sm">'+esc(x.note)+'</div>':'')+'<div class="mut sm">Touchez pour noter l\'état des factures (envoyée, payée…).</div></div>';}).join('');
+  var Wm=C.W.filter(function(w){return P.cadres.some(function(c){return w.c[c.nom].mois===m;});}).slice().reverse();
+  h+='<div class="vsub row sp" style="align-items:center"><span>Heures des semaines</span><button class="btn pr sm vok-b">Enregistrer</button></div><div class="hsc"><table class="sm vacw"><tr><th style="text-align:left">Semaine</th>'+P.cadres.map(function(c){return '<th>'+esc(c.nom.split(' ')[0])+'<div class="mut" style="font-weight:400">leçons · séances · validé</div></th>';}).join('')+'</tr>';
   Wm.forEach(function(w){var cheval=w.lundi.slice(0,7)!==w.dim.slice(0,7);
     h+='<tr><td style="white-space:nowrap"><b>'+frDate(w.lundi)+' → '+frDate(w.dim)+'</b>'+(cheval?'<div><select class="vmo" data-w="'+w.lundi+'">'+[w.lundi.slice(0,7),w.dim.slice(0,7)].map(function(o){return '<option value="'+o+'"'+(w.c[P.cadres[0].nom].mois===o?' selected':'')+'>facturer en '+vacMoisL(o)+'</option>';}).join('')+'</select></div>':'')+'</td>'
-    +P.cadres.map(function(c){var x=w.c[c.nom],id=w.lundi+'|'+c.nom;return '<td class="vcell'+(x.valide?' vok':'')+'" data-k="'+esc(id)+'"><input class="vl" inputmode="decimal" value="'+vacH(x.lec)+'" title="Leçons (h). Planning : '+vacH(x.pl)+' h"><input class="vc" inputmode="decimal" value="'+vacH(x.col)+'" title="Collectif (h)"><label class="vvl"><input type="checkbox" class="vv"'+(x.valide?' checked':'')+'> validé</label>'+(Math.abs(x.pl-x.lec)>0.01?'<div class="mut">planning '+vacH(x.pl)+' h</div>':'')+(x.decl&&!x.valide?'<div class="vdec">déclaré le '+frDate(x.decl)+'</div>':'')+(x.note?'<div class="mut" title="'+esc(x.note)+'">« '+esc(x.note.slice(0,40))+' »</div>':'')+'</td>';}).join('')+'</tr>';});
-  h+='</table><div class="mut sm" style="margin-top:6px">Heures en décimal (1 h 30 = 1,5). Les leçons sont proposées d\'après le planning. Le collectif n\'est compté que le lundi, quand il y a de l\'escrime en salle (jamais à l\'INSEP) : de 16h30 (si la prépa physique de 16h30 a lieu) ou du début de l\'escrime jusqu\'à la fin de l\'entraînement (19h30), pour les maîtres d\'armes qui ont des leçons ce lundi-là. Corrigez si besoin, puis cochez « validé ». Seules les heures validées sont facturées. Une semaine à cheval sur deux mois est facturée en entier sur le mois choisi.</div><div class="msg" id="vacMsg"></div></div>';
-  $('app').innerHTML=h;
-  [].forEach.call(document.querySelectorAll('[data-vm]'),function(b){b.onclick=function(){VACS.mois=b.dataset.vm;vVacations();};});
-  $('vacM').onchange=function(){VACS.mois=this.value;vVacations();};
-  [].forEach.call(document.querySelectorAll('[data-vf]'),function(r){r.onclick=function(){vacFacture(m,r.dataset.vf,Mm[r.dataset.vf]);};});
-  [].forEach.call(document.querySelectorAll('.vcell .vv'),function(cb){cb.onchange=function(){cb.closest('.vcell').classList.toggle('vok',cb.checked);};});
-  $('vacOk').onclick=function(){
-    var L=[];[].forEach.call(document.querySelectorAll('.vcell'),function(td){var k=td.dataset.k.split('|'),w=C.W.filter(function(x){return x.lundi===k[0];})[0],x=w.c[k[1]],sel=document.querySelector('.vmo[data-w="'+k[0]+'"]');
+    +P.cadres.map(function(c){var x=w.c[c.nom],id=w.lundi+'|'+c.nom;if(x.mois!==m)return '<td class="mut sm">autre mois</td>';return '<td class="vcell'+(x.valide?' vok':'')+'" data-k="'+esc(id)+'"><input class="vl" inputmode="decimal" value="'+vacH(x.lec)+'" title="Leçons (h). Planning : '+vacH(x.pl)+' h"><input class="vc" inputmode="decimal" value="'+vacH(x.col)+'" title="Séances encadrées (h)"><label class="vvl"><input type="checkbox" class="vv"'+(x.valide?' checked':'')+'> validé</label>'+(Math.abs(x.pl-x.lec)>0.01?'<div class="mut">planning '+vacH(x.pl)+' h</div>':'')+(x.decl&&!x.valide?'<div class="vdec">déclaré le '+frDate(x.decl)+'</div>':'')+(x.note?'<div class="mut" title="'+esc(x.note)+'">« '+esc(x.note.slice(0,40))+' »</div>':'')+'</td>';}).join('')+'</tr>';});
+  h+='</table></div><div class="mut sm" style="margin-top:6px">Heures en décimal (1 h 30 = 1,5). Leçons d\'après le planning ; séances = celles où le cadre est noté encadrant (jusqu\'au 27/12 : collectif du lundi). Corrigez si besoin, cochez « validé », puis Enregistrer.</div><div class="msg vmsg"></div>';
+  return h;
+}
+function vacMoisBind(dt,d,C,P,m){
+  var Mm=C.M[m];
+  [].forEach.call(dt.querySelectorAll('[data-vf]'),function(r){r.onclick=function(){vacFacture(m,r.dataset.vf,Mm[r.dataset.vf]);};});
+  [].forEach.call(dt.querySelectorAll('.vcell .vv'),function(cb){cb.onchange=function(){cb.closest('.vcell').classList.toggle('vok',cb.checked);};});
+  var b=dt.querySelector('.vok-b');if(!b)return;
+  b.onclick=function(){
+    var L=[];[].forEach.call(dt.querySelectorAll('.vcell'),function(td){var k=td.dataset.k.split('|'),w=C.W.filter(function(x){return x.lundi===k[0];})[0],x=w.c[k[1]],sel=dt.querySelector('.vmo[data-w="'+k[0]+'"]');
       var lec=vacNum(td.querySelector('.vl').value),col=vacNum(td.querySelector('.vc').value),v=td.querySelector('.vv').checked,mo=sel?sel.value:x.mois;
       if(Math.abs(lec-x.lec)>0.001||Math.abs(col-x.col)>0.001||v!==x.valide||mo!==x.mois||(v&&!x.saisi))L.push({lundi:k[0],cadre:k[1],lec:lec,col:col,valide:v,mois:mo,note:x.note});});
-    var msg=$('vacMsg');if(!L.length){msg.className='msg';msg.textContent='Rien à enregistrer.';return;}
-    msg.className='msg';msg.textContent='Enregistrement…';
-    run('saveVacations',KEY,L).then(function(r){VACS.data=r;vVacations();var mm=$('vacMsg');if(mm){mm.className='msg okm';mm.textContent='Enregistré.';}}).catch(function(e){msg.className='msg err';msg.textContent=e.message;});};
+    var msg=dt.querySelector('.vmsg');if(!L.length){msg.className='msg vmsg';msg.textContent='Rien à enregistrer.';return;}
+    msg.className='msg vmsg';msg.textContent='Enregistrement…';
+    run('saveVacations',KEY,L).then(function(r){VACS.data=r;vVacations();var mm=document.querySelector('details.vmc[data-m="'+m+'"] .vmsg');if(mm){mm.className='msg okm vmsg';mm.textContent='Enregistré.';}}).catch(function(e){msg.className='msg err vmsg';msg.textContent=e.message;});};
 }
 var VAC_NOMS=['tom voltz','sebastien geng','anthony aurey'];
 function vacMoi(){return !!(D&&D.user&&D.user.role==='Staff'&&VAC_NOMS.indexOf(norm(D.user.nom).toLowerCase().replace(/[^a-z ]/g,'').trim())>=0);}
