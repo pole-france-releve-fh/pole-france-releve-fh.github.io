@@ -12,7 +12,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="PFR Fleuret">
-<script>window.APP_V='pfr-test-v106';window.PFR_TEST=true;</script>
+<script>window.APP_V='pfr-test-v107';window.PFR_TEST=true;</script>
 
 <base target="_top">
 <meta charset="utf-8">
@@ -1224,6 +1224,8 @@ div.cmp:hover{filter:brightness(1.12)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 .vgrp{background:#eef3fb;margin-bottom:10px}.vgrl{font-size:12px;color:#1c4f9c;margin-top:4px}
 .cenc{font-size:12px;color:#1c4f9c;margin-top:2px}
+.vcpt{width:100%;border-collapse:collapse}.vcpt th{font-size:12px;color:var(--mut);font-weight:600;text-align:right;padding:6px 8px;border-bottom:1px solid #dfe5ee;white-space:nowrap}.vcpt td{text-align:right;padding:7px 8px;border-bottom:1px solid #eef1f6;white-space:nowrap}.vcpt th:first-child,.vcpt td:first-child{text-align:left}.vcpt .vcn{color:#1f7a45}.vcpt .vcf td{color:#8a94a6}.vcpt .vct td{font-weight:700;border-top:2px solid #c9d2e0;border-bottom:0}.vcpt .mut{font-size:12px;font-weight:400}
+@media(max-width:700px){.vcpt.vcm,.vcpt.vcm tbody,.vcpt.vcm tr,.vcpt.vcm td{display:block;width:auto}.vcpt.vcm tr:first-child{display:none}.vcpt.vcm tr{border-bottom:1px solid #dfe5ee;padding:6px 0}.vcpt.vcm td{border:0;padding:2px 0;display:flex;justify-content:space-between;gap:10px;white-space:normal}.vcpt.vcm td:first-child{font-size:15px;padding-bottom:4px}.vcpt.vcm td:not(:first-child)::before{content:attr(data-l);color:var(--mut);text-align:left}.vcpt.vcm td>div{text-align:right}.vcpt.vcm tr.vcf{display:none}.vcpt.vcm td>div{flex-basis:100%}.vcpt.vcm td::before{flex:1}.vcpt.vcm .vct td:empty{display:none}.vcpt.vcm td{flex-wrap:wrap}}
 /* Budget compétitions détaillé (v105) */
 .bde.plus{color:var(--bad);font-weight:600}.bde.moins{color:var(--ok);font-weight:600}
 .bdt table{width:100%}.bdr{cursor:pointer}.bdr.on td{background:#f1f4f9}.bdx td{background:#f7f9fc;padding:4px 10px 12px}.bdd table{width:100%;font-size:13px}.bdtot td{border-top:2px solid var(--nuit,#1c293e)}
@@ -4866,12 +4868,31 @@ function vacCalc(d){
     M[m][c.nom]={reel:reel,av:av,heq:heq,du:du,ffe:ffe,prop:prop,est:est,rep:rep,ret:ret,life:f.life,solde:passe?solde[c.nom]:null,sFfe:f.statutFfe||(passe?(ffe?'À préparer':'—'):'À venir'),sLife:f.statutLife||(passe?(ret?'À préparer':'—'):'À venir'),note:f.note||'',passe:passe};});});
   return {W:W,mois:mois,M:M};
 }
+/* Vue comptable de la saison (v107) : coût du travail mois par mois, part FFE (forfait), part LIFE, cumul et reste des enveloppes */
+function vacCompta(d,C){
+  var MOBc=window.matchMedia&&matchMedia('(max-width:700px)').matches,P=d.params,T=P.tarif,cur=today().slice(0,7),cum=0,tH=0,tC=0,tF=0,tAv=0,ffeTot=0,r='';
+  C.mois.forEach(function(m){var hh=0,av=0,heq=0,ff=0;P.cadres.forEach(function(c){var y=C.M[m][c.nom];hh+=y.reel+y.av;av+=y.av;heq+=(y.reel+y.av)*c.coef;ff+=y.ffe;});ffeTot+=ff;
+    var passe=m<=cur;if(!passe&&!hh){r+='<tr class="vcf"><td>'+vacMoisL(m)+'</td><td>—</td><td>—</td><td>'+eur2(ff)+'</td><td>—</td><td>—</td><td>—</td></tr>';return;}
+    var cout=heq*T,L=cout-ff;cum+=L;tH+=hh;tC+=cout;tF+=ff;tAv+=av;
+    r+='<tr><td><b>'+vacMoisL(m)+'</b></td><td>'+vacH(hh)+' h'+(av?'<div class="mut">dont '+vacH(av)+' h à valider</div>':'')+'</td><td>'+eur2(cout)+'</td><td>'+eur2(ff)+'</td><td'+(L<0?' class="vcn"':'')+'>'+eur2(L)+'</td><td>'+eur2(cum)+'</td><td><b>'+eur2(P.enveloppes.LIFE*T-cum)+'</b></td></tr>';});
+  var envF=P.enveloppes.FFE*T,envL=P.enveloppes.LIFE*T;
+  function pc(a,b){return b?Math.round(a/b*100)+' %':'';}
+  function lab(s,LL){LL=LL||L1;return s.replace(/<tr([^>]*)>([\s\S]*?)<\/tr>/g,function(_,a,b){var i=0;return '<tr'+a+'>'+b.replace(/<td/g,function(){return '<td data-l="'+LL[i++]+'"';})+'</tr>';});}
+  var L1=["Mois", "Heures faites", "Coût du travail", "Payé par la FFE", "À la charge de la LIFE", "LIFE cumulée", "Reste enveloppe LIFE"];r=lab(r);
+  return '<div class="sec">Vue comptable de la saison</div><div class="card"><div class="mut sm" style="margin-bottom:8px">Chaque mois, le travail des cadres coûte heures × '+T+' € (× 1,2 pour Tom). Le forfait FFE paie d\'abord, la LIFE paie le reste. Un mois négatif (moins d\'heures que le forfait) est repris sur les mois suivants. Les heures « à valider » sont comptées.</div>'
+   +'<div class="hsc"><table class="sm vcpt vcm"><tr><th>Mois</th><th>Heures faites</th><th>Coût du travail</th><th>Payé par la FFE (forfait)</th><th>À la charge de la LIFE</th><th>LIFE cumulée</th><th>Reste enveloppe LIFE</th></tr>'+r
+   +lab('<tr class="vct"><td>Total</td><td>'+vacH(tH)+' h</td><td>'+eur2(tC)+'</td><td>'+eur2(tF)+'</td><td>'+eur2(cum)+'</td><td></td><td>'+eur2(envL-cum)+'</td></tr>')+'</table></div>'
+   +'<div class="hsc" style="margin-top:12px"><table class="sm vcpt vcm"><tr><th>Enveloppe</th><th>Saison</th><th>Utilisé</th><th>Reste</th></tr>'
+   +lab('<tr><td><b>FFE</b></td><td>'+vacH(P.enveloppes.FFE)+' h · '+eur2(envF)+'</td><td>'+vacH(tF/T)+' h · '+eur2(tF)+' ('+pc(tF,envF)+')</td><td><b>'+vacH(P.enveloppes.FFE-tF/T)+' h · '+eur2(envF-tF)+'</b><div class="mut">déjà réservé aux forfaits des mois à venir ('+eur2(ffeTot-tF)+')</div></td></tr>'
+   +'<tr><td><b>LIFE</b></td><td>'+vacH(P.enveloppes.LIFE)+' h · '+eur2(envL)+'</td><td>'+vacH(cum/T)+' h · '+eur2(cum)+' ('+pc(cum,envL)+')</td><td><b>'+vacH(P.enveloppes.LIFE-cum/T)+' h · '+eur2(envL-cum)+'</b></td></tr>',['Enveloppe','Saison','Utilisé','Reste'])+'</table></div>'+(MOBc?'<div class="mut sm" style="margin-top:6px">Janvier à juillet 2027 : forfaits FFE déjà prévus ('+eur2(ffeTot-tF)+').</div>':'')+'</div>';
+}
 function vVacations(){
   if(!VACS.data){$('app').innerHTML=loading('Lecture des vacations…');run('getVacations',KEY).then(function(d){VACS.data=d;if(VIEW==='vacations')vVacations();}).catch(function(e){$('app').innerHTML='<div class="card err">'+esc(e.message)+'</div>';});return;}
   var d=VACS.data,P=d.params,C=vacCalc(d),MOB=window.matchMedia&&matchMedia('(max-width:700px)').matches;
   if(!VACS.mois){var t=cDate(today());t.setDate(1);t.setMonth(t.getMonth()-1);var pm=cIso(t).slice(0,7);VACS.mois=C.mois.indexOf(pm)>=0?pm:C.mois[0];}
   var m=VACS.mois,Mm=C.M[m];
   var i0=C.mois.indexOf(m),h='<div class="row" style="gap:6px;margin-bottom:10px"><button class="btn sm" data-vm="'+(C.mois[i0-1]||m)+'"'+(i0?'':' disabled')+'>‹</button><select id="vacM" style="width:auto;margin:0">'+C.mois.map(function(x){return '<option value="'+x+'"'+(x===m?' selected':'')+'>'+vacMoisL(x)+'</option>';}).join('')+'</select><button class="btn sm" data-vm="'+(C.mois[i0+1]||m)+'"'+(i0<C.mois.length-1?'':' disabled')+'>›</button></div>';
+  h+=vacCompta(d,C);
   /* fiche du mois */
   var tot={reel:0,heq:0,du:0,ffe:0,ret:0};
   h+='<div class="sec">À facturer · '+vacMoisL(m)+'</div><div class="card hsc"><table class="sm vact"><tr><th style="text-align:left">Cadre</th><th class="num">Heures validées</th><th class="num">Heures payées</th><th class="num">Dû</th><th class="num">FFE (forfait)</th><th class="num">LIFE (solde)</th><th class="num">Report</th><th>Factures</th></tr>';
@@ -4887,9 +4908,6 @@ function vVacations(){
     h+='<tr><td style="white-space:nowrap"><b>'+frDate(w.lundi)+' → '+frDate(w.dim)+'</b>'+(cheval?'<div><select class="vmo" data-w="'+w.lundi+'">'+[w.lundi.slice(0,7),w.dim.slice(0,7)].map(function(o){return '<option value="'+o+'"'+(w.c[P.cadres[0].nom].mois===o?' selected':'')+'>facturer en '+vacMoisL(o)+'</option>';}).join('')+'</select></div>':'')+'</td>'
     +P.cadres.map(function(c){var x=w.c[c.nom],id=w.lundi+'|'+c.nom;return '<td class="vcell'+(x.valide?' vok':'')+'" data-k="'+esc(id)+'"><input class="vl" inputmode="decimal" value="'+vacH(x.lec)+'" title="Leçons (h). Planning : '+vacH(x.pl)+' h"><input class="vc" inputmode="decimal" value="'+vacH(x.col)+'" title="Collectif (h)"><label class="vvl"><input type="checkbox" class="vv"'+(x.valide?' checked':'')+'> validé</label>'+(Math.abs(x.pl-x.lec)>0.01?'<div class="mut">planning '+vacH(x.pl)+' h</div>':'')+(x.decl&&!x.valide?'<div class="vdec">déclaré le '+frDate(x.decl)+'</div>':'')+(x.note?'<div class="mut" title="'+esc(x.note)+'">« '+esc(x.note.slice(0,40))+' »</div>':'')+'</td>';}).join('')+'</tr>';});
   h+='</table><div class="mut sm" style="margin-top:6px">Heures en décimal (1 h 30 = 1,5). Les leçons sont proposées d\'après le planning. Le collectif n\'est compté que le lundi, quand il y a de l\'escrime en salle (jamais à l\'INSEP) : de 16h30 (si la prépa physique de 16h30 a lieu) ou du début de l\'escrime jusqu\'à la fin de l\'entraînement (19h30), pour les maîtres d\'armes qui ont des leçons ce lundi-là. Corrigez si besoin, puis cochez « validé ». Seules les heures validées sont facturées. Une semaine à cheval sur deux mois est facturée en entier sur le mois choisi.</div><div class="msg" id="vacMsg"></div></div>';
-  /* saison */
-  var ffeH=0,lifeH=0,ffeE=0,lifeE=0;C.mois.forEach(function(x){P.cadres.forEach(function(c){var y=C.M[x][c.nom];ffeE+=y.ffe;ffeH+=y.ffe/P.tarif;if(y.passe){lifeE+=y.ret;lifeH+=y.ret/P.tarif;}});});
-  h+='<div class="sec">Saison '+P.debut.slice(0,4)+'-'+P.fin.slice(0,4)+'</div><div class="grid g2">'+kpi('FFE',eur2(ffeE),vacH(ffeH)+' h-éq prévues sur '+P.enveloppes.FFE+' h de l\'enveloppe',ffeH>P.enveloppes.FFE)+kpi('LIFE',eur2(lifeE),vacH(lifeH)+' h-éq facturées sur '+P.enveloppes.LIFE+' h de l\'enveloppe',lifeH>P.enveloppes.LIFE)+'</div>';
   $('app').innerHTML=h;
   [].forEach.call(document.querySelectorAll('[data-vm]'),function(b){b.onclick=function(){VACS.mois=b.dataset.vm;vVacations();};});
   $('vacM').onchange=function(){VACS.mois=this.value;vVacations();};
