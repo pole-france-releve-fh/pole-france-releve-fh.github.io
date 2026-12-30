@@ -1902,7 +1902,8 @@ function vLecons(){
    tirer le bas = changer la durée ; les chevauchements sont permis (signalés en rouge). ===== */
 var AG={};
 function plAgPx(){return (window.matchMedia&&matchMedia('(max-width:700px)').matches)?1.15:1.25;}
-function plAgCren(J){return ((J&&J.creneaux)||[]).map(function(c){var m=String(c.h||'').match(/(\d{1,2})\s*h\s*(\d{0,2})\s*(?:-|à|–)\s*(\d{1,2})\s*h\s*(\d{0,2})/);var a,b;if(m){a=+m[1]*60+(+m[2]||0);b=+m[3]*60+(+m[4]||0);}else{a=hnum(c.h);b=a+90;}return a<9999&&b>a?{a:a,b:b,quoi:c.quoi||'',lieu:c.lieu||''}:null;}).filter(Boolean);}
+/* séances à l'INSEP : pas de hachures, ce n'est pas le lieu des leçons (Guy, 31/12) */
+function plAgCren(J){return ((J&&J.creneaux)||[]).filter(function(c){return !/insep/i.test(String(c.lieu||''));}).map(function(c){var m=String(c.h||'').match(/(\d{1,2})\s*h\s*(\d{0,2})\s*(?:-|à|–)\s*(\d{1,2})\s*h\s*(\d{0,2})/);var a,b;if(m){a=+m[1]*60+(+m[2]||0);b=+m[3]*60+(+m[4]||0);}else{a=hnum(c.h);b=a+90;}return a<9999&&b>a?{a:a,b:b,quoi:c.quoi||'',lieu:c.lieu||''}:null;}).filter(Boolean);}
 function plAgRange(i,co,d){var D=PL.data,T=[9*60,18*60];co.forEach(function(c){plInt(c.nom,i).forEach(function(x){T.push(x[0],x[1]);});});
   D.lecons.forEach(function(l){if(l.date===d){var t=tmin(l.h);if(t!=null){T.push(t,t+(+l.duree||30));}}});plRdvJour(i).forEach(function(x){if(x.t!=null)T.push(x.t);if(x.e!=null)T.push(x.e);});
   var a=Math.min.apply(null,T),b=Math.max.apply(null,T);a=Math.max(6*60,Math.floor(a/60)*60);b=Math.min(23*60,Math.ceil(b/60)*60);return [a,b];}
