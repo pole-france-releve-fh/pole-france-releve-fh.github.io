@@ -2084,7 +2084,7 @@ function plProposer(){
   function cnt(f){return all.filter(f).length;}
   function busy(n,d,a,b){return all.some(function(l){if(l.date!==d||(l.coach!==n&&l.tireur!==n&&l.vs!==n))return false;var s=tmin(l.h),e=s+(+l.duree||30);return a<e&&s<b;});}
   function prefs(t){return [t.pref1,t.pref2].map(function(p){var m=norm(p).match(/^(LUNDI|MARDI|MERCREDI|JEUDI|VENDREDI|SAMEDI)/);var h=String(p||'').match(/(\d{1,2}h\d{0,2})/);return m?{j:['LUNDI','MARDI','MERCREDI','JEUDI','VENDREDI','SAMEDI'].indexOf(m[1]),t:h?tmin(h[1]):null}:null;}).filter(Boolean);}
-  function collBusy(d,a,b){var J=(D.jours||[]).filter(function(j){return j.date===d;})[0];return !!J&&J.creneaux.some(function(c){if(/LECON/.test(norm(c.quoi)))return false;var s=tmin(c.h);return s!=null&&a<s+90&&s<b;});}
+  function collBusy(d,a,b){var J=(D.jours||[]).filter(function(j){return j.date===d;})[0];return !!J&&J.creneaux.some(function(c){if(/LECON/.test(norm(c.quoi))||/insep/i.test(String(c.lieu||'')))return false;var s=tmin(c.h);return s!=null&&a<s+90&&s<b;});}
   var dispoTot=function(t){var s=0;for(var i=0;i<6;i++)plInt(t.nom,i).forEach(function(x){s+=x[1]-x[0];});return s;};
   var order=ti.filter(function(t){return t.cible>0;}).sort(function(x,y){return dispoTot(x)-dispoTot(y);});
   for(var round=0;round<6;round++){var placed=false;
@@ -2127,7 +2127,7 @@ function cNb(e){return e.p.filter(function(v){return /^[ABC]$/i.test(v);}).lengt
 function cOn(iso){return CAL.data.ev.filter(function(e){return cKeep(e)&&e.d1<=iso&&e.d2>=iso;});}
 function cTrav(iso){return CAL.data.ev.filter(function(e){return cKeep(e)&&e.dep&&e.ret&&e.dep<=iso&&e.ret>=iso&&!(e.d1<=iso&&e.d2>=iso);});}
 function cPill(e,tr){var i=CAL.data.ev.indexOf(e),p=cPrio(e);return '<span class="ev'+(tr?' tr':'')+'" style="--ec:'+cCol(e)+'" data-e="'+i+'" title="'+esc(e.nom+' · '+e.lieu+' · '+e.cat+' · '+e.type)+'">'+(p&&!tr?'<span class="pl">'+p+'</span>':'')+(tr?'✈ ':'')+esc(cShort(e))+'</span>';}
-var ETYPE={'Stage':'#0e8a9a','Regroupement':'#c2185b','Autre':'#475569'},ETYPES=['Stage','Regroupement','Vacances scolaires','Férié','Autre'];
+var ETYPE={'Stage':'#0e8a9a','Regroupement':'#c2185b','Régional IDF':'#8b7355','Autre':'#475569'},ETYPES=['Stage','Regroupement','Régional IDF','Vacances scolaires','Férié','Autre'];
 function cEv(iso){return (CAL.data.evts||[]).filter(function(e){return !/vacances|f.ri/i.test(e.type)&&e.d1<=iso&&e.d2>=iso;});}
 function cVac(iso){return (CAL.data.evts||[]).filter(function(e){return /vacances/i.test(e.type)&&e.d1<=iso&&e.d2>=iso;})[0];}
 function cFer(iso){return (CAL.data.evts||[]).filter(function(e){return /f.ri/i.test(e.type)&&e.d1<=iso&&e.d2>=iso;})[0];}
