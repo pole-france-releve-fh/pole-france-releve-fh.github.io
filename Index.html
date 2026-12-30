@@ -1260,6 +1260,17 @@ div.cmp:hover{filter:brightness(1.12)}
 }
 /* v113 : sélecteurs (Historique | Réglages, Un par un | Par lot…) tout arrondis, comme les pastilles (choix de Guy) */
 #nct,.seg{border-radius:999px!important}#nct .chip,#nct button,.seg button{border-radius:999px!important}
+/* Dispos v114 */
+.dspn{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.dspn>div{border-radius:12px;padding:10px 12px;display:flex;align-items:center;gap:10px}.dspn b{font-size:24px;line-height:1}.dspn span{font-size:12px;line-height:1.25}
+.dspn .ok{background:#e3f4ea;color:#17663b}.dspn .rec{background:#e5edfb;color:#1d4b9a}.dspn .no{background:#f1f2f5;color:#4f5b6e}
+.dsb{display:inline-block;font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;white-space:nowrap}.dsb.ok{background:#e3f4ea;color:#17663b}.dsb.rec{background:#e5edfb;color:#1d4b9a}.dsb.no{background:#f1f2f5;color:#4f5b6e}
+.dsy{font-weight:700;color:#1d4b9a}
+.dspt{width:100%;border-collapse:collapse;font-size:13px}.dspt th{font-size:12px;color:var(--mut);font-weight:600;padding:6px;border-bottom:1px solid #dfe5ee;white-space:nowrap}.dspt td{padding:7px 6px;border-bottom:1px solid #eef1f6;vertical-align:middle}
+.dspt tr[data-n]{cursor:pointer}.dspt tr[data-n]:hover td{background:#f6f8fc}.dspt tr.sel td{background:#eef3fc}
+.dsnm{min-width:130px}.dsc{text-align:center;white-space:nowrap}.dsc i,.dsleg i{display:inline-block;width:9px;height:18px;border-radius:3px;background:#e6e9ef;margin:0 1px;vertical-align:middle}.dsc i.on,.dsleg i.on{background:#2f9e5b}
+.dsc em,.dsleg em{display:block;font-style:normal;font-size:10px;font-weight:700;color:#b25a00}.dsleg em{display:inline}.dsleg{margin:6px 2px 14px}
+.dsped{margin:14px 0 8px}
+@media(max-width:700px){.dspn b{font-size:20px}.dspn>div{flex-direction:column;align-items:flex-start;gap:2px;padding:8px 10px}.dsnm{min-width:110px}.dspt td,.dspt th{padding:6px 4px}.dspt td:first-child,.dspt th:first-child{position:sticky;left:0;background:#fff;z-index:1}.dspt tr.sel td:first-child{background:#eef3fc}.dspt td:nth-child(3),.dspt th:nth-child(3){display:none}.dsnm{min-width:92px;max-width:110px}.dspt .dsb{font-size:11px;padding:2px 7px;white-space:normal;text-align:center}.dsc i{width:7px;height:16px}.dspt td.dsc,.dspt th.dsc{padding:6px 1px}}
 </style>
 </head>
 <body>
@@ -1561,25 +1572,47 @@ function bindDispoForm(root){
 }
 function lireDispoForm(root){var p=[];for(var i=0;i<6;i++){var x=[];for(var k=0;k<2;k++){var on=root.querySelector('[data-on="'+i+'_'+k+'"]').checked;x.push(on?tfmt(+root.querySelector('[data-a="'+i+'_'+k+'"]').value):'',on?tfmt(+root.querySelector('[data-b="'+i+'_'+k+'"]').value):'');}p.push(x);}return p;}
 var DSP={off:1};
+/* Dispos (v114, demande de Guy) : tableau clair de qui a donné quoi. Ponctuel = saisi pour la semaine affichée (passe avant) ;
+   récurrent = « semaine type » (onglet Dispos, ligne TYPE), utilisée les semaines où rien n'est saisi. */
+function dspPlein(s){return !!(s&&(s.p||[]).some(function(x){return x&&((x[0]&&x[1])||(x[2]&&x[3]));}));}
+function dspEtat(x,t){return x?(dspPlein(x)?'ok':'no'):t&&dspPlein(t)?'rec':'no';}
+function dspBadge(x,t){return x?(dspPlein(x)?'<span class="dsb ok">Ponctuel · cette semaine</span>':'<span class="dsb no">Ponctuel : indisponible</span>'):t?(dspPlein(t)?'<span class="dsb rec">Récurrent</span>':'<span class="dsb no">Récurrent vide</span>'):'<span class="dsb no">Aucune dispo</span>';}
+function dspMaj(v){if(!v)return '';var d=new Date(v);if(isNaN(d))return '';return ('0'+d.getDate()).slice(-2)+'/'+('0'+(d.getMonth()+1)).slice(-2);}
+function dspCases(src,rdv){var p=(src&&src.p)||[];return [0,1,2,3,4,5].map(function(j){var x=p[j]||[],rv=(rdv||[]).filter(function(r){return r.j===j;});
+  return '<td class="dsc">'+[0,1].map(function(k){var a=x[2*k],b=x[2*k+1],on=a&&b;return '<i class="'+(on?'on':'')+'" title="'+JD[j]+' '+(k?'après-midi':'matin')+(on?' : '+esc(a)+' – '+esc(b):' : non')+'"></i>';}).join('')+(rv.length?'<em title="'+esc(rv.map(function(r){return r.de+'-'+r.a+' '+(r.txt||r.t);}).join(', '))+'">RDV</em>':'')+'</td>';}).join('');}
+function dspTableau(r,ps){
+  var f=DSP.f||'tous',G=[['Tireur','Tireurs'],['Coach','Maîtres d\'armes']],tir=ps.filter(function(p){return p.role!=='Coach';});
+  var n={ok:0,rec:0,no:0};tir.forEach(function(p){n[dspEtat(r.sem[p.nom],r.type[p.nom])]++;});
+  var h='<div class="card dspk"><div class="dspn"><div class="ok"><b>'+n.ok+'</b><span>ponctuel<br>pour cette semaine</span></div><div class="rec"><b>'+n.rec+'</b><span>récurrent<br>seulement</span></div><div class="no"><b>'+n.no+'</b><span>aucune<br>dispo donnée</span></div></div>'
+   +'<div class="mut sm" style="margin-top:8px"><b>Ponctuel</b> : créneaux donnés pour la semaine affichée, ils passent avant tout. <b>Récurrent</b> : créneaux habituels, repris chaque semaine où rien n\'est saisi. Touchez un nom pour voir ou corriger ses créneaux.</div>'
+   +'<div class="dspf seg" style="margin-top:10px">'+[['tous','Tous ('+tir.length+')'],['ok','Ponctuel'],['rec','Récurrent'],['no','Aucune']].map(function(b){return '<button data-f="'+b[0]+'" class="'+(f===b[0]?'on':'')+'">'+b[1]+'</button>';}).join('')+'</div></div>';
+  G.forEach(function(g){var L=ps.filter(function(p){return (p.role==='Coach')===(g[0]==='Coach');}).filter(function(p){var e=dspEtat(r.sem[p.nom],r.type[p.nom]);return f==='tous'||e===f;});if(!L.length)return;
+    L.sort(function(a,b){var o={no:0,rec:1,ok:2},ea=dspEtat(r.sem[a.nom],r.type[a.nom]),eb=dspEtat(r.sem[b.nom],r.type[b.nom]);return o[ea]-o[eb]||a.nom.localeCompare(b.nom);});
+    h+='<div class="sec">'+g[1]+'</div><div class="hsc"><table class="dspt"><tr><th style="text-align:left">Nom</th><th style="text-align:left">Cette semaine</th><th style="text-align:left">Récurrent</th>'+JD.map(function(j){return '<th class="dsc">'+j.slice(0,3)+'</th>';}).join('')+'</tr>'
+      +L.map(function(p){var x=r.sem[p.nom],t=r.type[p.nom],src=x||t;return '<tr data-n="'+esc(p.nom)+'" class="'+(p.nom===DSP.nom?'sel':'')+'"><td class="dsnm"><b>'+esc(p.nom)+'</b>'+(x&&x.note?'<div class="mut sm">'+esc(String(x.note).slice(0,60))+'</div>':'')+'</td><td>'+dspBadge(x,t)+(x&&dspMaj(x.maj)?'<div class="mut sm">le '+dspMaj(x.maj)+'</div>':'')+'</td><td>'+(t?(dspPlein(t)?'<span class="dsy">Oui</span>':'<span class="mut">Vide</span>')+(dspMaj(t.maj)?'<div class="mut sm">mis à jour le '+dspMaj(t.maj)+'</div>':''):'<span class="mut">Non</span>')+'</td>'+dspCases(src,x&&x.rdv)+'</tr>';}).join('')+'</table></div>';});
+  h+='<div class="mut sm dsleg"><i class="on"></i> disponible (2 traits par jour : matin, après-midi) · <i></i> pas disponible · <em>RDV</em> rendez-vous déclaré</div>';
+  return h;}
+
 /* Staff : disponibilités de tout le monde (curseurs), qui a rempli, semaine type */
 function vDisposStaff(){
   var lun=lundiIso(DSP.off);
   $('app').innerHTML=loading('Lecture des disponibilités…');
   run('getDisposEquipe',KEY,lun).then(function(r){if(VIEW!=='dispos')return;
     var ps=r.profils;if(!DSP.nom||!ps.some(function(p){return p.nom===DSP.nom;}))DSP.nom=(ps.filter(function(p){return p.moi;})[0]||ps[0]||{}).nom;
-    var tir=ps.filter(function(p){return p.role!=='Coach';}),nb=tir.filter(function(p){return p.rempli;}).length;
-    var h='<div class="row sp wrap" style="margin-bottom:10px"><div class="row"><button class="btn sm" id="dp">←</button><b>Disponibilités · semaine du '+esc(frLun(lun))+'</b><button class="btn sm" id="dn">→</button></div><button class="btn sm pr" id="dlec">← Programmation des leçons</button></div><div class="mut sm" style="margin:-4px 0 8px">'+nb+' / '+tir.length+' tireurs ont saisi cette semaine · ✓ saisi · ◐ semaine type seulement · ○ rien</div>';
-    [['Coach','Maîtres d\'armes'],['Tireur','Tireurs']].forEach(function(g){var l=ps.filter(function(p){return (p.role==='Coach')===(g[0]==='Coach');});if(!l.length)return;
-      h+='<div class="sec">'+g[1]+'</div><div class="chips dch" style="margin-bottom:8px">'+l.map(function(p){return '<button class="chip'+(p.nom===DSP.nom?' on':'')+'" data-n="'+esc(p.nom)+'">'+(p.rempli?'✓ ':p.type?'◐ ':'○ ')+esc(p.nom)+'</button>';}).join('')+'</div>';});
+    var h='<div class="row sp wrap" style="margin-bottom:10px"><div class="row"><button class="btn sm" id="dp" aria-label="Semaine précédente">←</button><b>Semaine du '+esc(frLun(lun))+'</b><button class="btn sm" id="dn" aria-label="Semaine suivante">→</button></div><button class="btn sm pr" id="dlec">← Programmation des leçons</button></div>';
+    h+=dspTableau(r,ps);
     var x=r.sem[DSP.nom],t=r.type[DSP.nom],src=x||t;
-    h+='<div class="card" style="margin:8px 0"><b>'+esc(DSP.nom||'')+'</b> · '+(x?'disponibilités saisies pour cette semaine':t?'pré-rempli avec sa semaine type':'rien de saisi')+'. Jusqu\'à deux plages par jour ; décochez une plage si indisponible.</div><div id="df">'+dispoFormHtml(src?src.p:[],x?x.rdv:[])+'</div>';
-    h+='<span class="lab">Remarque</span><textarea id="dnote" rows="2">'+esc((x&&x.note)||'')+'</textarea><button class="go" id="dsv">Enregistrer pour la semaine du '+esc(frLun(lun))+'</button><button class="btn sm" id="dty" style="margin-top:8px">Enregistrer comme semaine type de '+esc(DSP.nom||'')+'</button><div class="msg" id="dm"></div>';
+    h+='<div class="card dsped" id="dsped"><div class="row sp wrap" style="gap:8px"><b style="font-size:16px">'+esc(DSP.nom||'')+'</b>'+dspBadge(x,t)+'</div>'
+      +'<div class="mut sm" style="margin-top:4px">'+(x?'Les créneaux ci-dessous ont été donnés <b>pour cette semaine seulement</b> ; ils passent avant les dispos récurrentes.':t?'Rien de donné pour cette semaine : on utilise ses <b>dispos récurrentes</b> (les mêmes chaque semaine).':'Aucune dispo, ni pour cette semaine ni récurrente.')+' Jusqu\'à deux plages par jour ; décochez une plage si indisponible.</div></div><div id="df">'+dispoFormHtml(src?src.p:[],x?x.rdv:[])+'</div>';
+    h+='<span class="lab">Remarque</span><textarea id="dnote" rows="2">'+esc((x&&x.note)||'')+'</textarea><button class="go" id="dsv">Enregistrer pour cette semaine seulement (ponctuel)</button><button class="btn sm" id="dty" style="margin-top:8px">Enregistrer comme dispos récurrentes (chaque semaine)</button><div class="msg" id="dm"></div>';
     $('app').innerHTML=h;bindDispoForm($('df'));
     $('dlec').onclick=function(){if(PL.off!==DSP.off){PL.off=DSP.off;PL.data=null;}VIEW='lecons';render();};$('dp').onclick=function(){DSP.off--;vDisposStaff();};$('dn').onclick=function(){DSP.off++;vDisposStaff();};
-    [].forEach.call(document.querySelectorAll('.dch'),function(c){c.onclick=function(e){var b=e.target.closest('[data-n]');if(b){DSP.nom=b.dataset.n;vDisposStaff();}};});
+    [].forEach.call(document.querySelectorAll('.dspt [data-n]'),function(b){b.onclick=function(){DSP.nom=b.dataset.n;DSP.vers=1;vDisposStaff();};});
+    [].forEach.call(document.querySelectorAll('.dspf button'),function(b){b.onclick=function(){DSP.f=b.dataset.f;vDisposStaff();};});
+    if(DSP.vers){DSP.vers=0;var ed=$('dsped');if(ed)ed.scrollIntoView({block:'start'});}
     function sv(type){var m=$('dm');m.className='msg';m.textContent='Enregistrement…';var p=lireDispoForm($('df')),nt=$('dnote').value,rv=lireRdv($('df')),nom=DSP.nom;
       /* semaine type : si cette semaine a déjà ses propres dispos (elles passent avant la semaine type), on les met aussi à jour, sinon la modification ne se verrait pas */
-      (type?run('saveDispos',KEY,nom,'',p,'').then(function(){return x?run('saveDispos',KEY,nom,lun,p,nt,rv):null;}):run('saveDispos',KEY,nom,lun,p,nt,rv)).then(function(){m.className='msg okm';m.textContent='Enregistré'+(type?' comme semaine type'+(x?' et pour la semaine du '+frLun(lun):''):'')+'. La grille des leçons est à jour.';PL.data=null;}).catch(function(e){m.className='msg err';m.textContent=e.message;});}
+      (type?run('saveDispos',KEY,nom,'',p,'').then(function(){return x?run('saveDispos',KEY,nom,lun,p,nt,rv):null;}):run('saveDispos',KEY,nom,lun,p,nt,rv)).then(function(){m.className='msg okm';m.textContent='Enregistré'+(type?' comme dispos récurrentes'+(x?' (et pour la semaine du '+frLun(lun)+')':''):' pour la semaine du '+frLun(lun)+' seulement')+'. La grille des leçons est à jour.';PL.data=null;setTimeout(vDisposStaff,900);}).catch(function(e){m.className='msg err';m.textContent=e.message;});}
     $('dsv').onclick=function(){sv(false);};$('dty').onclick=function(){sv(true);};
   }).catch(function(e){$('app').innerHTML='<div class="card">'+esc(e.message)+'</div>';});
 }
@@ -1589,12 +1622,12 @@ function vDispos(){
   $('app').innerHTML=loading('Lecture de vos disponibilités…');
   run('getMesDispos',KEY,lun).then(function(r){
     var src=r.sem?r.sem:r.type,p=src?src.p:[];
-    var h='<div class="row sp wrap" style="margin-bottom:10px"><div class="row"><button class="btn sm" id="dp">←</button><b>Semaine du '+esc(frLun(lun))+'</b><button class="btn sm" id="dn">→</button></div><span class="mut sm">'+(r.sem?'Disponibilités déjà saisies pour cette semaine':r.type?'Pré-rempli avec votre semaine type':'Rien de saisi pour l\'instant')+'</span></div>';
+    var h='<div class="row sp wrap" style="margin-bottom:10px"><div class="row"><button class="btn sm" id="dp">←</button><b>Semaine du '+esc(frLun(lun))+'</b><button class="btn sm" id="dn">→</button></div><span class="mut sm">'+(r.sem?'Dispos données pour cette semaine (ponctuel)':r.type?'Pré-rempli avec vos dispos récurrentes':'Rien de saisi pour l\'instant')+'</span></div>';
     h+='<div class="card" style="margin-bottom:10px"><b>'+esc(r.nom)+'</b> · indiquez jusqu\'à deux plages par jour où vous êtes disponible pour '+(r.role==='Coach'?'donner des leçons':'une leçon individuelle')+'. Décochez une plage si vous n\'êtes pas disponible. Si vous avez un rendez-vous (kiné, médecin…), ajoutez-le sous le jour concerné : personne ne vous placera de leçon à ce moment-là.</div><div id="df">'+dispoFormHtml(p,r.sem?r.sem.rdv:[])+'</div>';
-    h+='<span class="lab">Remarque (examens, blessure…)</span><textarea id="dnote" rows="2">'+esc((r.sem&&r.sem.note)||'')+'</textarea><button class="go" id="dsv">Enregistrer pour la semaine du '+esc(frLun(lun))+'</button><button class="btn sm" id="dty" style="margin-top:8px">Enregistrer aussi comme ma semaine type</button><div class="msg" id="dm"></div>';
+    h+='<span class="lab">Remarque (examens, blessure…)</span><textarea id="dnote" rows="2">'+esc((r.sem&&r.sem.note)||'')+'</textarea><button class="go" id="dsv">Enregistrer pour la semaine du '+esc(frLun(lun))+' seulement</button><button class="btn sm" id="dty" style="margin-top:8px">Enregistrer aussi comme mes dispos récurrentes (chaque semaine)</button><div class="msg" id="dm"></div>';
     $('app').innerHTML=h;bindDispoForm($('df'));
     $('dp').onclick=function(){DSP.off--;vDispos();};$('dn').onclick=function(){DSP.off++;vDispos();};
-    function sv(type){var m=$('dm');m.className='msg';m.textContent='Enregistrement…';var p=lireDispoForm($('df'));run('saveDispos',KEY,r.nom,lun,p,$('dnote').value,lireRdv($('df'))).then(function(){return type?run('saveDispos',KEY,r.nom,'',p,''):0;}).then(function(){m.className='msg okm';m.textContent='Merci, c\'est enregistré'+(type?' (et gardé comme semaine type)':'')+'.';}).catch(function(e){m.className='msg err';m.textContent=e.message;});}
+    function sv(type){var m=$('dm');m.className='msg';m.textContent='Enregistrement…';var p=lireDispoForm($('df'));run('saveDispos',KEY,r.nom,lun,p,$('dnote').value,lireRdv($('df'))).then(function(){return type?run('saveDispos',KEY,r.nom,'',p,''):0;}).then(function(){m.className='msg okm';m.textContent='Merci, c\'est enregistré'+(type?' (et gardé comme dispos récurrentes)':' pour cette semaine')+'.';}).catch(function(e){m.className='msg err';m.textContent=e.message;});}
     $('dsv').onclick=function(){sv(false);};$('dty').onclick=function(){sv(true);};
   }).catch(function(e){$('app').innerHTML='<div class="card">'+esc(e.message)+'</div>';});
 }
