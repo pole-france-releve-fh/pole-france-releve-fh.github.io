@@ -1328,6 +1328,18 @@ div.cmp:hover{filter:brightness(1.12)}
 .agsw{margin-left:auto}
 @media(max-width:700px){.agch{font-size:12px;padding:6px}.agl{font-size:11.5px;padding:2px 5px 6px}.agsw{margin:6px 0 0}}
 @media print{.agw{display:none}}
+
+/* Couleurs par type de compétition (v124, demande de Guy : plus coloré et lisible) */
+.cbar.b-cmp{background:var(--ec)!important;color:#fff!important}
+.cbar.b-dep,.cbar.b-ret,.cbar.b-tra{background:color-mix(in srgb,var(--ec) 18%,#fff)!important;color:var(--ec)!important}
+.cbar.b-cmp.b-nat{background:color-mix(in srgb,var(--ec) 14%,#fff)!important;color:var(--ec)!important;box-shadow:inset 0 0 0 1.5px var(--ec)}
+.cbar.b-reg,.cbar.b-cmp.b-reg{background:color-mix(in srgb,var(--ec) 12%,#fff)!important;color:#5e4a33!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ec) 55%,#fff);font-weight:600}
+.cyr[style*="--ec"]{background:color-mix(in srgb,var(--ec) 7%,#fff)}
+.cyr.reg{background:color-mix(in srgb,var(--ec) 6%,#fff)}
+.cyr.reg .cyn b{font-weight:500}
+.cyn small .cyt{font-style:normal;font-size:11px;font-weight:700;color:#fff;background:var(--ec);border-radius:8px;padding:1px 7px;flex:none}
+.cyr.reg .cyn small .cyt{background:color-mix(in srgb,var(--ec) 22%,#fff);color:#5e4a33}
+.cyr.past{opacity:.72}
 </style>
 </head>
 <body>
@@ -2200,7 +2212,7 @@ function printAnnuel(ent){
 }
 function cItems(a,b){var L=[];
   CAL.data.ev.forEach(function(e,i){if(!cKeep(e))return;var s0=e.dep&&e.dep<e.d1?e.dep:e.d1,s1=e.ret&&e.ret>e.d2?e.ret:e.d2;if(s1<a||s0>b)return;L.push({s0:s0,s1:s1,nat:cNat(e),col:cCol(e),at:'data-e="'+i+'"',lab:cShort(e),pr:cPrio(e),tt:e.nom+' · '+e.lieu+' · '+e.cat+' · '+e.type,k:function(iso){return iso<e.d1?(iso===e.dep?'dep':'tra'):iso>e.d2?(iso===e.ret?'ret':'tra'):'cmp';}});});
-  (CAL.data.evts||[]).forEach(function(e,i){if(/vacances|f.ri/i.test(e.type)||e.d2<a||e.d1>b)return;L.push({s0:e.d1,s1:e.d2,col:eCol(e),at:'data-v="'+i+'"',lab:'◆ '+e.titre,pr:'',tt:e.type+' · '+e.titre+(e.lieu?' · '+e.lieu:''),k:function(){return 'cmp';}});});
+  (CAL.data.evts||[]).forEach(function(e,i){if(/vacances|f.ri/i.test(e.type)||e.d2<a||e.d1>b)return;L.push({s0:e.d1,s1:e.d2,col:eCol(e),reg:/r.gional/i.test(e.type),at:'data-v="'+i+'"',lab:(/r.gional/i.test(e.type)?'':'◆ ')+e.titre,pr:'',tt:e.type+' · '+e.titre+(e.lieu?' · '+e.lieu:''),k:function(){return 'cmp';}});});
   return L.sort(function(x,y){return x.s0<y.s0?-1:x.s0>y.s0?1:(x.s1>y.s1?-1:1);});}
 function cGrid(y,m,big){
   var f=new Date(y,m,1),s=cLun(f),td=today(),h='';
@@ -2214,7 +2226,7 @@ function cGrid(y,m,big){
     var V=cVac(iso),F=cFer(iso),sl=[];for(var k=0;k<NL;k++)sl[k]='<span class="cbar0"></span>';
     WI.forEach(function(it){if(iso<it.s0||iso>it.s1)return;var kd=it.k(iso),first=iso===it.s0||i%7===0,last=iso===it.s1||i%7===6,txt=kd==='dep'?'D':kd==='ret'?'R':kd==='tra'?'':'';
       if(kd==='cmp'&&(first||it.k(cIso(cAdd(d,-1)))!=='cmp'))txt=(it.pr?'<span class="pl">'+it.pr+'</span>':'')+esc(it.lab);
-      sl[it.ln]='<span class="cbar b-'+kd+(kd==='cmp'&&it.nat?' b-nat':'')+(first?'':' jl')+(last?'':' jr')+'" style="--ec:'+it.col+'" '+it.at+' title="'+esc(({dep:'Départ · ',ret:'Retour · ',tra:'Déplacement · ',cmp:''})[kd]+it.tt)+'">'+txt+'</span>';});
+      sl[it.ln]='<span class="cbar b-'+kd+(kd==='cmp'&&it.nat?' b-nat':'')+(it.reg?' b-reg':'')+(first?'':' jl')+(last?'':' jr')+'" style="--ec:'+it.col+'" '+it.at+' title="'+esc(({dep:'Départ · ',ret:'Retour · ',tra:'Déplacement · ',cmp:''})[kd]+it.tt)+'">'+txt+'</span>';});
     h+='<div class="cd'+(o?' o':'')+(iso===td?' t':'')+(d.getDay()%6===0?' we':'')+(V?' vac':'')+'"><div class="hd"><span class="n" data-d="'+iso+'">'+d.getDate()+'</span>'+(F?'<span class="fer">'+esc(F.titre)+'</span>':'')+(V&&(iso===V.d1||d.getDay()===1)?'<span class="vl" data-v="'+CAL.data.evts.indexOf(V)+'">'+esc(V.titre)+'</span>':'')+'</div>'+sl.join('')+'</div>';}
   return h;
 }
@@ -2235,8 +2247,8 @@ function cPlanListe(){
     h+='<section class="cyl'+(auj.slice(0,7)===p?' now':'')+'"><h2>'+MOIS[m].charAt(0).toUpperCase()+MOIS[m].slice(1)+' '+y+'</h2>'
      +V.map(function(v){return '<div class="cyv">'+esc(v.titre)+' du '+cFr(v.d1)+' au '+cFr(v.d2,true)+'</div>';}).join('');
     if(l.length)h+='<div class="cyli">'+l.map(function(o){var e=o.e||o.v,d=dd(e),past=(e.d2||e.d1)<auj;
-      if(o.v)return '<button class="cyr'+(past?' past':'')+'" data-v="'+o.i+'"><span class="cyd"><b>'+d[0]+'</b><small>'+d[1]+'</small></span><span class="cyn"><b>'+esc(e.titre)+'</b><small><i style="background:#0e8a9a"></i>'+esc(e.type||'Stage')+(e.lieu?' · '+esc(e.lieu):'')+'</small></span></button>';
-      return '<button class="cyr'+(past?' past':'')+'" data-e="'+o.i+'"><span class="cyd"><b>'+d[0]+'</b><small>'+d[1]+'</small></span><span class="cyn"><b>'+esc(e.nom)+'</b><small><i style="background:'+cCol(e)+'"></i>'+esc(e.type)+(e.lieu?' · '+esc(e.lieu):'')+'</small></span><span class="cyc">'+cl(e)+'</span></button>';}).join('')+'</div>';
+      if(o.v)return '<button class="cyr'+(past?' past':'')+(/r.gional/i.test(e.type)?' reg':'')+'" style="--ec:'+eCol(e)+'" data-v="'+o.i+'"><span class="cyd"><b>'+d[0]+'</b><small>'+d[1]+'</small></span><span class="cyn"><b>'+esc(e.titre)+'</b><small><em class="cyt">'+esc(e.type||'Stage')+'</em>'+(e.lieu?esc(e.lieu):'')+'</small></span>'+(e.qui&&/r.gional/i.test(e.type)?'<span class="cyc">'+esc(e.qui)+'</span>':'')+'</button>';
+      return '<button class="cyr'+(past?' past':'')+'" style="--ec:'+cCol(e)+'" data-e="'+o.i+'"><span class="cyd"><b>'+d[0]+'</b><small>'+d[1]+'</small></span><span class="cyn"><b>'+esc(e.nom)+'</b><small><em class="cyt">'+esc(e.type)+'</em>'+(e.lieu?esc(e.lieu):'')+'</small></span><span class="cyc">'+cl(e)+'</span></button>';}).join('')+'</div>';
     h+='</section>';}
   return h||'<div class="card empty">Aucune épreuve pour cette saison.</div>';
 }
