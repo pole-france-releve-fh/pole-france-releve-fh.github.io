@@ -12,7 +12,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="PFR Fleuret">
-<script>window.APP_V='pfr-test-v119';window.PFR_TEST=true;</script>
+<script>window.APP_V='pfr-test-v120';window.PFR_TEST=true;</script>
 
 <base target="_top">
 <meta charset="utf-8">
@@ -1945,7 +1945,9 @@ function plAgPlace(i,c,s){var D=PL.data;if(!PL.sel.length){plPick(i,c,s);return;
   if(!tLibre&&!confirm(PL.sel.join(' et ')+' : pas libre à '+tfmt(s)+' ('+dur+' min) ce jour-là.\n\nDisponibilités du jour : '+PL.sel.map(function(n){var x=plInt(n,i);return n+' '+(x.length?x.map(function(q){return tfmt(q[0])+'–'+tfmt(q[1]);}).join(', '):'aucune');}).join(' · ')+'\n\nPlacer quand même ?'))return;
   if(tLibre&&!libre&&!plIn(plInt(c,i),s,s+dur)&&!confirm(c+' n\'est pas disponible à '+tfmt(s)+'.\n\nPlacer quand même ?'))return;
   var L={date:d,h:tfmt(s),duree:dur,coach:c,tireur:PL.sel[0],vs:PL.mode==='dbl'?PL.sel[1]:'',statut:'validée',note:smrNote(c)||(PL.mode==='ent'?'Entretien':'')};PL.sel=[];plSave([L],[]);}
-function plAgBind(){var D=PL.data,TOUCH=('ontouchstart' in window);
+/* v120 : un glisser ne laisse jamais de fantôme flou (nettoyage à chaque dessin et en fin de glisser) */
+function agNettoie(){[].forEach.call(document.querySelectorAll('.agghost'),function(g){g.remove();});[].forEach.call(document.querySelectorAll('.agdr'),function(g){g.classList.remove('agdr');});}
+function plAgBind(){agNettoie();AG.redraw=0;var D=PL.data,TOUCH=('ontouchstart' in window);
   [].forEach.call(document.querySelectorAll('.agc[data-c]'),function(col){
     col.addEventListener('click',function(e){if(AG.drag||e.target.closest('.agl'))return;plAgPlace(+col.dataset.i,col.dataset.c,plAgMin(col,e.clientY,0,1));});
     col.addEventListener('mousemove',function(e){var q=col.querySelector('.agq');if(AG.drag||e.target.closest('.agl')){if(q)q.hidden=true;return;}var g=AG[+col.dataset.i],m=plAgMin(col,e.clientY,0,1);if(!q){q=document.createElement('div');q.className='agq';col.appendChild(q);}q.hidden=false;q.style.top=Math.round((m-g.A)*g.px)+'px';q.style.height=Math.round(15*g.px)+'px';q.textContent=tfmt(m);});
@@ -1965,14 +1967,14 @@ function plAgBind(){var D=PL.data,TOUCH=('ontouchstart' in window);
         ghost.style.left=(er.left+ev.clientX-x0)+'px';ghost.style.top=(ev.clientY-dy)+'px';ghost.style.visibility='hidden';var t=document.elementFromPoint(ev.clientX,ev.clientY);ghost.style.visibility='';
         var c2=t&&t.closest&&t.closest('.agc[data-c]');[].forEach.call(document.querySelectorAll('.agc.agov'),function(z){if(z!==c2)z.classList.remove('agov');});
         if(c2){c2.classList.add('agov');var m=plAgMin(c2,ev.clientY,dy);st.to={i:+c2.dataset.i,c:c2.dataset.c,m:m};ghost.querySelector('small').textContent=tfmt(m)+'–'+tfmt(m+d0)+' · '+c2.dataset.c.split(' ')[0];}else st.to=null;}
-      function cancel(){el.removeEventListener('pointermove',mv);el.removeEventListener('pointerup',up);el.removeEventListener('pointercancel',up);}
-      function up(){if(lp){clearTimeout(lp);lp=null;}cancel();if(ghost)ghost.remove();[].forEach.call(document.querySelectorAll('.agc.agov'),function(z){z.classList.remove('agov');});el.classList.remove('agdr');
+      function cancel(){window.removeEventListener('pointermove',mv);window.removeEventListener('pointerup',up);window.removeEventListener('pointercancel',up);}
+      function up(){if(lp){clearTimeout(lp);lp=null;}cancel();if(ghost)ghost.remove();agNettoie();[].forEach.call(document.querySelectorAll('.agc.agov'),function(z){z.classList.remove('agov');});el.classList.remove('agdr');
         if(!st.on){plLecon(l);return;}setTimeout(function(){AG.drag=0;},60);
         if(!l.id){alert('Cette leçon est en cours d\'enregistrement : réessayez dans une seconde.');vLecons();return;}
         if(rz){if(st.nd&&st.nd!==d0)plSave([Object.assign({},l,{duree:st.nd})],[]);else vLecons();return;}
         var to=st.to;if(!to||(to.c===l.coach&&plDay(to.i)===l.date&&to.m===a0)){vLecons();return;}
         plSave([Object.assign({},l,{date:plDay(to.i),h:tfmt(to.m),coach:to.c})],[]);}
-      el.addEventListener('pointermove',mv);el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);});
+      window.addEventListener('pointermove',mv,{passive:false});window.addEventListener('pointerup',up);window.addEventListener('pointercancel',up);});
     el.addEventListener('click',function(e){e.stopPropagation();});});
   plAgHl(PL.sel);}
 /* Objectifs par groupe (appliqués à tous d'un coup) et priorité des maîtres d'armes selon le rang de la leçon. */
@@ -2065,7 +2067,7 @@ function plSave(liste,sup){
   (sup||[]).forEach(function(id){D.lecons=D.lecons.filter(function(x){return x.id!==id;});});
   (liste||[]).forEach(function(l){var k=l.id?D.lecons.map(function(x){return x.id;}).indexOf(l.id):-1;if(k>=0)D.lecons[k]=Object.assign({},D.lecons[k],l);else D.lecons.push(Object.assign({},l));});
   PLN++;plToast();if(VIEW==='lecons')vLecons();
-  PLQ=PLQ.then(function(){return run('saveLecons',KEY,lun,liste,sup);}).then(function(l){PLN--;plToast();if(!PLN&&PL.data&&PL.data.lundi===lun){PL.data.lecons=l;if(VIEW==='lecons')vLecons();}})
+  PLQ=PLQ.then(function(){return run('saveLecons',KEY,lun,liste,sup);}).then(function(l){PLN--;plToast();if(!PLN&&PL.data&&PL.data.lundi===lun){PL.data.lecons=l;if(VIEW==='lecons'){if(AG.drag)AG.redraw=1;else vLecons();}}})
     .catch(function(e){PLN--;plToast();alert('Un enregistrement n\'a pas abouti : '+e.message+'\nLe planning est rechargé.');if(PL.data&&PL.data.lundi===lun){PL.data=null;if(VIEW==='lecons')vLecons();}});
   return PLQ;}
 function plLecon(l,init){
