@@ -12,7 +12,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="PFR Fleuret">
-<script>window.APP_V='pfr-v125';</script>
+<script>window.APP_V='pfr-v126';</script>
 
 <base target="_top">
 <meta charset="utf-8">
@@ -1382,6 +1382,24 @@ div.cmp.cc small{color:rgba(255,255,255,.88)!important}
   .cal-m .cbar.b-reg b{text-transform:none;font-weight:600}
 }
 @media (max-width:600px){.cal-m .cbar small{display:none}.cal-m .cbar b{font-weight:600}}
+
+/* Bandeaux continus (v126) */
+@media (min-width:1100px){
+  .days .bseg.bline{display:grid;align-items:stretch;padding:0;margin:0!important;border-radius:14px!important;overflow:hidden;background:color-mix(in srgb,var(--ec) 16%,#fff)!important;color:var(--ec)!important;min-height:58px;white-space:normal;justify-content:stretch}
+  .days .bseg.bline[data-ci]{cursor:pointer}.days .bseg.bline[data-ci]:hover{filter:brightness(1.05)}
+  .bline>div{display:flex;flex-direction:column;justify-content:center;min-width:0}
+  .bline .bl-dep,.bline .bl-ret,.bline .bl-tra{align-items:center;font-size:13px;font-weight:800}
+  .bline .bl-dep small,.bline .bl-ret small{font-size:11px;font-weight:600;opacity:.85}
+  .bline .blc{background:var(--ec);color:#fff;padding:8px 14px;text-align:left}
+  .bline .blc b{font-size:14px;font-weight:700;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .bline .blc small{display:block;font-size:12px;font-weight:500;opacity:.9;line-height:1.3;margin-top:1px}
+  .bline .blc b{white-space:normal!important;line-height:1.2}
+}
+@media (min-width:601px){
+  .cal-m .cbar{border-radius:9px}
+  .cal-m .cbar.jl{border-top-left-radius:0!important;border-bottom-left-radius:0!important}
+  .cal-m .cbar.jr{border-top-right-radius:0!important;border-bottom-right-radius:0!important;margin-right:-5px}
+}
 </style>
 </head>
 <body>
@@ -2253,7 +2271,7 @@ function printAnnuel(ent){
   return h;
 }
 function cItems(a,b){var L=[];
-  CAL.data.ev.forEach(function(e,i){if(!cKeep(e))return;var s0=e.dep&&e.dep<e.d1?e.dep:e.d1,s1=e.ret&&e.ret>e.d2?e.ret:e.d2;if(s1<a||s0>b)return;var cs=cShort(e).split(' · ');L.push({s0:s0,s1:s1,nat:cNat(e),col:cCol(e),at:'data-e="'+i+'"',lab:cShort(e),l1:cs[0],l2:cs.slice(1).join(' · ')+(e.cat?' · '+e.cat:''),pr:cPrio(e),tt:e.nom+' · '+e.lieu+' · '+e.cat+' · '+e.type,k:function(iso){return iso<e.d1?(iso===e.dep?'dep':'tra'):iso>e.d2?(iso===e.ret?'ret':'tra'):'cmp';}});});
+  CAL.data.ev.forEach(function(e,i){if(!cKeep(e))return;var s0=e.dep&&e.dep<e.d1?e.dep:e.d1,s1=e.ret&&e.ret>e.d2?e.ret:e.d2;if(s1<a||s0>b)return;var cs=cShort(e).split(' · ');L.push({s0:s0,s1:s1,nat:cNat(e),col:cCol(e),at:'data-e="'+i+'"',lab:cShort(e),l1:cs[0],l2:[cs.slice(1).join(' · '),e.cat==='S'?'Senior':e.cat,cNbAbc(e)&&!CAL.tir?cNbAbc(e)+' tireur'+(cNbAbc(e)>1?'s':''):''].filter(Boolean).join(' · '),pr:cPrio(e),tt:[e.nom+' · '+e.lieu,[e.cat,e.type,e.cal,e.ie].filter(Boolean).join(' · '),cNbAbc(e)?cNbAbc(e)+' tireur(s) en priorité A, B ou C':'',e.dep&&e.dep!==e.d1?'Départ '+cFr(e.dep):'',e.ret&&e.ret!==e.d2?'Retour '+cFr(e.ret):'',e.chd?'Chef de délégation : '+e.chd:'',e.ent?'Entraîneur : '+e.ent:''].filter(Boolean).join('\n'),k:function(iso){return iso<e.d1?(iso===e.dep?'dep':'tra'):iso>e.d2?(iso===e.ret?'ret':'tra'):'cmp';}});});
   (CAL.data.evts||[]).forEach(function(e,i){if(/vacances|f.ri/i.test(e.type)||e.d2<a||e.d1>b)return;L.push({s0:e.d1,s1:e.d2,col:eCol(e),reg:/r.gional/i.test(e.type),at:'data-v="'+i+'"',lab:(/r.gional/i.test(e.type)?'':'◆ ')+e.titre,l1:(/r.gional/i.test(e.type)?'':'◆ ')+e.titre,l2:e.lieu||e.type,pr:'',tt:e.type+' · '+e.titre+(e.lieu?' · '+e.lieu:''),k:function(){return 'cmp';}});});
   return L.sort(function(x,y){return x.s0<y.s0?-1:x.s0>y.s0?1:(x.s1>y.s1?-1:1);});}
 function cGrid(y,m,big){
@@ -2433,7 +2451,8 @@ function vSemaine(){
   if(pp.length){var gb={};pp.forEach(function(x){(gb[x.bloc]=gb[x.bloc]||[]).push(x);});h+='<details class="ppd"><summary><div class="sec">Prépa physique de la semaine (programme de Mathieu) · cliquer pour afficher</div></summary><div class="grid g4">'+Object.keys(gb).map(function(k){return '<div class="ppb"><b>'+esc(k)+'</b>'+(PPJ[k.replace(/\s*\(.*$/,'')]?' <span class="mut sm">· '+PPJ[k.replace(/\s*\(.*$/,'')]+'</span>':'')+gb[k].map(function(x){return '<pre>'+esc(x.txt)+'</pre>';}).join('')+'</div>';}).join('')+'</div></details>';}
   if(SEM.off===0&&isStaff())h+='<div class="sec">À surveiller</div><div class="card">'+alertes()+'</div>';
   $('app').innerHTML=h;bindWeekNav();
-  if(isStaff())[].forEach.call(document.querySelectorAll('#bn [data-ci],.days .bcard[data-ci]'),function(el){if(Number(el.dataset.ci)>=0)el.onclick=function(){showParticipants(s.compets[Number(el.dataset.ci)]);};});
+  if(!CAL.data&&s.compets.length&&!SEM.calW){SEM.calW=1;iCal().then(function(){if(VIEW==='semaine')vSemaine();}).catch(function(){});}
+  if(isStaff())[].forEach.call(document.querySelectorAll('#bn [data-ci],.days .bline[data-ci]'),function(el){if(Number(el.dataset.ci)>=0)el.onclick=function(){showParticipants(s.compets[Number(el.dataset.ci)]);};});
   $('prS').onclick=function(){doPrint(printSemaine(s));};
   $('prL').onclick=function(){doPrint(printLecons(s));};
   if(isStaff())semBarreBind(s);
@@ -2538,8 +2557,9 @@ function bindWeekNav(){$('pw').onclick=function(){SEM.off--;SEM.data=null;vSemai
 /* Bandeau des déplacements : une barre par compétition sur les jours concernés (départ D et retour R en teinte claire). */
 function evParse(l){l=String(l).replace(/^[^A-Za-zÀ-ÿ0-9]+/,'').trim();var m=l.match(/^(DÉPART|DEPART|COMPET|RETOUR)\s*•\s*(.*)$/i);if(!m)return {k:'oth',lab:l,key:'o|'+l};var k=/^D/i.test(m[1])?'dep':/^R/i.test(m[1])?'ret':'cmp';return {k:k,lab:m[2],key:norm(m[2])};}
 function semKey(t){return String(t||'').toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Z0-9]+/g,' ').trim();}
-function semCompCol(c,iso){var ev=(CAL.data&&CAL.data.ev)||[],L=semKey(c&&c.lieu);
-  var e=iso&&L?ev.filter(function(x){return x.d1<=iso&&(x.d2||x.d1)>=iso&&semKey(x.lieu)===L;})[0]:null;if(e)return cCol(e);
+function semCompEv(c,iso){var ev=(CAL.data&&CAL.data.ev)||[],L=semKey(c&&c.lieu);return iso&&L?ev.filter(function(x){return x.d1<=iso&&(x.d2||x.d1)>=iso&&semKey(x.lieu)===L;})[0]||null:null;}
+function cNbAbc(e){return (e&&e.p||[]).filter(function(v){return /^[ABC]$/i.test(String(v).trim());}).length;}
+function semCompCol(c,iso){var e=semCompEv(c,iso);if(e)return cCol(e);
   var t=compType(c&&c.nom);return t==='int'?CTYPE['Sélective']:t==='nat'?CTYPE['Open']:'#5c6474';}
 function semCompIso(s,c){var j=(s.jours||[]).filter(function(j){return j.date&&j.date.slice(8,10)+'/'+j.date.slice(5,7)===String(c.date||'').slice(-5);})[0];return j?j.date:'';}
 function bandHtml(s){
@@ -2551,10 +2571,13 @@ function bandHtml(s){
     var ci=-1;(s.compets||[]).forEach(function(c,n){if(ci<0&&(semKey(c.nom+' '+c.lieu)===k||semKey(c.nom)===k))ci=n;});var c=ci>=0?s.compets[ci]:null;if(c)vus[ci]=1;
     var ic=idx.filter(function(i){return e.d[i]==='cmp';})[0],col=semCompCol(c||{nom:e.lab},J[ic!=null?ic:a].date);
     var segs=[],i0=a;for(var i=a;i<=b+1;i++){if(i>b||e.d[i]!==e.d[i0]){segs.push([i0,i-1,e.d[i0]]);i0=i;}}
-    segs.forEach(function(g){var t=g[2],pos='grid-column:'+(g[0]+1)+'/'+(g[1]+2)+';grid-row:'+lane+';--ec:'+col;
-      if(t==='cmp'){h+='<div class="bseg bcard"'+(c&&st?' data-ci="'+ci+'"':'')+' style="'+pos+'" title="'+esc(e.lab)+'"><b>'+esc(c?c.nom+' · '+c.lieu:e.lab)+'</b><small>'+esc(c?c.date:'')+(c&&st?(c.date?' · ':'')+'voir qui y va ›':'')+'</small></div>';return;}
-      var txt=t==='dep'?'D':t==='ret'?'R':t==='tra'?'':esc(e.lab);
-      h+='<div class="bseg bt b-'+t+'" style="'+pos+'" title="'+esc(({dep:'Départ',ret:'Retour',tra:'Déplacement',oth:''})[t]+' · '+e.lab)+'">'+txt+'</div>';});
+    var EV=c?semCompEv(c,J[ic!=null?ic:a].date):null,nb=cNbAbc(EV),vol=EV&&EV.tr&&EV.tr[0]&&EV.tr[0].v?String(EV.tr[0].v).replace(/\s+/g,' '):'';
+    var inner=segs.map(function(g){var t=g[2],gc='grid-column:'+(g[0]-a+1)+'/'+(g[1]-a+2);
+      if(t==='cmp')return '<div class="blc" style="'+gc+'"><b>'+esc(c?c.nom+' · '+c.lieu:e.lab)+'</b>'
+        +(EV?'<small>'+esc([EV.type,EV.cat==='S'?'Senior':EV.cat,EV.ie].filter(Boolean).join(' · '))+'</small>':'')
+        +'<small>'+[nb?nb+' tireur'+(nb>1?'s':'')+' en A-B-C':'',vol?'aller '+esc(vol):'',c&&st?'voir qui y va ›':''].filter(Boolean).join(' · ')+'</small></div>';
+      return '<div class="bl-'+t+'" style="'+gc+'">'+(t==='dep'?'D':t==='ret'?'R':t==='tra'?'':esc(e.lab))+(t==='dep'&&c&&c.depart?'<small>'+esc(c.depart)+'</small>':t==='ret'&&c&&c.retour?'<small>'+esc(c.retour)+'</small>':'')+'</div>';}).join('');
+    h+='<div class="bseg bline"'+(c&&st?' data-ci="'+ci+'"':'')+' style="grid-column:'+(a+1)+'/'+(b+2)+';grid-row:'+lane+';--ec:'+col+';grid-template-columns:repeat('+(b-a+1)+',minmax(0,1fr))" title="'+esc(e.lab)+'">'+inner+'</div>';
   });
   return {h:h,n:lane,tous:(s.compets||[]).every(function(c,n){return vus[n];})};
 }
