@@ -5111,8 +5111,8 @@ function vacCalc(d){
   P.cadres.forEach(function(c){solde[c.nom]=0;});
   mois.forEach(function(m){M[m]={};P.cadres.forEach(function(c){
     var reel=0,av=0,nb=0,prim=0;W.forEach(function(w){var x=w.c[c.nom];if(x.mois!==m)return;nb++;var t=x.lec+x.col;if(x.valide)reel+=t;else av+=t;reel+=x.prime;prim+=x.prime;});
-    var heq=reel*c.coef,du=heq*P.tarif,ffe=c.ffe*(P.semFfe[m]||0)*P.tarif,f=d.fac[m+'|'+c.nom]||{},passe=m<=cur;
-    var rep=solde[c.nom],prop=Math.max(0,du-ffe+rep),est=Math.max(0,(reel+av)*c.coef*P.tarif-ffe+rep),ret=f.life!=null?f.life:(passe?prop:0);
+    var heq=(reel-prim)*c.coef+prim,du=heq*P.tarif,ffe=c.ffe*(P.semFfe[m]||0)*P.tarif,f=d.fac[m+'|'+c.nom]||{},passe=m<=cur;
+    var rep=solde[c.nom],prop=Math.max(0,du-ffe+rep),est=Math.max(0,((reel-prim+av)*c.coef+prim)*P.tarif-ffe+rep),ret=f.life!=null?f.life:(passe?prop:0);
     /* le report ne compte que les mois entièrement validés (ou déjà facturés) : sinon un mois en attente ferait croire à un trop-facturé */
     if(passe&&(!av||f.life!=null))solde[c.nom]+=du-ffe-ret;
     M[m][c.nom]={reel:reel,av:av,prime:prim,heq:heq,du:du,ffe:ffe,prop:prop,est:est,rep:rep,ret:ret,life:f.life,solde:passe?solde[c.nom]:null,sFfe:f.statutFfe||(passe?(ffe?'À préparer':'—'):'À venir'),sLife:f.statutLife||(passe?(ret?'À préparer':'—'):'À venir'),note:f.note||'',passe:passe};});});
@@ -5121,7 +5121,7 @@ function vacCalc(d){
 /* Vue comptable de la saison (v107) : coût du travail mois par mois, part FFE (forfait), part LIFE, cumul et reste des enveloppes */
 function vacCompta(d,C){
   var MOBc=window.matchMedia&&matchMedia('(max-width:700px)').matches,P=d.params,T=P.tarif,cur=today().slice(0,7),cum=0,tH=0,tC=0,tF=0,tAv=0,ffeTot=0,r='';
-  C.mois.forEach(function(m){var hh=0,av=0,heq=0,ff=0;P.cadres.forEach(function(c){var y=C.M[m][c.nom];hh+=y.reel+y.av;av+=y.av;heq+=(y.reel+y.av)*c.coef;ff+=y.ffe;});ffeTot+=ff;
+  C.mois.forEach(function(m){var hh=0,av=0,heq=0,ff=0;P.cadres.forEach(function(c){var y=C.M[m][c.nom];hh+=y.reel+y.av;av+=y.av;heq+=(y.reel-y.prime+y.av)*c.coef+y.prime;ff+=y.ffe;});ffeTot+=ff;
     var passe=m<=cur;if(!passe&&!hh){r+='<tr class="vcf"><td>'+vacMoisL(m)+'</td><td>—</td><td>—</td><td>'+eur2(ff)+'</td><td>—</td><td>—</td><td>—</td></tr>';return;}
     var cout=heq*T,L=cout-ff;cum+=L;tH+=hh;tC+=cout;tF+=ff;tAv+=av;
     r+='<tr><td><b>'+vacMoisL(m)+'</b></td><td>'+vacH(hh)+' h'+(av?'<div class="mut">dont '+vacH(av)+' h à valider</div>':'')+'</td><td>'+eur2(cout)+'</td><td>'+eur2(ff)+'</td><td'+(L<0?' class="vcn"':'')+'>'+eur2(L)+'</td><td>'+eur2(cum)+'</td><td><b>'+eur2(P.enveloppes.LIFE*T-cum)+'</b></td></tr>';});
@@ -5157,7 +5157,7 @@ function vacStep(t){return '<span class="vstp" title="'+esc(VAC_ETAPES[t.e])+'">
 function vacPrimesL(C,P){var L=[];C.W.forEach(function(w){P.cadres.forEach(function(c){var x=w.c[c.nom];if(x.prime)L.push({lundi:w.lundi,cadre:c.nom,coef:c.coef,mois:x.mois,h:x.prime});});});return L.sort(function(a,b){return a.lundi<b.lundi?1:-1;});}
 function vacPrimesHtml(C,P){
   var L=vacPrimesL(C,P),cur=today().slice(0,7),ms=C.mois.filter(function(m){return m<=cur;}).reverse(),tot=0;
-  var r=L.map(function(p,i){var e=p.h*p.coef*P.tarif;tot+=e;return '<tr data-pi="'+i+'"><td><b>'+esc(p.cadre.split(' ')[0])+'</b></td><td>'+vacMoisL(p.mois)+'</td><td style="white-space:nowrap"><input class="vpi" inputmode="decimal" value="'+vacH(p.h)+'" style="width:56px;text-align:center;margin:0"> h</td><td class="num">'+eur2(e)+'</td><td><button class="btn sm vpx" title="Supprimer cette prime" aria-label="Supprimer cette prime">×</button></td></tr>';}).join('');
+  var r=L.map(function(p,i){var e=p.h*P.tarif;tot+=e;return '<tr data-pi="'+i+'"><td><b>'+esc(p.cadre.split(' ')[0])+'</b></td><td>'+vacMoisL(p.mois)+'</td><td style="white-space:nowrap"><input class="vpi" inputmode="decimal" value="'+vacH(p.h)+'" style="width:56px;text-align:center;margin:0"> h</td><td class="num">'+eur2(e)+'</td><td><button class="btn sm vpx" title="Supprimer cette prime" aria-label="Supprimer cette prime">×</button></td></tr>';}).join('');
   return '<details class="card vmc vprim" data-m="primes"'+(VACS.open.primes?' open':'')+'><summary><div class="vmh"><b>Primes</b><span class="mut sm">visible par vous seul · '+(L.length?L.length+' prime'+(L.length>1?'s':'')+' · '+eur2(tot):'aucune')+'</span></div></summary><div class="vmb">'
    +'<div class="mut sm" style="margin-bottom:8px">Les primes s\'ajoutent aux heures du mois choisi et à la facture LIFE du cadre (× 1,2 pour Tom). Elles n\'apparaissent nulle part ailleurs.</div>'
    +(L.length?'<div class="hsc"><table class="sm vact"><tr><th style="text-align:left">Cadre</th><th style="text-align:left">Mois</th><th style="text-align:left">Heures</th><th class="num">Montant</th><th></th></tr>'+r+'</table></div>':'')
@@ -5246,7 +5246,7 @@ function vMesVac(){
    +'<div class="card vbo vffe"><div class="vbt">À facturer à la FFE <span>fixe</span></div><div class="vbm">'+eur2(x.ffe)+'</div><span class="pill '+stF[1]+'">'+stF[0]+'</span>'
    +'<div class="mut sm">Forfait : '+vacH(c.ffe)+' h par semaine × '+semF+' semaines × '+P.tarif+' €</div></div>'
    +'<div class="card vbo vlife"><div class="vbt">À facturer à la LIFE <span>variable</span></div><div class="vbm">'+(lifeEst?'≈ ':'')+eur2(lifeEst?x.est:x.ret)+'</div><span class="pill '+stL[1]+'">'+stL[0]+'</span>'
-   +'<div class="mut sm">'+vacH(lifeEst?x.reel+x.av:x.reel)+' h'+(c.coef!==1?' × '+String(c.coef).replace('.',',')+' (majoration '+Math.round((c.coef-1)*100)+' %)':'')+' × '+P.tarif+' € = '+eur2((lifeEst?x.reel+x.av:x.reel)*c.coef*P.tarif)+', moins la FFE ('+eur2(x.ffe)+')'
+   +'<div class="mut sm">'+vacH((lifeEst?x.reel+x.av:x.reel)-x.prime)+' h'+(c.coef!==1?' × '+String(c.coef).replace('.',',')+' (majoration '+Math.round((c.coef-1)*100)+' %)':'')+' × '+P.tarif+' €'+(x.prime?' + '+vacH(x.prime)+' h de prime × '+P.tarif+' €':'')+' = '+eur2((((lifeEst?x.reel+x.av:x.reel)-x.prime)*c.coef+x.prime)*P.tarif)+', moins la FFE ('+eur2(x.ffe)+')'
    +(x.rep<-0.5?', moins le trop-facturé des mois précédents ('+eur2(-x.rep)+')':x.rep>0.5?', plus le reste dû des mois précédents ('+eur2(x.rep)+')':'')+'.'
    +(lifeEst?'<br><b>'+vacH(x.av)+' h en attente de validation par le PFR</b> : montant estimé, définitif après validation.':'')+(x.life!=null&&Math.abs(x.life-x.prop)>0.5?'<br>Montant facturé retenu : '+eur2(x.life)+'.':'')+'</div></div>'
    +'</div>';
