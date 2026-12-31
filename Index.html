@@ -1536,7 +1536,7 @@ function load(){
   if(!VC&&c&&c.k===KEY&&c.d&&c.d.user){boot(c.d);if(c.d.user.role==='Staff')$('maj').textContent='Données du '+c.d.maj+' · mise à jour…';}
   var v0=VIEW;
   run('getData',KEY).then(function(d){
-    if(BOOT&&!d.erreur){D=d;cacheD(d);if(d.user.admin&&!document.querySelector('#nav [data-v=gadm]'))navConstruire(tabsDe(d.user));SEM.data=null;$('maj').textContent=d.user.role==='Staff'?'Données du '+d.maj:'';
+    if(BOOT&&!d.erreur){var tav=D&&D.user?JSON.stringify(tabsDe(D.user)):'';D=d;cacheD(d);if(JSON.stringify(tabsDe(d.user))!==tav||d.user.admin&&!document.querySelector('#nav [data-v=gadm]'))navConstruire(tabsDe(d.user));SEM.data=null;$('maj').textContent=d.user.role==='Staff'?'Données du '+d.maj:'';
       var busy=$('modal')&&$('modal').innerHTML||(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName));
       if(VIEW===v0&&!busy)render();setTimeout(rcPrechauffe,2500);return;}
     cacheD(d);boot(d);setTimeout(rcPrechauffe,2500);
