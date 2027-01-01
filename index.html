@@ -12,7 +12,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="PFR Fleuret">
-<script>window.APP_V='pfr-v128';</script>
+<script>window.APP_V='pfr-v130';</script>
 
 <base target="_top">
 <meta charset="utf-8">
@@ -1878,7 +1878,7 @@ function vLecons(){
   var MOB=window.matchMedia&&matchMedia('(max-width:700px)').matches,coSem=[];
   if(MOB){for(var ii=0;ii<6;ii++)plCoachesDay(ii).forEach(function(c){if(coSem.indexOf(c.nom)<0)coSem.push(c.nom);});PL.mc='*';
     if(false)h+='<div class="utabs lco" id="lco">'+coSem.map(function(n){return '<button data-mc="'+esc(n)+'" class="'+(PL.mc===n?'on':'')+'" style="--lc:'+coachCol(n)+'">'+esc(n)+'</button>';}).join('')+'<button data-mc="*" class="'+(PL.mc==='*'?'on':'')+'" style="--lc:var(--ink)">Tous</button></div>';}
-  if(nP)h+='<div class="propbar"><div><i class="ic ic-auto"></i><b>'+nP+' leçon'+(nP>1?'s':'')+' proposée'+(nP>1?'s':'')+'</b> (cadres en pointillés). Elles restent invisibles pour les tireurs tant qu\'elles ne sont pas validées. Touchez une leçon pour la valider seule, la modifier ou la supprimer.</div><div class="row"><button class="btn pr" id="lval">✓ Tout valider</button><button class="btn sm" id="ldel">Tout effacer</button></div></div>';
+  if(nP)h+='<div class="propbar"><div><i class="ic ic-auto"></i><b>'+nP+' leçon'+(nP>1?'s':'')+' non validée'+(nP>1?'s':'')+'</b> (cadres en pointillés). Elles restent invisibles pour les tireurs tant que vous ne les avez pas validées. Touchez une leçon pour la valider seule, la modifier ou la supprimer.</div><div class="row"><button class="btn pr" id="lval">✓ Tout valider</button><button class="btn sm" id="ldel">Tout effacer</button></div></div>';
   if(D.maitre&&!D.lecons.length&&D.maitre.some(function(n){return n;}))h+='<div class="mut sm" style="margin-bottom:8px">Cette semaine a déjà '+D.maitre.reduce(function(a,b){return a+b;},0)+' leçons dans l\'onglet semaine du fichier maître. Dès que vous placez des leçons ici, ce sont elles qui s\'affichent dans l\'onglet Semaine.</div>';
   h+='<div class="pg'+(MOB?' lmob':'')+'"><div class="pg-l"><div class="sec" style="margin-top:0">Tireurs · objectifs</div><div class="mut sm" style="margin-bottom:6px">Survolez un tireur pour voir ses créneaux possibles · cliquez-le (ou glissez-le) puis cliquez une case verte.</div>'+ti.map(function(p){var c=plCount(p.nom),on=PL.sel.indexOf(p.nom)>=0,src=(D.dispo[p.nom]||{}).src;
     var kc=tCat(p.nom);return '<div class="pt'+(on?' on':'')+(kc?' tc-'+kc:'')+'" draggable="true" data-t="'+esc(p.nom)+'"><span class="pn" title="'+esc(p.nom)+'">'+esc(p.nom)+(src==='semaine'?'<i class="pdot" title="Dispos de la semaine saisies"></i>':'')+(kc?' <span class="tcat">'+kc+'</span>':'')+'</span><span class="po pdl '+(p.cible&&c.l>=p.cible?'ok':'')+'" title="Leçons placées : '+c.l+' sur '+(p.cible||0)+'"><b>L</b>'+ptDots(c.l,p.cible||0)+'</span><span class="po pdl '+(p.dbl&&c.d>=p.dbl?'ok':'')+'" title="Doublettes : '+c.d+' sur '+(p.dbl||0)+'"><b>D</b>'+ptDots(c.d,p.dbl||0)+'</span>'+(SMRW&&p.groupe==='POLISTE'?(function(){var o=smrObj(p.nom),k=smrCount(p.nom);return Object.keys(o).map(function(t){return '<span class="po smrb '+(k[t]>=o[t]?'ok':'')+'" style="--sc:'+coachCol('SMR '+(t==='psy'?'PSY':t==='diet'?'DIET':'MED'))+'" title="SMR '+t+' : placé / objectif (sur les semaines SMR)">'+SMR_ICO[t]+' '+k[t]+'/'+o[t]+'</span>';}).join('');})():'')+'<span class="pe2" data-obj="'+esc(p.nom)+'" title="Objectifs et disponibilités">✎</span></div>';}).join('')+'</div><div class="pg-r">';
@@ -1922,7 +1922,7 @@ function vLecons(){
       if(!tLibre&&!confirm(PL.sel.join(' et ')+' : pas libre à '+tfmt(s)+' ce jour-là.\n\nDisponibilités du jour : '+PL.sel.map(function(n){var x=plInt(n,i);return n+' '+(x.length?x.map(function(q){return tfmt(q[0])+'–'+tfmt(q[1]);}).join(', '):'aucune');}).join(' · ')+(PL.sel.some(function(n){return PL.data.lecons.some(function(l){return l.date===plDay(i)&&(l.tireur===n||l.vs===n);});})?'\n(déjà une leçon ce jour-là)':'')+'\n\nPlacer quand même ?'))return;
       if(tLibre&&!libre&&!confirm(c+' n\'est pas disponible à '+tfmt(s)+' (ou a déjà une leçon).\n\nPlacer quand même ?'))return;}
     if(PL.mode==='dbl'&&PL.sel.length<2){alert('Choisissez deux tireurs pour une doublette');return;}
-    var L={date:plDay(i),h:tfmt(s),duree:plNeed(i,s),coach:td.dataset.c,tireur:PL.sel[0],vs:PL.mode==='dbl'?PL.sel[1]:'',statut:'validée',note:smrNote(td.dataset.c)||(PL.mode==='ent'?'Entretien':'')};if(plConflit(L))return;PL.sel=[];plSave([L],[]);}
+    var L={date:plDay(i),h:tfmt(s),duree:plNeed(i,s),coach:td.dataset.c,tireur:PL.sel[0],vs:PL.mode==='dbl'?PL.sel[1]:'',statut:PL.mode==='ent'?'validée':'proposée',note:smrNote(td.dataset.c)||(PL.mode==='ent'?'Entretien':'')};if(plConflit(L))return;PL.sel=[];plSave([L],[]);}
   PL.hlf=hl;if(PL.agenda)plAgBind();
   if($('lagv'))$('lagv').onclick=function(e){var b=e.target.closest('[data-ag]');if(!b)return;PL.agenda=b.dataset.ag==='1';try{localStorage.setItem('pfr_agenda',PL.agenda?'1':'0');}catch(x){}vLecons();};
   hl(PL.sel);
@@ -1951,8 +1951,8 @@ function vLecons(){
     if(!confirm('Effacer les '+D.lecons.length+' leçons de la semaine du '+frLun(lun)+' ('+nv+' validée'+(nv>1?'s':'')+', '+np+' proposée'+(np>1?'s':'')+') ?\n\nLes leçons validées disparaîtront aussi du planning des tireurs et du fichier maître.'))return;
     plSave([],D.lecons.map(function(x){return x.id;}));};
   if($('lenv'))$('lenv').onclick=function(){if(!confirm('Envoyer à chaque tireur et à chaque maître d\'armes ses leçons validées de la semaine ?'))return;var b=$('lenv');b.disabled=true;b.textContent='Envoi…';run('envoyerPlanningLecons',KEY,PL.data.lundi).then(function(m){alert(m);b.disabled=false;b.textContent='📣 Envoyer le planning';}).catch(function(e){alert(e.message);b.disabled=false;b.textContent='📣 Envoyer le planning';});};
-  if($('lval'))$('lval').onclick=function(){var l=D.lecons.filter(function(x){return /propos/i.test(x.statut);});l.forEach(function(x){x.statut='validée';});plSave(l,[]);};
-  if($('ldel'))$('ldel').onclick=function(){if(!confirm('Effacer les '+nP+' leçons proposées (les validées restent) ?'))return;plSave([],D.lecons.filter(function(x){return /propos/i.test(x.statut);}).map(function(x){return x.id;}));};
+  if($('lval'))$('lval').onclick=function(){if(!confirm('Valider '+(nP>1?'les '+nP+' leçons':'la leçon')+' de la semaine du '+frLun(lun)+' ?\n\nLes tireurs les verront dans leur planning.'))return;var l=D.lecons.filter(function(x){return /propos/i.test(x.statut);});l.forEach(function(x){x.statut='validée';});plSave(l,[]);};
+  if($('ldel'))$('ldel').onclick=function(){if(!confirm('Effacer les '+nP+' leçons non validées, y compris celles placées à la main (les validées restent) ?'))return;plSave([],D.lecons.filter(function(x){return /propos/i.test(x.statut);}).map(function(x){return x.id;}));};
   $('lpr').onclick=function(){var s={titre:'Semaine du '+frLun(lun),jours:JD.map(function(j,i){var d=plDay(i);return {jour:j.toUpperCase()+' '+cDate(d).getDate()+' '+cDate(d).toLocaleDateString('fr-FR',{month:'long'}).toUpperCase(),date:d,lecons:D.lecons.filter(function(l){return l.date===d;}).map(function(l){return {moment:tmin(l.h)<13*60?'matin':'après-midi',coach:l.coach,h:l.h,tireur:l.tireur,vs:l.vs,doublette:!!l.vs};})};})};doPrint(printLecons(s));};
 }
 
@@ -2004,7 +2004,7 @@ function plAgPlace(i,c,s){var D=PL.data;if(!PL.sel.length){plPick(i,c,s);return;
   var dur=plNeed(i,s),d=plDay(i),cp=plCoachP(c);var sv=cp.autorises;cp.autorises='';var libre=plCellOk(i,c,s,PL.sel),tLibre=plTLibre(i,s,PL.sel);cp.autorises=sv;
   if(!tLibre&&!confirm(PL.sel.join(' et ')+' : pas libre à '+tfmt(s)+' ('+dur+' min) ce jour-là.\n\nDisponibilités du jour : '+PL.sel.map(function(n){var x=plInt(n,i);return n+' '+(x.length?x.map(function(q){return tfmt(q[0])+'–'+tfmt(q[1]);}).join(', '):'aucune');}).join(' · ')+'\n\nPlacer quand même ?'))return;
   if(tLibre&&!libre&&!plIn(plInt(c,i),s,s+dur)&&!confirm(c+' n\'est pas disponible à '+tfmt(s)+'.\n\nPlacer quand même ?'))return;
-  var L={date:d,h:tfmt(s),duree:dur,coach:c,tireur:PL.sel[0],vs:PL.mode==='dbl'?PL.sel[1]:'',statut:'validée',note:smrNote(c)||(PL.mode==='ent'?'Entretien':'')};PL.sel=[];plSave([L],[]);}
+  var L={date:d,h:tfmt(s),duree:dur,coach:c,tireur:PL.sel[0],vs:PL.mode==='dbl'?PL.sel[1]:'',statut:PL.mode==='ent'?'validée':'proposée',note:smrNote(c)||(PL.mode==='ent'?'Entretien':'')};PL.sel=[];plSave([L],[]);}
 /* v120 : un glisser ne laisse jamais de fantôme flou (nettoyage à chaque dessin et en fin de glisser) */
 function agNettoie(){[].forEach.call(document.querySelectorAll('.agghost'),function(g){g.remove();});[].forEach.call(document.querySelectorAll('.agdr'),function(g){g.classList.remove('agdr');});}
 function plAgBind(){agNettoie();AG.redraw=0;var D=PL.data,TOUCH=('ontouchstart' in window);
@@ -2081,7 +2081,7 @@ function plPick(i,c,s,type,dur0){
   $('xP').onclick=function(){$('modal').innerHTML='';};
   $('pkty').onclick=function(e){var b=e.target.closest('[data-ty]');if(b)plPick(i,c,s,b.dataset.ty,PL.agenda?dur:0);};
   if($('pkdu'))$('pkdu').onclick=function(e){var b=e.target.closest('[data-du]');if(b)plPick(i,c,s,ty,+b.dataset.du);};
-  function go(names){var L={date:d,h:tfmt(s),duree:dur,coach:c,tireur:names[0],vs:names[1]||'',statut:'validée',note:smrNote(c)||(ty==='ent'?'Entretien':'')};if(plConflit(L))return;$('modal').innerHTML='';plSave([L],[]);}
+  function go(names){var L={date:d,h:tfmt(s),duree:dur,coach:c,tireur:names[0],vs:names[1]||'',statut:ty==='ent'?'validée':'proposée',note:smrNote(c)||(ty==='ent'?'Entretien':'')};if(plConflit(L))return;$('modal').innerHTML='';plSave([L],[]);}
   [].forEach.call(document.querySelectorAll('[data-pk]'),function(b){b.onclick=function(){var n=b.dataset.pk,x=L.filter(function(y){return y.t.nom===n;})[0];
     if(!x.ok&&!confirm(n+(x.aut?' n\'est pas disponible à cette heure':' ne fait pas partie des tireurs attribués à '+c)+'. Placer quand même ?'))return;
     if(ty!=='dbl'){go([n]);return;}
@@ -2132,7 +2132,7 @@ function plSave(liste,sup){
   return PLQ;}
 function plLecon(l,init){
   if(l&&!l.id){alert('Cette leçon est en cours d\'enregistrement : réessayez dans une seconde.');return;}
-  var D=PL.data,f=l||{date:init.date,h:init.h,duree:30,coach:init.coach,tireur:init.tireur,vs:'',statut:'validée'},a=tmin(f.h),b=a+(+f.duree||30),i=JD.findIndex(function(x,k){return plDay(k)===f.date;});
+  var D=PL.data,f=l||{date:init.date,h:init.h,duree:30,coach:init.coach,tireur:init.tireur,vs:'',statut:'proposée'},a=tmin(f.h),b=a+(+f.duree||30),i=JD.findIndex(function(x,k){return plDay(k)===f.date;});
   var cs=plProf('Coach').map(function(c){var ok=plIn(plInt(c.nom,i),a,b)&&!plBusy(c.nom,f.date,a,b,l);return {n:c.nom,ok:ok};}).sort(function(x,y){return y.ok-x.ok;});
   var ts=plProf('Tireur').map(function(t){var ok=plIn(plInt(t.nom,i),a,b)&&!plBusy(t.nom,f.date,a,b,l);return {n:t.nom,ok:ok};}).sort(function(x,y){return y.ok-x.ok;});
   function op(list,sel,ph){return (ph?'<option value="">'+ph+'</option>':'')+list.map(function(x){return '<option value="'+esc(x.n)+'"'+(x.n===sel?' selected':'')+'>'+esc(x.n)+(x.ok?' ✓ disponible':' (hors dispo ou occupé)')+'</option>';}).join('');}
