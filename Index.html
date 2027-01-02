@@ -4341,17 +4341,21 @@ function clocheClic(){if(!EN_APP&&APP_URL&&!(D&&D.user)){window.open(APP_URL+'?k
 
 /* ---------------- RPE (tireur) ---------------- */
 var RPE_L=['0 · Repos','1 · Très très facile','2 · Facile','3 · Modéré','4 · Un peu dur','5 · Dur','6 · Dur +','7 · Très dur','8 · Très dur +','9 · Presque maximal','10 · Maximal'];
+var RPE_J='';
 function vRPE(){
   $('app').innerHTML=loading('Chargement de vos séances du jour…');
-  run('getMesSeances',KEY).then(function(r){
+  run('getMesSeances',KEY,RPE_J||undefined).then(function(r){
+    var auj=today(),mini=new Date(Date.now()-14*864e5).toISOString().slice(0,10),passe=r.date!==auj;
     var opt=r.creneaux.map(function(c){return c.h+' · '+String(c.quoi).replace(/\s+/g,' ').trim();});
     var h='<div class="card" style="max-width:560px;margin:0 auto"><h3>RPE de votre séance</h3><div class="mut sm">À remplir 15 à 30 minutes après la séance : l\'effort ressenti sur l\'ensemble de la séance, de 0 (repos) à 10 (maximal).</div>';
-    if(r.deja.length)h+='<div class="sm" style="margin-top:8px">Déjà noté aujourd\'hui : '+r.deja.map(function(d){return esc(d.seance)+' → <b>'+esc(d.rpe)+'</b>';}).join(' · ')+'</div>';
+    h+='<span class="lab">Date de la séance</span><input type="date" id="rJ" value="'+esc(r.date)+'" min="'+mini+'" max="'+auj+'">'+(passe?'<div class="sm mut">Séance notée après coup, pour le '+esc(frDate(r.date))+'.</div>':'');
+    if(r.deja.length)h+='<div class="sm" style="margin-top:8px">Déjà noté '+(passe?'ce jour-là':'aujourd\'hui')+' : '+r.deja.map(function(d){return esc(d.seance)+' → <b>'+esc(d.rpe)+'</b>';}).join(' · ')+'</div>';
     h+='<span class="lab">Séance</span><select id="rS">'+opts(opt.concat(['Leçon','Prépa physique','Compétition','Autre']),null,opt[opt.length-1])+'</select><span class="lab">Durée (min)</span><input id="rD" type="number" inputmode="numeric" value="90"><span class="lab">Effort ressenti</span><div class="rpeg">'+RPE_L.map(function(l,i){return '<button type="button" data-r="'+i+'" style="--h:'+(120-i*12)+'"><b>'+i+'</b><span>'+esc(l.split(' · ')[1])+'</span></button>';}).join('')+'</div><span class="lab">Commentaire (facultatif)</span><textarea id="rC" rows="2"></textarea><button class="go" id="rOk">Envoyer</button><div class="msg" id="rM"></div></div>';
     $('app').innerHTML=h;var val=null;
+    $('rJ').onchange=function(){var v=$('rJ').value;if(!v||v>auj||v<mini){$('rJ').value=r.date;return;}RPE_J=v===auj?'':v;vRPE();};
     [].forEach.call(document.querySelectorAll('[data-r]'),function(b){b.onclick=function(){val=Number(b.dataset.r);[].forEach.call(document.querySelectorAll('[data-r]'),function(x){x.classList.toggle('on',x===b);});};});
     $('rOk').onclick=function(){if(val==null){$('rM').className='msg err';$('rM').textContent='Choisissez une note de 0 à 10.';return;}$('rM').className='msg';$('rM').textContent='Envoi…';
-      run('saveRPE',KEY,{date:r.date,seance:$('rS').value,duree:$('rD').value,rpe:val,comm:$('rC').value}).then(function(){$('rM').className='msg okm';$('rM').textContent='Merci, c\'est noté.';setTimeout(vRPE,1200);}).catch(function(e){$('rM').className='msg err';$('rM').textContent=e.message;});};
+      run('saveRPE',KEY,{date:r.date,seance:$('rS').value,duree:$('rD').value,rpe:val,comm:$('rC').value}).then(function(){$('rM').className='msg okm';$('rM').textContent='Merci, c\'est noté.';RPE_J='';setTimeout(vRPE,1200);}).catch(function(e){$('rM').className='msg err';$('rM').textContent=e.message;});};
   }).catch(function(e){$('app').textContent=e.message;});
 }
 
