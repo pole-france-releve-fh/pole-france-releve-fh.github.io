@@ -1387,6 +1387,20 @@ div.cmp.cc small{color:rgba(255,255,255,.88)!important}
   .cal-m .cbar.jl{border-top-left-radius:0!important;border-bottom-left-radius:0!important}
   .cal-m .cbar.jr{border-top-right-radius:0!important;border-bottom-right-radius:0!important;margin-right:-5px}
 }
+/* Charge de la semaine (staff, v129) */
+.chg{margin:0 0 12px;padding:12px 14px}
+.chg summary{cursor:pointer;list-style:none}.chg summary::-webkit-details-marker{display:none}
+.chgg{margin-top:10px;padding-top:10px;border-top:1px solid #e6e9ef}
+.chgg:first-of-type{border-top:0;padding-top:0}
+.chgh{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;margin-bottom:4px}
+.chgt{background:var(--nuit,#1c293e);color:#fff;border-radius:999px;padding:1px 9px;font-size:12px;font-weight:700}
+.chgj{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:8px}
+.chgd{border-radius:8px;padding:5px 6px;background:#f3f5f8;font-size:12px;line-height:1.25;display:flex;flex-direction:column;gap:1px;min-width:0}
+.chgd small{color:#4f5b6e;font-size:11px}.chgd b{font-size:15px}.chgd span{overflow-wrap:anywhere;color:#1f2937}.chgd.re span{color:#6b7484}.chgd.ev span{color:#2a3aa8;font-weight:600}
+.chgd.hi{background:#fde2e2}.chgd.hi b{color:#b42323}.chgd.mi{background:#fff1d6}.chgd.mi b{color:#9a5b00}
+.chgd.lo{background:#e3f4ea}.chgd.lo b{color:#17703f}.chgd.ev{background:#e4e8ff}.chgd.re{color:#8a93a3}
+.chga{margin-top:6px;color:#9a5b00}
+@media(max-width:700px){.chgj{grid-template-columns:repeat(4,minmax(0,1fr))}}
 </style>
 </head>
 <body>
@@ -2424,11 +2438,26 @@ function cShow(e){
 }
 
 /* ---------------- SEMAINE ---------------- */
+/* Charge d'entraînement prévue (staff seulement, onglet BASE « Charge semaines ») */
+var CHG=null;
+function chgEncart(lun){
+  if(!CHG){CHG=[];run('getChargeSemaines',KEY).then(function(r){CHG=r||[];if(VIEW==='semaine'&&CHG.length)vSemaine();}).catch(function(){});return '';}
+  var L=CHG.filter(function(x){return x.lundi===lun;});if(!L.length)return '';
+  var JJ=['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'];
+  return '<details class="chg card" open><summary><b>Charge de la semaine</b> <span class="mut sm">· staff seulement</span></summary>'+L.map(function(x){
+    return '<div class="chgg"><div class="chgh"><span class="chgt">'+esc(x.groupe)+'</span><b>'+esc(x.phase)+'</b>'+(x.volume?'<span class="mut sm">'+esc(x.volume)+'</span>':'')+'</div>'
+      +(x.objectif?'<div class="sm">'+esc(x.objectif)+'</div>':'')
+      +'<div class="chgj">'+x.jours.map(function(j,i){var m=String(j||'').match(/^(\d+(?:-\d+)?)\s*·\s*(.*)$/),r=m?Number(m[1].split('-').pop()):0;
+        return '<div class="chgd'+(r>=7?' hi':r>=5?' mi':r?' lo':!j||/^(repos|voyage|retour)/i.test(j)?' re':' ev')+'"><small>'+JJ[i]+'</small>'+(m?'<b>'+m[1]+'</b><span>'+esc(m[2])+'</span>':'<span>'+esc(j||'Repos')+'</span>')+'</div>';}).join('')+'</div>'
+      +(x.attention?'<div class="sm chga">'+esc(x.attention)+'</div>':'')+'</div>';}).join('')
+    +'<div class="mut sm" style="margin-top:6px">Chiffre = RPE cible de la journée (0-10). Repères : assauts de match 7-8 · fonda + assauts 5-6 · PP force 6-7 · récupération 2-3 · veille de compétition 3-4.</div></details>';
+}
 function vSemaine(){
   var s=SEM.off===0?D.semaine:(SEM.data&&SEM.data.semaine),pp=SEM.off===0?(D.pp||[]):((SEM.data&&SEM.data.pp)||[]);
   if(SEM.off!==0&&!SEM.data){$('app').innerHTML=loading();run('getSemaine',KEY,SEM.off).then(function(r){r.off=SEM.off;SEM.data=r;vSemaine();});return;}
   var h='<div class="row sp wrap" style="margin-bottom:12px"><div class="row"><button class="btn sm" id="pw">←</button><b>'+(s?esc(s.titre):'Semaine')+'</b><button class="btn sm" id="nw">→</button>'+(SEM.off?'<button class="btn sm" id="cw">Cette semaine</button>':'')+'</div><div class="row"><button class="btn sm" id="prS"><i class="ic ic-print"></i>Semaine</button>'+(s&&s.collectifSeul?'':'<button class="btn sm" id="prL"><i class="ic ic-print"></i>Leçons</button>')+'</div></div>';
   if(!s){$('app').innerHTML=h+'<div class="card">Rien de prévu pour cette semaine.</div>';bindWeekNav();return;}
+  if(isStaff())h+=chgEncart(s.lundi);
   if(s.compets.length){var BH=bandHtml(s);h+='<div class="banner'+(BH.n&&BH.tous?' hb':'')+'" id="bn">'+s.compets.map(function(c,i){return compHtml(c,isStaff()?i:-1,semCompCol(c,semCompIso(s,c)));}).join('')+'</div>';}
   if(SEM.off===0&&D.vacations){var v=D.vacations,b=D.budget,tot=v.lignes[v.lignes.length-1];
   h+='<div class="grid g4">'+kpi('Leçons POL · PE',esc(s.leconsPol)+' · '+esc(s.leconsPe),'prévues cette semaine')+kpi('Assauts · PP · fonda',esc(s.assauts)+' · '+esc(s.pp)+' · '+esc(s.fonda),'séances collectives')+kpi('Vacations consommées',tot?esc(tot.conso)+' h':'–',tot?'sur '+esc(tot.env)+' · '+esc(tot.euros):'')+kpi('Budget commission',Math.round((b.pct||0)*100)+' %','atterrissage '+eur(b.atterrissage)+' / '+eur(b.enveloppe),b.marge<0)+'</div>';}
