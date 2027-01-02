@@ -12,13 +12,14 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="PFR Fleuret">
-<script>window.APP_V='pfr-test-v129';window.PFR_TEST=true;</script>
+<script>window.APP_V='pfr-test-v130';window.PFR_TEST=true;</script>
 
 <base target="_top">
 <meta charset="utf-8">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<script src="chart.umd.min.js"></script>
+<style>@font-face{font-family:'Inter';font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/inter-latin-var.woff2) format('woff2')}</style>
+<script>(function(){var R=null,P=null;function charge(){if(!P)P=new Promise(function(ok,ko){var e=document.createElement('script');e.src='chart.umd.min.js';e.onload=function(){R=window.Chart;window.Chart=Chart;ok(R);};e.onerror=ko;document.head.appendChild(e);});return P;}
+function Chart(el,cfg){var o={c:null,x:false,destroy:function(){o.x=true;if(o.c)o.c.destroy();}};if(R){o.c=new R(el,cfg);return o;}charge().then(function(C){if(!o.x&&el&&el.isConnected)o.c=new C(el,cfg);});return o;}
+window.Chart=Chart;window.chartPrecharge=charge;})();</script>
 <script>/* si la bibliothèque des graphiques n'a pas pu se charger (réseau), les pages s'affichent sans graphique au lieu de planter */
 if(typeof Chart==='undefined'){window.Chart=function(){return {destroy:function(){},update:function(){},resize:function(){},data:{labels:[],datasets:[]},options:{}};};window.CHART_ABSENT=true;}</script>
 <style>
